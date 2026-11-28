@@ -20,7 +20,9 @@ describe('skin tone control placement fallbacks', () => {
     );
     expect(toneButtons().length).toBeGreaterThan(0);
     expect(
-      document.querySelector('[data-epr-part="search"] [data-epr-part="skin-tone"]'),
+      document.querySelector(
+        '[data-epr-part="search"] [data-epr-part="skin-tone"]',
+      ),
     ).not.toBeNull();
   });
 
@@ -33,7 +35,9 @@ describe('skin tone control placement fallbacks', () => {
       />,
     );
     expect(
-      document.querySelector('[data-epr-part="preview"] [data-epr-part="skin-tone"]'),
+      document.querySelector(
+        '[data-epr-part="preview"] [data-epr-part="skin-tone"]',
+      ),
     ).not.toBeNull();
   });
 
@@ -60,15 +64,25 @@ describe('skin tone control placement fallbacks', () => {
 });
 
 describe('custom emoji images', () => {
-  it('use the emoji name as alternative text', () => {
+  it('uses the emoji name as the accessible name, not the id', () => {
+    // The glyph is decorative: the gridcell carries the name. An image alt
+    // would be a second name, which VoiceOver reads along with the cell.
     render(
       <EmojiPicker
         emojiStyle={EmojiStyle.NATIVE}
-        customEmojis={[{ id: 'PARROT', names: ['party parrot'], imgUrl: '/parrot.gif' }]}
+        customEmojis={[
+          { id: 'PARROT', names: ['party parrot'], imgUrl: '/parrot.gif' },
+        ]}
       />,
     );
-    const image = document.querySelector('img[src="/parrot.gif"]') as HTMLImageElement;
-    expect(image.alt).toBe('party parrot');
+    const cell = screen.getByRole('gridcell', { name: 'party parrot' });
+    expect(cell).toHaveAccessibleName('party parrot');
+    const image = cell.querySelector('img');
+    expect(image).not.toBeNull();
+    expect(image).toHaveAttribute('src', '/parrot.gif');
+    expect(image).toHaveAttribute('alt', '');
+    expect(image).toHaveAttribute('aria-hidden', 'true');
+    expect(cell.getAttribute('aria-label')).not.toBe('PARROT');
   });
 });
 

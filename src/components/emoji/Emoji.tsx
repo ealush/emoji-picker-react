@@ -81,6 +81,7 @@ export function ClickableEmoji({
         lazyLoad={lazyLoad}
         getEmojiUrl={getEmojiUrl}
         className={className}
+        decorative
       />
     </ClickableEmojiButton>
   );

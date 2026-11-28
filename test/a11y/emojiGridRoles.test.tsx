@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import EmojiPicker, { Props } from '../../src';
+import EmojiPicker, { EmojiStyle, Props } from '../../src';
 import { Categories } from '../../src/config/categoryConfig';
 import { EmojiData } from '../../src/types/exposedTypes';
 
@@ -72,19 +72,21 @@ describe('emoji grid semantics (a11y)', () => {
   });
 
   it('exposes emojis as gridcells of category rows (valid grid ownership)', () => {
-    // A grid owns rowgroups -> rows -> gridcells. Emoji buttons keep native
-    // activation but take the gridcell role; the visual category title is
-    // aria-hidden (the rowgroup carries the name, and a heading is not an
-    // allowed rowgroup child); a row with no rendered cells is
-    // presentational.
+    // A grid owns rowgroups -> rows -> gridcells. One row per emoji: a
+    // category-sized row is named from every cell (issue #624). Emoji
+    // buttons keep native activation but take the gridcell role; the
+    // visual category title is aria-hidden (the rowgroup carries the name,
+    // and a heading is not an allowed rowgroup child). The category
+    // content box is presentational.
     const { container } = renderPicker();
     const grid = screen.getByRole('grid');
     const group = within(grid).getByRole('rowgroup', {
       name: 'Smileys & People',
     });
-    const row = within(group).getByRole('row');
+    const rows = within(group).getAllByRole('row');
+    expect(rows).toHaveLength(2);
     expect(
-      within(row).getByRole('gridcell', { name: 'grinning face' }).tagName,
+      within(rows[0]).getByRole('gridcell', { name: 'grinning face' }).tagName,
     ).toBe('BUTTON');
     for (const label of Array.from(
       container.querySelectorAll('[data-epr-part="category-label"]'),
@@ -94,8 +96,63 @@ describe('emoji grid semantics (a11y)', () => {
     for (const content of Array.from(
       container.querySelectorAll('[data-epr-part="category-content"]'),
     )) {
-      const hasCells = content.querySelector('[role="gridcell"]') !== null;
-      expect(content.getAttribute('role')).toBe(hasCells ? 'row' : 'none');
+      // The layout box is not a row. Each emoji owns one row, so a
+      // category never exposes a name built from every cell.
+      expect(content.getAttribute('role')).toBe('none');
     }
+  });
+
+  it('announces only the focused emoji when arrow keys move through the grid', () => {
+    // https://github.com/ealush/emoji-picker-react/issues/624
+    // The category content box was one role="row" around every visible
+    // emoji. Chromium and WebKit name that row from its contents, so the
+    // name is every cell's label. VoiceOver reads the row name when focus
+    // moves, which speaks emojis outside the focused cell. Each emoji is
+    // its own row, and the glyph is hidden so the cell has one name.
+    renderPicker();
+
+    const grinning = screen.getByRole('gridcell', { name: 'grinning face' });
+    const bigEyes = screen.getByRole('gridcell', {
+      name: 'grinning face with big eyes',
+    });
+    grinning.focus();
+    fireEvent.keyDown(grinning, { key: 'ArrowRight' });
+
+    expect(document.activeElement).toBe(bigEyes);
+    expect(bigEyes).toHaveAccessibleName('grinning face with big eyes');
+
+    const row = bigEyes.closest('[role="row"]');
+    expect(row).not.toBeNull();
+    expect(within(row as HTMLElement).getAllByRole('gridcell')).toEqual([
+      bigEyes,
+    ]);
+    expect(
+      within(row as HTMLElement).queryByRole('gridcell', {
+        name: 'grinning face',
+      }),
+    ).toBeNull();
+    expect(bigEyes.querySelector('.epr-emoji-native')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    expect(
+      bigEyes
+        .closest('[data-epr-part="category-content"]')
+        ?.getAttribute('role'),
+    ).toBe('none');
+  });
+
+  it('hides image glyphs so a focused cell does not expose a second name', () => {
+    renderPicker({ emojiStyle: EmojiStyle.APPLE });
+
+    const cell = screen.getByRole('gridcell', { name: 'grinning face' });
+    const image = cell.querySelector('img');
+    expect(image).not.toBeNull();
+    expect(image).toHaveAttribute('alt', '');
+    expect(image).toHaveAttribute('aria-hidden', 'true');
+    expect(within(cell).queryByRole('img')).toBeNull();
+
+    const row = cell.closest('[role="row"]');
+    expect(within(row as HTMLElement).getAllByRole('gridcell')).toEqual([cell]);
   });
 });
