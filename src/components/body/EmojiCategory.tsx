@@ -39,7 +39,6 @@ export function EmojiCategory({
   const categoryName = categoryNameFromCategoryConfig(categoryConfig);
   const categoryId = categoryIdFromCategoryConfig(categoryConfig);
   const { CategoryHeader } = useListComponents();
-  const hasCells = React.Children.count(children) > 0;
 
   return (
     <li
@@ -76,18 +75,26 @@ export function EmojiCategory({
       <div
         className={cx(styles.categoryContent)}
         style={{ height }}
-        // A row must own cells: while virtualization renders none, the
-        // container is presentational.
-        role={hasCells ? 'row' : 'none'}
+        // Presentational. One role="row" around every cell in the category
+        // is named from all of them, and VoiceOver reads that name when
+        // focus moves (issue #624). Each emoji below is its own row.
+        role="none"
         data-epr-part="category-content"
         data-epr-emojis-per-row={emojisPerRow}
         data-epr-emoji-count={emojiCount}
       >
-        {children}
+        {React.Children.map(children, (child) => (
+          <div role="row" style={emojiRowStyle}>
+            {child}
+          </div>
+        ))}
       </div>
     </li>
   );
 }
+
+// No box: the cell keeps the absolute position the grid lays out.
+const emojiRowStyle: React.CSSProperties = { display: 'contents' };
 
 const styles = /* @__PURE__ */ (() =>
   stylesheet.create({

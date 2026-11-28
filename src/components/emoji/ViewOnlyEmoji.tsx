@@ -28,7 +28,11 @@ export function ViewOnlyEmoji({
   lazyLoad,
   getEmojiUrl = emojiUrlByUnified,
   className,
-}: BaseEmojiProps) {
+  decorative,
+}: BaseEmojiProps & {
+  /** Hide the glyph. Set when a parent control already names the emoji. */
+  decorative?: boolean;
+}) {
   const [, setEmojisThatFailedToLoad] = useEmojisThatFailedToLoadState();
   const { emojiByUnified } = usePickerDataContext();
   const nativeSupport = useNativeEmojiSupport();
@@ -62,7 +66,12 @@ export function ViewOnlyEmoji({
       unified,
       addedIn(emojiToRender),
     ) ? (
-      <NativeEmoji unified={unified} style={style} className={className} />
+      <NativeEmoji
+        unified={unified}
+        style={style}
+        className={className}
+        decorative={decorative}
+      />
     ) : null;
   } else {
     imageUrl = getEmojiUrl(unified, emojiStyle);
@@ -78,6 +87,7 @@ export function ViewOnlyEmoji({
       imgUrl={imageUrl}
       onError={onError}
       className={className}
+      decorative={decorative}
     />
   );
 
