@@ -1,3 +1,9 @@
+## [5.1.5](https://github.com/ealush/emoji-picker-react/compare/5.1.4...5.1.5) (2026-12-11)
+
+### Bug Fixes
+
+* **ci:** publish to npm via OIDC trusted publishing ([c6b78dc](https://github.com/ealush/emoji-picker-react/commit/c6b78dcf0b421e95460527d95c798a51bb1360d4))
+
 ## [5.1.4](https://github.com/ealush/emoji-picker-react/compare/5.1.3...5.1.4) (2026-10-25)
 
 ### Bug Fixes
