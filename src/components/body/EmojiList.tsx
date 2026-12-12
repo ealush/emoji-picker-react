@@ -79,12 +79,14 @@ export function EmojiList({
   let positioned = true;
   // role="grid" makes screen readers switch out of virtual-cursor mode so
   // arrow keys reach the picker's keyboard handler. Each category is one
-  // rowgroup: visual rows shift under virtualization, so the category is
-  // the only stable row unit. Emoji buttons are gridcells; as native
-  // buttons they still activate with Enter and Space.
+  // rowgroup. Each emoji is its own row: a single row around the category
+  // is named from every cell, and VoiceOver reads that name on each move.
   // https://github.com/ealush/emoji-picker-react/issues/508
-  // The list markup is kept for a backwards-compatible DOM structure;
-  // the grid role override is intentional.
+  // https://github.com/ealush/emoji-picker-react/issues/624
+  // Emoji buttons are gridcells; as native buttons they still activate
+  // with Enter and Space. The list markup is kept for a
+  // backwards-compatible DOM structure; the grid role override is
+  // intentional.
   return (
     <ul
       {...nativeProps}

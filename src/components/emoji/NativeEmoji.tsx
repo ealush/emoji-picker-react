@@ -11,13 +11,17 @@ export function NativeEmoji({
   unified,
   style,
   className,
+  decorative = false,
 }: {
   unified: string;
   style: React.CSSProperties;
   className?: string;
+  /** The parent control already names the emoji. Hide the glyph. */
+  decorative?: boolean;
 }) {
   return (
     <span
+      aria-hidden={decorative || undefined}
       className={cx(
         // Order matters: cx() lets the later class win same-property
         // conflicts, so the zeroing reset must come first and the real

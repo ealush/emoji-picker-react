@@ -13,6 +13,7 @@ export function EmojiImg({
   imgUrl,
   onError,
   className,
+  decorative = false,
 }: {
   emojiName: string;
   emojiStyle: EmojiStyleValue;
@@ -21,11 +22,14 @@ export function EmojiImg({
   imgUrl: string;
   onError: () => void;
   className?: string;
+  /** The parent control already names the emoji. Hide the image. */
+  decorative?: boolean;
 }) {
   return (
     <img
       src={imgUrl}
-      alt={emojiName}
+      alt={decorative ? '' : emojiName}
+      aria-hidden={decorative || undefined}
       className={cx(
         styles.emojiImag,
         emojiStyles.external,
