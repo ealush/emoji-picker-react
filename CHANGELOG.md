@@ -1,3 +1,9 @@
+## [5.2.0](https://github.com/ealush/emoji-picker-react/compare/5.1.6...5.2.0) (2026-12-15)
+
+### Features
+
+* **search:** list search results in one list ranked by relevance ([#639](https://github.com/ealush/emoji-picker-react/issues/639)) ([a6f4225](https://github.com/ealush/emoji-picker-react/commit/a6f42254fa5406877ffa6031da452546a12dcd7f))
+
 ## [5.1.6](https://github.com/ealush/emoji-picker-react/compare/5.1.5...5.1.6) (2026-12-15)
 
 ### Bug Fixes
