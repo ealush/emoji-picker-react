@@ -212,6 +212,65 @@ test('skin tone menu options announce their tone', async ({ page }) => {
   await expectSelfContained(page, seen);
 });
 
+test('a selected skin tone applies to both people of a multi-person emoji', async ({
+  page,
+}) => {
+  const seen = await watch(page);
+  await page.goto('/?scenario=dark-skin-tone');
+  // Soft: a wrong tone still walks the whole flow, so a recording shows
+  // every case.
+  const selected = (glyph: string) =>
+    expect
+      .soft(page.getByTestId('selected'))
+      .toHaveText(new RegExp(`^${exactly(glyph)} U\\+`, 'u'));
+  const search = page.getByLabel('Type to search for an emoji');
+
+  await search.fill('holding hands');
+  await pause(page);
+  await page
+    .getByRole('gridcell', { name: 'people holding hands', exact: true })
+    .click();
+  await selected('🧑🏿‍🤝‍🧑🏿');
+  await expect.soft(page.getByTestId('active-skin-tone')).toHaveText('1f3ff');
+  await pause(page);
+
+  await search.fill('kiss: woman, man');
+  await pause(page);
+  await page
+    .getByRole('gridcell', { name: 'kiss: woman, man', exact: true })
+    .click();
+  await selected('👩🏿‍❤️‍💋‍👨🏿');
+  await expect.soft(page.getByTestId('active-skin-tone')).toHaveText('1f3ff');
+  await pause(page);
+
+  // The tone menu offers one uniform option per tone.
+  await search.fill('bunny ears');
+  const bunnies = page.getByRole('gridcell', {
+    name: 'men with bunny ears',
+    exact: true,
+  });
+  await bunnies.focus();
+  await page.keyboard.press(' ');
+  const options = page.locator(
+    '[data-epr-part="variation-picker"] [data-epr-part="emoji"]',
+  );
+  await expect(options).toHaveCount(6);
+  for (const option of await options.all()) await option.hover();
+  await pause(page);
+  const unified = await options.evaluateAll((buttons) =>
+    buttons.map((button) => button.getAttribute('data-epr-unified')),
+  );
+  expect
+    .soft(unified.slice(1))
+    .toEqual(
+      ['1f3fb', '1f3fc', '1f3fd', '1f3fe', '1f3ff'].map(
+        (tone) => `1f46f-${tone}-200d-2642-fe0f`,
+      ),
+    );
+
+  await expectSelfContained(page, seen);
+});
+
 test('primitives composition selects through the shared engine', async ({
   page,
 }) => {
