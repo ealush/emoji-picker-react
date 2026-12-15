@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import EmojiPicker, {
   type CategoryIcons,
   type EmojiClickData,
+  SkinTones,
 } from 'emoji-picker-react';
 import {
   CategoryNav,
@@ -75,6 +76,23 @@ function ForwardingPicker(props: {
   );
 }
 
+// The selection log plus the tone the picker reports with it.
+function SelectedWithTone({ picked }: { picked: EmojiClickData[] }) {
+  const latest = picked[0];
+  return (
+    <>
+      <h2>Selected</h2>
+      <output data-testid="selected">
+        {latest ? `${latest.emoji} U+${latest.unified.toUpperCase()}` : '—'}
+      </output>
+      <h2>activeSkinTone</h2>
+      <output data-testid="active-skin-tone" style={{ fontSize: 18 }}>
+        {latest ? latest.activeSkinTone : '—'}
+      </output>
+    </>
+  );
+}
+
 const scenarios: Record<string, Scenario> = {
   default: {
     title: 'Batteries included',
@@ -106,6 +124,19 @@ const scenarios: Record<string, Scenario> = {
       'Space on an emoji opens its skin tone menu; each option must announce its tone, not the base name six times.',
     render: (onPick) => <EmojiPicker nonce={nonce} onEmojiClick={onPick} />,
     aside: () => <FocusedName />,
+  },
+  'dark-skin-tone': {
+    title: 'Selected skin tone on multi-person emojis',
+    detail:
+      'skinTone={SkinTones.DARK}: people holding hands must render and emit both people dark, not light + dark.',
+    render: (onPick) => (
+      <EmojiPicker
+        nonce={nonce}
+        skinTone={SkinTones.DARK}
+        onEmojiClick={onPick}
+      />
+    ),
+    aside: (picked) => <SelectedWithTone picked={picked} />,
   },
   primitives: {
     title: 'Composed from primitives',

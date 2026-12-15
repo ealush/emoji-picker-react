@@ -8,6 +8,7 @@ export {
   emojiHasVariations,
   emojiName,
   emojiNames,
+  emojiToneMenu,
   emojiUnified,
   emojiCanonicalUnified,
   emojiUrlByUnified,

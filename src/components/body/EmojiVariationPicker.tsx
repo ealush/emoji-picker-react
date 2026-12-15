@@ -24,8 +24,7 @@ import { DataEmoji } from '../../dataUtils/DataTypes';
 import {
   emojiHasVariations,
   emojiName,
-  emojiUnified,
-  emojiVariations,
+  emojiToneMenu,
 } from '../../dataUtils/emojiUtils';
 import { useIsEmojiDisallowed } from '../../hooks/useDisallowedEmojis';
 import { useDefaultAppearance } from '../../primitives/appearance';
@@ -97,7 +96,7 @@ export function EmojiVariationPicker() {
   const requestNativeProbe = useRequestNativeProbe();
   useEffect(() => {
     if (visible && emoji) {
-      requestNativeProbe([emojiUnified(emoji)].concat(emojiVariations(emoji)));
+      requestNativeProbe(emojiToneMenu(emoji));
     }
   }, [requestNativeProbe, visible, emoji]);
 
@@ -118,9 +117,7 @@ export function EmojiVariationPicker() {
       style={{ top }}
     >
       {visible && emoji
-        ? [emojiUnified(emoji)]
-            .concat(emojiVariations(emoji))
-            .slice(0, 6)
+        ? emojiToneMenu(emoji)
             .filter(
               (unified) =>
                 emojiStyle !== EmojiStyle.NATIVE ||
