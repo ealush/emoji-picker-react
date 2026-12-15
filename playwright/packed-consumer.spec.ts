@@ -287,6 +287,14 @@ test('the skin tone menu works from the keyboard', async ({ page }) => {
   // Keyboard only: from the search field down to the emoji.
   const search = page.getByLabel('Type to search for an emoji');
   await search.fill('thumbs up');
+  // Filtering is debounced: wait until the grid shows only the results,
+  // or ArrowDown lands in the unfiltered list.
+  await expect(
+    page.getByRole('gridcell', { name: 'grinning face', exact: true }),
+  ).toBeHidden();
+  await expect(
+    page.getByRole('gridcell', { name: 'thumbs up', exact: true }),
+  ).toBeVisible();
   await search.focus();
   await press('ArrowDown', 'thumbs up');
 
