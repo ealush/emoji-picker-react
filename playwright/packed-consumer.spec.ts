@@ -138,6 +138,39 @@ test('locale dataset loads on demand and searches in German', async ({
   await expectSelfContained(page, seen);
 });
 
+test('optional props forwarded as undefined keep their defaults', async ({
+  page,
+}) => {
+  const seen = await watch(page);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.goto('/?scenario=undefined-props');
+  await pause(page);
+
+  // Default reactions render (an undefined `reactions` once emptied the
+  // picker behind its error boundary).
+  const reactions = page.locator('[data-epr-part="reaction"]');
+  await expect(reactions.first()).toBeVisible();
+  expect(await reactions.count()).toBeGreaterThan(0);
+  await reactions.first().click();
+  await expectSelected(page, '👍');
+  await pause(page);
+
+  // The full picker still opens and selects.
+  await page.getByRole('button', { name: 'Show all Emojis' }).click();
+  await page.getByLabel('Type to search for an emoji').fill('pizza');
+  await pause(page);
+  await cell(page, '🍕').click();
+  await expectSelected(page, '🍕');
+  await pause(page);
+
+  expect(errors, 'page errors').toEqual([]);
+  await expectSelfContained(page, seen);
+});
+
 test('primitives composition selects through the shared engine', async ({
   page,
 }) => {

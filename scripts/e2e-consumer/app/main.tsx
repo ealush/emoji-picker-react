@@ -1,7 +1,10 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 
-import EmojiPicker, { type EmojiClickData } from 'emoji-picker-react';
+import EmojiPicker, {
+  type CategoryIcons,
+  type EmojiClickData,
+} from 'emoji-picker-react';
 import {
   CategoryNav,
   Empty,
@@ -28,6 +31,26 @@ type Scenario = {
   render: (onPick: (emoji: EmojiClickData) => void) => React.ReactNode;
 };
 
+// A typical wrapper: optional props are forwarded whether or not the
+// caller set them, so unset ones arrive as own keys holding undefined.
+function ForwardingPicker(props: {
+  hiddenEmojis?: string[];
+  reactions?: string[];
+  categoryIcons?: CategoryIcons;
+  onEmojiClick: (emoji: EmojiClickData) => void;
+}) {
+  return (
+    <EmojiPicker
+      nonce={nonce}
+      reactionsDefaultOpen
+      hiddenEmojis={props.hiddenEmojis}
+      reactions={props.reactions}
+      categoryIcons={props.categoryIcons}
+      onEmojiClick={props.onEmojiClick}
+    />
+  );
+}
+
 const scenarios: Record<string, Scenario> = {
   default: {
     title: 'Batteries included',
@@ -46,6 +69,12 @@ const scenarios: Record<string, Scenario> = {
         onEmojiClick={onPick}
       />
     ),
+  },
+  'undefined-props': {
+    title: 'Optional props forwarded as undefined',
+    detail:
+      'A wrapper passes hiddenEmojis, reactions and categoryIcons through unset: each must keep its default.',
+    render: (onPick) => <ForwardingPicker onEmojiClick={onPick} />,
   },
   primitives: {
     title: 'Composed from primitives',
