@@ -12,19 +12,24 @@ import {
   emojiTruOffsetLeft,
 } from '../../DomUtils/selectors';
 import { darkMode, stylesheet } from '../../Stylesheet/stylesheet';
+import { PickerLabels, SKIN_TONE_LABEL_KEYS } from '../../config/config';
 import {
   useEmojiStyleConfig,
   useGetEmojiUrlConfig,
+  useLabels,
   useVariationsDisabledConfig,
 } from '../../config/useConfig';
+import skinToneVariations from '../../data/skinToneVariations';
+import { DataEmoji } from '../../dataUtils/DataTypes';
 import {
   emojiHasVariations,
+  emojiName,
   emojiUnified,
   emojiVariations,
 } from '../../dataUtils/emojiUtils';
 import { useIsEmojiDisallowed } from '../../hooks/useDisallowedEmojis';
 import { useDefaultAppearance } from '../../primitives/appearance';
-import { EmojiStyle } from '../../types/exposedTypes';
+import { EmojiStyle, SkinTones } from '../../types/exposedTypes';
 import {
   useAnchoredEmojiRef,
   useBodyRef,
@@ -51,6 +56,7 @@ export function EmojiVariationPicker() {
   const [emoji, setEmoji] = useEmojiVariationPickerState();
   const emojiStyle = useEmojiStyleConfig();
   const variationsDisabled = useVariationsDisabledConfig();
+  const labels = useLabels();
   const isEmojiDisallowed = useIsEmojiDisallowed();
 
   const { getTop, getMenuDirection } =
@@ -128,6 +134,7 @@ export function EmojiVariationPicker() {
                 emojiStyle={emojiStyle}
                 showVariations={false}
                 getEmojiUrl={getEmojiUrl}
+                ariaLabel={variationName(emoji, unified, labels)}
               />
             ))
         : null}
@@ -136,6 +143,31 @@ export function EmojiVariationPicker() {
       )}
     </div>
   );
+}
+
+// Names each option by its tone(s), or every option announces as the base
+// emoji ("thumbs up" six times). Multi-person sequences can mix two tones
+// ("people holding hands" light + dark), so every distinct modifier is
+// named; the base entry carries none and is the neutral one.
+function variationName(
+  emoji: DataEmoji,
+  unified: string,
+  labels: PickerLabels,
+): string {
+  const tones = unified
+    .split('-')
+    .filter(
+      (part, index, parts): part is SkinTones =>
+        skinToneVariations.includes(part as SkinTones) &&
+        parts.indexOf(part) === index,
+    );
+  return [emojiName(emoji)]
+    .concat(
+      (tones.length ? tones : [SkinTones.NEUTRAL]).map(
+        (tone) => labels[SKIN_TONE_LABEL_KEYS[tone]],
+      ),
+    )
+    .join(', ');
 }
 
 function variationClassName(

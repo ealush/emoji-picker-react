@@ -17,6 +17,8 @@ type ClickableEmojiButtonProps = Readonly<{
   showVariations?: boolean;
   hiddenOnSearch?: boolean;
   emojiNames: string[];
+  /** Overrides the accessible name derived from emojiNames. */
+  ariaLabel?: string;
   children: React.ReactNode;
   hasVariations: boolean;
   unified?: string;
@@ -34,6 +36,7 @@ type ClickableEmojiButtonProps = Readonly<{
 
 export function ClickableEmojiButton({
   emojiNames,
+  ariaLabel,
   unified,
   hidden,
   hiddenOnSearch,
@@ -71,7 +74,7 @@ export function ClickableEmojiButton({
       'data-epr-active': isActive ? '' : undefined,
       'data-epr-unified': unified,
       'data-epr-index': index,
-      'aria-label': getAriaLabel(emojiNames),
+      'aria-label': ariaLabel ?? getAriaLabel(emojiNames),
       'data-epr-full-name': emojiNames.join(','),
       style,
     };
@@ -91,7 +94,7 @@ export function ClickableEmojiButton({
       data-epr-active={isActive ? '' : undefined}
       data-epr-unified={unified}
       data-epr-index={index}
-      aria-label={getAriaLabel(emojiNames)}
+      aria-label={ariaLabel ?? getAriaLabel(emojiNames)}
       data-epr-full-name={emojiNames}
       style={style}
     >

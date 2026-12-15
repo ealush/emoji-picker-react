@@ -98,6 +98,15 @@ export const DEFAULT_LABELS: PickerLabels = {
   skinToneDark: 'Skin tone DARK',
 };
 
+export const SKIN_TONE_LABEL_KEYS: Record<SkinTones, keyof PickerLabels> = {
+  [SkinTones.NEUTRAL]: 'skinToneNeutral',
+  [SkinTones.LIGHT]: 'skinToneLight',
+  [SkinTones.MEDIUM_LIGHT]: 'skinToneMediumLight',
+  [SkinTones.MEDIUM]: 'skinToneMedium',
+  [SkinTones.MEDIUM_DARK]: 'skinToneMediumDark',
+  [SkinTones.DARK]: 'skinToneDark',
+};
+
 type ResolvedUserConfig = Omit<PickerConfig, 'emojiData'> & {
   emojiData?: EmojiData;
 };
