@@ -128,8 +128,16 @@ function mergePreviewConfig(
     ...(localizedMood && !userConfig.previewConfig?.defaultCaption
       ? { defaultCaption: localizedMood }
       : {}),
-    ...(userConfig.previewConfig ?? {}),
+    ...defined(userConfig.previewConfig),
   };
+}
+
+// A prop forwarded as undefined means "not provided": it must not replace
+// the default (#630). Applies to nested config objects too.
+function defined<T extends object>(value: T | undefined): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value ?? {}).filter(([, entry]) => entry !== undefined),
+  ) as Partial<T>;
 }
 
 /**
@@ -156,7 +164,10 @@ export function mergeConfig(
   const userConfig = withResolvedEmojiData(rawUserConfig);
   const previewConfig = mergePreviewConfig(base.previewConfig, userConfig);
 
-  const config = Object.assign(base, userConfig) as PickerConfigInternal;
+  const config = Object.assign(
+    base,
+    defined(userConfig),
+  ) as PickerConfigInternal;
   config.emojiStyle = resolveEmojiStyle(
     userConfig.emojiStyle,
     userConfig.getEmojiUrl,
