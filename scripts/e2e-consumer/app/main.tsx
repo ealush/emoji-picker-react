@@ -150,6 +150,12 @@ const scenarios: Record<string, Scenario> = {
       </>
     ),
   },
+  'ranked-search': {
+    title: 'Ranked search results',
+    detail:
+      'Search lists one ranked results list: "rocket" shows 🚀 first, ahead of the astronauts, and Enter picks it.',
+    render: (onPick) => <EmojiPicker nonce={nonce} onEmojiClick={onPick} />,
+  },
   primitives: {
     title: 'Composed from primitives',
     detail:

@@ -21,3 +21,6 @@ export enum ClassNames {
   darkTheme = 'epr-dark-theme',
   autoTheme = 'epr-auto-theme',
 }
+
+/** `data-epr-category` of the ranked results section shown while searching. */
+export const SEARCH_RESULTS = 'search';

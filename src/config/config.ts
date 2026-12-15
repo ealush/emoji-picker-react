@@ -60,6 +60,8 @@ export type PickerLabels = {
   searchResultsOne: string;
   /** `%n` is replaced with the result count. */
   searchResultsMany: string;
+  /** Heading of the ranked results list shown while searching. */
+  searchResults: string;
   categoryNavigation: string;
   reactions: string;
   expandReactions: string;
@@ -84,6 +86,7 @@ export const DEFAULT_LABELS: PickerLabels = {
   searchResultsNone: SEARCH_RESULTS_NO_RESULTS_FOUND,
   searchResultsOne: SEARCH_RESULTS_ONE_RESULT_FOUND,
   searchResultsMany: SEARCH_RESULTS_MULTIPLE_RESULTS_FOUND,
+  searchResults: 'Search results',
   categoryNavigation: 'Category navigation',
   reactions: 'Reactions',
   expandReactions: 'Show all Emojis',

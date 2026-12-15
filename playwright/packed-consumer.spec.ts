@@ -326,6 +326,42 @@ test('the skin tone menu works from the keyboard', async ({ page }) => {
   await expectSelfContained(page, seen);
 });
 
+test('search lists the best match first and Enter picks it', async ({
+  page,
+}) => {
+  const seen = await watch(page);
+  await page.goto('/?scenario=ranked-search');
+  const search = page.getByLabel('Type to search for an emoji');
+  const results = page.getByRole('rowgroup', { name: 'Search results' });
+
+  await search.fill('rocket');
+  // One ranked list replaces the categories: 🚀 leads, the astronauts
+  // (People, an earlier category) follow.
+  await expect(results.getByRole('gridcell').first()).toHaveAccessibleName(
+    'rocket',
+  );
+  await expect(
+    page.getByRole('rowgroup', { name: 'Smileys & People' }),
+  ).toBeHidden();
+  await pause(page);
+  await search.press('Enter');
+  await expectSelected(page, '🚀');
+  await pause(page);
+
+  for (const [query, first] of [
+    ['fire', 'fire'],
+    ['joy', 'face with tears of joy'],
+  ]) {
+    await search.fill(query);
+    await expect(results.getByRole('gridcell').first()).toHaveAccessibleName(
+      first,
+    );
+    await pause(page);
+  }
+
+  await expectSelfContained(page, seen);
+});
+
 test('primitives composition selects through the shared engine', async ({
   page,
 }) => {

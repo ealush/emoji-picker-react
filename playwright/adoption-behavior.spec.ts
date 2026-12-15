@@ -106,9 +106,9 @@ test('fast Enter selects the new result in one press', async ({ page }) => {
   await expect(
     page.getByRole('dialog', { name: 'Choose an emoji' }),
   ).toHaveCount(0);
-  // The English dataset's first matching result is 'heart on fire'.
+  // Results are ranked: the emoji named 'fire' comes first.
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(
-    'Ship it ❤️‍🔥',
+    'Ship it 🔥',
   );
 });
 

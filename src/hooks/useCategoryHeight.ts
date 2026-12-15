@@ -28,7 +28,13 @@ const EMOJI_SIZE_DEFAULT = 40;
 // every row spills past the content edge (into the scrollbar).
 // Measure a rendered, visible content box when one exists; fall back
 // to the list width (identical when categories carry no horizontal
-// inset). Hidden categories report zero width and are skipped.
+// inset). Hidden categories report zero width and are skipped. With none
+// visible (a results section mounting while every category empties), the
+// last measured width keeps its first column count right: a correction
+// would cancel a pending pick. Emoji sizes are kept per list for the same
+// reason, as that section mounts with no cell to measure.
+const contentWidths = new WeakMap<HTMLElement, number>();
+const emojiSizes = new WeakMap<HTMLElement, number>();
 function firstVisibleContentWidth(
   listEl: HTMLElement,
   fallbackWidth: number,
@@ -39,10 +45,11 @@ function firstVisibleContentWidth(
   for (const box of Array.from(contentBoxes)) {
     const width = (box as HTMLElement).clientWidth;
     if (width > 0) {
+      contentWidths.set(listEl, width);
       return width;
     }
   }
-  return fallbackWidth;
+  return contentWidths.get(listEl) || fallbackWidth;
 }
 
 // A column-count change obsoletes rows computed by pending keyboard
@@ -78,7 +85,6 @@ export function useCategoryHeight(
   const BodyRef = useBodyRef();
   const [isReactionsMode] = useReactionsModeState();
   const PickerMainRef = usePickerMainRef();
-  const emojiSizeRef = React.useRef<number | undefined>(undefined);
   const emojisPerRowRef = React.useRef<number | undefined>(undefined);
   const registry = useNavigationRegistry();
   const [visibleCategories] = useVisibleCategoriesState();
@@ -104,12 +110,12 @@ export function useCategoryHeight(
     // Border-box geometry includes design-library button borders.
     const measured = elementBorderBoxHeight(emojiElement);
     if (measured) {
-      emojiSizeRef.current = measured;
+      emojiSizes.set(listEl, measured);
     }
     const emojiSize =
       measured ||
       emojiSizeFromContext ||
-      emojiSizeRef.current ||
+      emojiSizes.get(listEl) ||
       EMOJI_SIZE_DEFAULT;
     const pickerWidth = listEl.clientWidth;
 

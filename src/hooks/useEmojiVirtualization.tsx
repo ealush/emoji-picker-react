@@ -15,7 +15,7 @@ import {
   useVariationsDisabledConfig,
 } from '../config/useConfig';
 import { DataEmoji, DataEmojis } from '../dataUtils/DataTypes';
-import { emojiUnified } from '../dataUtils/emojiUtils';
+import { emojiName, emojiUnified } from '../dataUtils/emojiUtils';
 import { EmojiStyle } from '../types/exposedTypes';
 import {
   getEmojiPositionStyle,
@@ -37,6 +37,7 @@ export function useEmojiVirtualization({
   isCategoryVisible,
   positioned,
   mounted,
+  rankBy,
 }: {
   categoryEmojis: DataEmojis;
   topOffset: number;
@@ -47,6 +48,8 @@ export function useEmojiVirtualization({
   positioned: boolean;
   /** Whether the list's ref is attached, so sections can measure. */
   mounted: boolean;
+  /** A search query: list the emojis best match first. */
+  rankBy?: string;
 }) {
   const isEmojiHidden = useIsEmojiHidden();
   const lazyLoadEmojis = useLazyLoadEmojisConfig();
@@ -70,7 +73,7 @@ export function useEmojiVirtualization({
   // renders both as one identity, which must not be listed or keyed twice.
   const emojisToPush = React.useMemo(() => {
     const rendered = new Set<string>();
-    return categoryEmojis.filter((emoji) => {
+    const shown = categoryEmojis.filter((emoji) => {
       const isDisallowed = isEmojiDisallowed(emoji);
       const { hidden } = isEmojiHidden(emoji);
 
@@ -84,7 +87,17 @@ export function useEmojiVirtualization({
       rendered.add(unified);
       return true;
     });
-  }, [categoryEmojis, activeSkinTone, isEmojiHidden, isEmojiDisallowed]);
+    // Stable: equally good matches keep their listed order.
+    return rankBy
+      ? shown.sort((a, b) => searchRank(a, rankBy) - searchRank(b, rankBy))
+      : shown;
+  }, [
+    categoryEmojis,
+    activeSkinTone,
+    isEmojiHidden,
+    isEmojiDisallowed,
+    rankBy,
+  ]);
 
   const dimensions = useCategoryHeight(
     emojisToPush.length,
@@ -196,4 +209,21 @@ export function useEmojiVirtualization({
     dimensions,
     emojiCount: emojisToPush.length,
   };
+}
+
+// Lower is better: the exact name, then the query as a whole word of the
+// name ("joy" in "face with tears of joy"), then names starting with it,
+// then a word starting with it, then the name containing it, then a keyword
+// match. Search already matched every emoji passed here.
+function searchRank(emoji: DataEmoji, query: string): number {
+  const name = emojiName(emoji).toLowerCase();
+  const words = ' ' + name + ' ';
+  return [
+    name === query,
+    words.includes(' ' + query + ' '),
+    name.startsWith(query),
+    words.includes(' ' + query),
+    name.includes(query),
+    true,
+  ].indexOf(true);
 }
