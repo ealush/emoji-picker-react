@@ -171,6 +171,43 @@ test('optional props forwarded as undefined keep their defaults', async ({
   await expectSelfContained(page, seen);
 });
 
+test('skin tone menu options announce their tone', async ({ page }) => {
+  const seen = await watch(page);
+  await page.goto('/?scenario=tone-names');
+
+  await page.getByLabel('Type to search for an emoji').fill('thumbs up');
+  const thumbsUp = cell(page, '👍');
+  await thumbsUp.focus();
+  await page.keyboard.press(' ');
+  const options = page.locator(
+    '[data-epr-part="variation-picker"] [data-epr-part="emoji"]',
+  );
+  await expect(options).toHaveCount(6);
+  await pause(page);
+
+  // Every option has its own accessible name. Pointing at an option
+  // focuses it, which is what the panel reports.
+  const announced: string[] = [];
+  for (const option of await options.all()) {
+    await option.hover();
+    await expect(page.getByTestId('focused-name')).toHaveText(
+      (await option.getAttribute('aria-label')) as string,
+    );
+    await pause(page);
+    announced.push(await page.getByTestId('focused-name').innerText());
+  }
+  expect(announced).toEqual([
+    'thumbs up, Skin tone NEUTRAL',
+    'thumbs up, Skin tone LIGHT',
+    'thumbs up, Skin tone MEDIUM_LIGHT',
+    'thumbs up, Skin tone MEDIUM',
+    'thumbs up, Skin tone MEDIUM_DARK',
+    'thumbs up, Skin tone DARK',
+  ]);
+
+  await expectSelfContained(page, seen);
+});
+
 test('primitives composition selects through the shared engine', async ({
   page,
 }) => {
