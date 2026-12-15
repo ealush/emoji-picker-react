@@ -12,19 +12,23 @@ import {
   emojiTruOffsetLeft,
 } from '../../DomUtils/selectors';
 import { darkMode, stylesheet } from '../../Stylesheet/stylesheet';
+import { SKIN_TONE_LABEL_KEYS } from '../../config/config';
 import {
   useEmojiStyleConfig,
   useGetEmojiUrlConfig,
+  useLabels,
   useVariationsDisabledConfig,
 } from '../../config/useConfig';
 import {
+  activeVariationFromUnified,
   emojiHasVariations,
+  emojiName,
   emojiUnified,
   emojiVariations,
 } from '../../dataUtils/emojiUtils';
 import { useIsEmojiDisallowed } from '../../hooks/useDisallowedEmojis';
 import { useDefaultAppearance } from '../../primitives/appearance';
-import { EmojiStyle } from '../../types/exposedTypes';
+import { EmojiStyle, SkinTones } from '../../types/exposedTypes';
 import {
   useAnchoredEmojiRef,
   useBodyRef,
@@ -51,6 +55,7 @@ export function EmojiVariationPicker() {
   const [emoji, setEmoji] = useEmojiVariationPickerState();
   const emojiStyle = useEmojiStyleConfig();
   const variationsDisabled = useVariationsDisabledConfig();
+  const labels = useLabels();
   const isEmojiDisallowed = useIsEmojiDisallowed();
 
   const { getTop, getMenuDirection } =
@@ -120,16 +125,24 @@ export function EmojiVariationPicker() {
                 emojiStyle !== EmojiStyle.NATIVE ||
                 !isEmojiDisallowed(emoji, unified),
             )
-            .map((unified) => (
-              <ClickableEmoji
-                key={unified}
-                emoji={emoji}
-                unified={unified}
-                emojiStyle={emojiStyle}
-                showVariations={false}
-                getEmojiUrl={getEmojiUrl}
-              />
-            ))
+            .map((unified) => {
+              // Name the tone, or every option announces as the base
+              // emoji ("thumbs up" six times). The base entry has no
+              // tone in its unified, so it is the neutral one.
+              const tone =
+                activeVariationFromUnified(unified) ?? SkinTones.NEUTRAL;
+              return (
+                <ClickableEmoji
+                  key={unified}
+                  emoji={emoji}
+                  unified={unified}
+                  emojiStyle={emojiStyle}
+                  showVariations={false}
+                  getEmojiUrl={getEmojiUrl}
+                  ariaLabel={`${emojiName(emoji)}, ${labels[SKIN_TONE_LABEL_KEYS[tone]]}`}
+                />
+              );
+            })
         : null}
       {appearance && (
         <div className={cx(styles.pointer)} style={pointerStyle} />

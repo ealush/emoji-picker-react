@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cx } from 'shipstyles';
 
 import { stylesheet } from '../../../Stylesheet/stylesheet';
-import { PickerLabels } from '../../../config/config';
+import { SKIN_TONE_LABEL_KEYS } from '../../../config/config';
 import { useLabels } from '../../../config/useConfig';
 import { useDefaultAppearance } from '../../../primitives/appearance';
 import { usePickerComponents } from '../../../primitives/components';
@@ -65,15 +65,6 @@ export function BtnSkinToneVariation({
     <Button {...props} />
   );
 }
-
-const SKIN_TONE_LABEL_KEYS: Record<SkinTones, keyof PickerLabels> = {
-  [SkinTones.NEUTRAL]: 'skinToneNeutral',
-  [SkinTones.LIGHT]: 'skinToneLight',
-  [SkinTones.MEDIUM_LIGHT]: 'skinToneMediumLight',
-  [SkinTones.MEDIUM]: 'skinToneMedium',
-  [SkinTones.MEDIUM_DARK]: 'skinToneMediumDark',
-  [SkinTones.DARK]: 'skinToneDark',
-};
 
 const styles = /* @__PURE__ */ (() =>
   stylesheet.create({

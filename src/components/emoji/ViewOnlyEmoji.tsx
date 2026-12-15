@@ -28,6 +28,7 @@ export function ViewOnlyEmoji({
   lazyLoad,
   getEmojiUrl = emojiUrlByUnified,
   className,
+  altText,
 }: BaseEmojiProps) {
   const [, setEmojisThatFailedToLoad] = useEmojisThatFailedToLoadState();
   const { emojiByUnified } = usePickerDataContext();
@@ -66,7 +67,7 @@ export function ViewOnlyEmoji({
     ) : null;
   } else {
     imageUrl = getEmojiUrl(unified, emojiStyle);
-    imageName = emojiName(emojiToRender);
+    imageName = [altText, emojiName(emojiToRender)].find(Boolean) as string;
   }
 
   return (

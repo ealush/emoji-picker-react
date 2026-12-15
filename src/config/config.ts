@@ -98,6 +98,15 @@ export const DEFAULT_LABELS: PickerLabels = {
   skinToneDark: 'Skin tone DARK',
 };
 
+export const SKIN_TONE_LABEL_KEYS: Record<SkinTones, keyof PickerLabels> = {
+  [SkinTones.NEUTRAL]: 'skinToneNeutral',
+  [SkinTones.LIGHT]: 'skinToneLight',
+  [SkinTones.MEDIUM_LIGHT]: 'skinToneMediumLight',
+  [SkinTones.MEDIUM]: 'skinToneMedium',
+  [SkinTones.MEDIUM_DARK]: 'skinToneMediumDark',
+  [SkinTones.DARK]: 'skinToneDark',
+};
+
 type ResolvedUserConfig = Omit<PickerConfig, 'emojiData'> & {
   emojiData?: EmojiData;
 };
@@ -156,7 +165,13 @@ export function mergeConfig(
   const userConfig = withResolvedEmojiData(rawUserConfig);
   const previewConfig = mergePreviewConfig(base.previewConfig, userConfig);
 
-  const config = Object.assign(base, userConfig) as PickerConfigInternal;
+  // A wrapper forwarding an optional prop passes it as an own key with an
+  // undefined value; that means "not provided", so it must not replace
+  // the default (hiddenEmojis={undefined} used to crash on mount).
+  const definedUserConfig = Object.fromEntries(
+    Object.entries(userConfig).filter(([, value]) => value !== undefined),
+  );
+  const config = Object.assign(base, definedUserConfig) as PickerConfigInternal;
   config.emojiStyle = resolveEmojiStyle(
     userConfig.emojiStyle,
     userConfig.getEmojiUrl,
