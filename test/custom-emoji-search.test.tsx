@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -71,8 +71,17 @@ describe('custom emoji search case folding', () => {
         query,
       );
 
-      const customButton = await screen.findByLabelText('Panda');
-      await userEvent.click(customButton);
+      // Panda shows in the Custom section before the search applies, so wait
+      // for the results section and pick it from there: clicking the
+      // pre-search cell races its replacement once the search lands.
+      const results = await waitFor(() => {
+        const section = document.querySelector<HTMLElement>(
+          '[data-epr-category="search"]',
+        );
+        expect(section).not.toBeNull();
+        return section!;
+      });
+      await userEvent.click(within(results).getByLabelText('Panda'));
 
       expect(onEmojiClick).toHaveBeenCalledTimes(1);
       expect(onEmojiClick.mock.calls[0][0]).toMatchObject({
