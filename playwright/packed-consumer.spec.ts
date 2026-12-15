@@ -193,6 +193,10 @@ test('skin tone menu options announce their tone', async ({ page }) => {
     await expect(page.getByTestId('focused-name')).toHaveText(
       (await option.getAttribute('aria-label')) as string,
     );
+    // The browser's computed name, not only the attribute the panel echoes.
+    await expect(option).toHaveAccessibleName(
+      await page.getByTestId('focused-name').innerText(),
+    );
     await pause(page);
     announced.push(await page.getByTestId('focused-name').innerText());
   }

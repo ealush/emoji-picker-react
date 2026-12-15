@@ -154,7 +154,9 @@ function variationName(
   unified: string,
   labels: PickerLabels,
 ): string {
+  // Caller datasets may spell code points in uppercase.
   const tones = unified
+    .toLowerCase()
     .split('-')
     .filter(
       (part, index, parts): part is SkinTones =>

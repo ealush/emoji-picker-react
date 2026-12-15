@@ -68,6 +68,31 @@ describe('skin tone menu option names', () => {
     expect(options[3].querySelector('img')?.alt).toBe('thumbs up, tono medio');
   });
 
+  it('reads tones spelled in uppercase by a caller dataset', async () => {
+    render(
+      <EmojiPicker
+        emojiStyle={EmojiStyle.APPLE}
+        autoFocusSearch={false}
+        emojiData={dataset('1f44d', 'thumbs up', [
+          '1f44d-1F3FB',
+          '1f44d-1F3FC',
+          '1f44d-1F3FD',
+          '1f44d-1F3FE',
+          '1f44d-1F3FF',
+        ])}
+      />,
+    );
+    const options = await openToneMenu('thumbs up');
+    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual([
+      'thumbs up, Skin tone NEUTRAL',
+      'thumbs up, Skin tone LIGHT',
+      'thumbs up, Skin tone MEDIUM_LIGHT',
+      'thumbs up, Skin tone MEDIUM',
+      'thumbs up, Skin tone MEDIUM_DARK',
+      'thumbs up, Skin tone DARK',
+    ]);
+  });
+
   it('names both tones of a mixed-tone multi-person option', async () => {
     // The shipped dataset lists mixed pairs first for these emojis.
     const pair = (a: string, b: string) =>
