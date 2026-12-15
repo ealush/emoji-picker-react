@@ -29,7 +29,31 @@ type Scenario = {
   title: string;
   detail: string;
   render: (onPick: (emoji: EmojiClickData) => void) => React.ReactNode;
+  /** Replaces the selection log. */
+  aside?: (picked: EmojiClickData[]) => React.ReactNode;
 };
+
+// What a screen reader announces as focus moves: the focused element's
+// accessible name, which the picker sets with aria-label.
+function FocusedName() {
+  const [name, setName] = React.useState('—');
+  React.useEffect(() => {
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target as Element | null;
+      setName(target?.getAttribute('aria-label') ?? '—');
+    };
+    document.addEventListener('focusin', onFocus);
+    return () => document.removeEventListener('focusin', onFocus);
+  }, []);
+  return (
+    <>
+      <h2>Focused element's accessible name</h2>
+      <output data-testid="focused-name" style={{ fontSize: 18 }}>
+        {name}
+      </output>
+    </>
+  );
+}
 
 // A typical wrapper: optional props are forwarded whether or not the
 // caller set them, so unset ones arrive as own keys holding undefined.
@@ -76,6 +100,13 @@ const scenarios: Record<string, Scenario> = {
       'A wrapper passes hiddenEmojis, reactions and categoryIcons through unset: each must keep its default.',
     render: (onPick) => <ForwardingPicker onEmojiClick={onPick} />,
   },
+  'tone-names': {
+    title: 'Skin tone menu option names',
+    detail:
+      'Space on an emoji opens its skin tone menu; each option must announce its tone, not the base name six times.',
+    render: (onPick) => <EmojiPicker nonce={nonce} onEmojiClick={onPick} />,
+    aside: () => <FocusedName />,
+  },
   primitives: {
     title: 'Composed from primitives',
     detail:
@@ -107,7 +138,12 @@ function App() {
   const scenario = scenarios[name ?? 'default'] ?? scenarios.default;
   const { picked, onPick } = useSelectionLog();
   return (
-    <Shell title={scenario.title} detail={scenario.detail} picked={picked}>
+    <Shell
+      title={scenario.title}
+      detail={scenario.detail}
+      picked={picked}
+      aside={scenario.aside?.(picked)}
+    >
       {scenario.render(onPick)}
     </Shell>
   );

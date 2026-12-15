@@ -26,6 +26,8 @@ type ClickableEmojiProps = Readonly<
     tabIndex?: number;
     role?: 'gridcell';
     index?: number;
+    /** Overrides the accessible name and image alt (skin tone menu). */
+    ariaLabel?: string;
   }
 >;
 
@@ -46,6 +48,7 @@ export function ClickableEmoji({
   tabIndex,
   role,
   index,
+  ariaLabel,
 }: ClickableEmojiProps) {
   const hasVariations = emojiHasVariations(emoji);
   const { Emoji: SharedEmoji } = usePickerComponents();
@@ -64,6 +67,7 @@ export function ClickableEmoji({
       hidden={hidden}
       hiddenOnSearch={hiddenOnSearch}
       emojiNames={emojiNames(emoji)}
+      ariaLabel={ariaLabel}
       unified={unified}
       noBackground={noBackground}
       style={style}
@@ -81,6 +85,7 @@ export function ClickableEmoji({
         lazyLoad={lazyLoad}
         getEmojiUrl={getEmojiUrl}
         className={className}
+        altText={ariaLabel}
       />
     </ClickableEmojiButton>
   );

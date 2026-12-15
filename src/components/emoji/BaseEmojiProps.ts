@@ -11,5 +11,7 @@ export type BaseEmojiProps = {
   lazyLoad?: boolean;
   getEmojiUrl?: GetEmojiUrl;
   className?: string;
+  /** Overrides the image alt text (e.g. to name a skin tone variation). */
+  altText?: string;
 };
 export type GetEmojiUrl = (unified: string, style: EmojiStyleValue) => string;
