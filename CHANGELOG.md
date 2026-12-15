@@ -1,3 +1,12 @@
+## [5.1.6](https://github.com/ealush/emoji-picker-react/compare/5.1.5...5.1.6) (2026-12-15)
+
+### Bug Fixes
+
+* **a11y:** move keyboard focus into the skin tone menu ([#638](https://github.com/ealush/emoji-picker-react/issues/638)) ([31a1de6](https://github.com/ealush/emoji-picker-react/commit/31a1de61c79814acc279bfd8d3b059c27d8987c9))
+* **a11y:** name the skin tone of each variation menu option ([#634](https://github.com/ealush/emoji-picker-react/issues/634)) ([3bb028a](https://github.com/ealush/emoji-picker-react/commit/3bb028aeb36676178280b4d9468365dd15aeb2bf))
+* keep defaults for props passed as undefined ([#633](https://github.com/ealush/emoji-picker-react/issues/633)) ([975875c](https://github.com/ealush/emoji-picker-react/commit/975875cd9d46a069c4e8058ba90655399e16b3d5))
+* pick the uniform skin tone variation for multi-person emojis ([#636](https://github.com/ealush/emoji-picker-react/issues/636)) ([d4f87d9](https://github.com/ealush/emoji-picker-react/commit/d4f87d9bec15cbc4fa352ef4ed41ff59b7b55f87))
+
 ## [5.1.5](https://github.com/ealush/emoji-picker-react/compare/5.1.4...5.1.5) (2026-12-11)
 
 ### Bug Fixes
