@@ -68,13 +68,44 @@ export function emojiHasVariations(emoji: DataEmoji): boolean {
   return emojiVariations(emoji).length > 0;
 }
 
+// Multi-person emojis also list mixed-tone pairs (light + dark), and list
+// them first, so the selected tone is the variation whose every modifier is
+// that tone. Datasets without one keep the first variation containing it.
 export function emojiVariationUnified(
   emoji: DataEmoji,
   skinTone?: string,
 ): string | undefined {
-  return skinTone
-    ? emojiVariations(emoji).find((variation) => variation.includes(skinTone))
-    : emojiUnified(emoji);
+  if (!skinTone) {
+    return emojiUnified(emoji);
+  }
+  const containing = emojiVariations(emoji).filter((variation) =>
+    variation.includes(skinTone),
+  );
+  return (
+    containing.find((variation) =>
+      variation
+        .split('-')
+        .every(
+          (part) =>
+            part === skinTone ||
+            !skinToneVariations.includes(part as SkinTones),
+        ),
+    ) ?? containing[0]
+  );
+}
+
+// The skin tone menu: the emoji itself, then one variation per tone.
+export function emojiToneMenu(emoji: DataEmoji): string[] {
+  const byTone = skinToneVariations
+    .slice(1)
+    .map((tone) => emojiVariationUnified(emoji, tone))
+    .filter(
+      (unified, index, all): unified is string =>
+        !!unified && all.indexOf(unified) === index,
+    );
+  return [emojiUnified(emoji)]
+    .concat(byTone.length ? byTone : emojiVariations(emoji))
+    .slice(0, 6);
 }
 
 // Legacy global lookup (the public top-level `emojiByUnified` export) over
