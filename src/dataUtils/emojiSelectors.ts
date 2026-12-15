@@ -69,8 +69,19 @@ export function emojiHasVariations(emoji: DataEmoji): boolean {
 }
 
 // Multi-person emojis also list mixed-tone pairs (light + dark), and list
-// them first, so the selected tone is the variation whose every modifier is
-// that tone. Datasets without one keep the first variation containing it.
+// them first. A tone's variation is the one whose every modifier is that
+// tone; caller datasets may spell code points in uppercase.
+function uniformVariation(emoji: DataEmoji, skinTone: string) {
+  return emojiVariations(emoji).find((variation) => {
+    const tones = variation
+      .toLowerCase()
+      .split('-')
+      .filter((part) => skinToneVariations.includes(part as SkinTones));
+    return tones.length > 0 && tones.every((tone) => tone === skinTone);
+  });
+}
+
+// Datasets without a uniform variation keep the first one containing it.
 export function emojiVariationUnified(
   emoji: DataEmoji,
   skinTone?: string,
@@ -78,34 +89,25 @@ export function emojiVariationUnified(
   if (!skinTone) {
     return emojiUnified(emoji);
   }
-  const containing = emojiVariations(emoji).filter((variation) =>
-    variation.includes(skinTone),
-  );
   return (
-    containing.find((variation) =>
-      variation
-        .split('-')
-        .every(
-          (part) =>
-            part === skinTone ||
-            !skinToneVariations.includes(part as SkinTones),
-        ),
-    ) ?? containing[0]
+    uniformVariation(emoji, skinTone) ??
+    emojiVariations(emoji).find((variation) =>
+      variation.toLowerCase().includes(skinTone),
+    )
   );
 }
 
-// The skin tone menu: the emoji itself, then one variation per tone.
+// The skin tone menu: the emoji itself, then one uniform variation per
+// tone. A dataset with fewer fills the rest with its other variations in
+// listed order, so mixed-only entries stay reachable.
 export function emojiToneMenu(emoji: DataEmoji): string[] {
-  const byTone = skinToneVariations
+  const uniform = skinToneVariations
     .slice(1)
-    .map((tone) => emojiVariationUnified(emoji, tone))
-    .filter(
-      (unified, index, all): unified is string =>
-        !!unified && all.indexOf(unified) === index,
-    );
-  return [emojiUnified(emoji)]
-    .concat(byTone.length ? byTone : emojiVariations(emoji))
-    .slice(0, 6);
+    .map((tone) => uniformVariation(emoji, tone))
+    .filter(Boolean) as string[];
+  return [
+    ...new Set([emojiUnified(emoji), ...uniform, ...emojiVariations(emoji)]),
+  ].slice(0, 6);
 }
 
 // Legacy global lookup (the public top-level `emojiByUnified` export) over

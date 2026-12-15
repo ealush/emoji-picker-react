@@ -65,6 +65,29 @@ describe('selected skin tone resolves to the uniform variation', () => {
     expect(emojiVariationUnified(custom, '1f3ff')).toBe('a-1f3fb-200d-a-1f3ff');
   });
 
+  it('recognizes modifiers spelled in uppercase', () => {
+    const custom = {
+      u: 'a',
+      n: ['pair'],
+      // A mixed pair listed first, with its light tone in uppercase.
+      v: ['a-1F3FB-200d-a-1f3ff', 'a-1f3ff-200d-a-1f3ff'],
+    } as unknown as DataEmoji;
+    expect(emojiVariationUnified(custom, '1f3ff')).toBe('a-1f3ff-200d-a-1f3ff');
+  });
+
+  it('a mixed-only dataset keeps every variation reachable in the menu', () => {
+    const custom = {
+      u: 'a',
+      n: ['pair'],
+      v: ['a-1f3fb-200d-a-1f3ff', 'a-1f3ff-200d-a-1f3fb'],
+    } as unknown as DataEmoji;
+    expect(emojiToneMenu(custom)).toEqual([
+      'a',
+      'a-1f3fb-200d-a-1f3ff',
+      'a-1f3ff-200d-a-1f3fb',
+    ]);
+  });
+
   it('the tone menu lists the emoji and one uniform variation per tone', () => {
     const emoji = byName('men with bunny ears');
     const menu = emojiToneMenu(emoji);
@@ -93,10 +116,17 @@ describe('selected skin tone resolves to the uniform variation', () => {
         }}
       />,
     );
-    for (const name of MULTI_PERSON) {
+    for (const [index, name] of MULTI_PERSON.entries()) {
       fireEvent.click(await screen.findByRole('gridcell', { name }));
+      // A fresh call each time, with this emoji's own uniform variation.
+      expect(onEmojiClick).toHaveBeenCalledTimes(index + 1);
       const data = onEmojiClick.mock.lastCall?.[0] as EmojiClickData;
-      expect(new Set(tonesIn(data.unified))).toEqual(new Set(['1f3ff']));
+      const expected = (byName(name).v as string[]).find(
+        (variation) =>
+          tonesIn(variation).length > 0 &&
+          tonesIn(variation).every((tone) => tone === '1f3ff'),
+      );
+      expect(data.unified).toBe(expected);
       expect(data.activeSkinTone).toBe(SkinTones.DARK);
     }
   });
