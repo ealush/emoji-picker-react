@@ -269,10 +269,10 @@ describe('release review identity and recovery regressions', () => {
         <Grid />
       </Picker.Root>,
     );
-    const ids = () =>
+    const ids = (section = 'suggested') =>
       Array.from(
         document.querySelectorAll(
-          '[data-epr-category="suggested"] [role="gridcell"]',
+          `[data-epr-category="${section}"] [role="gridcell"]`,
         ),
       ).map((cell) => cell.getAttribute('data-epr-unified'));
     expect(ids()).toEqual(['1f44d-1f3fd', '1f44d', 'party-1f3fd']);
@@ -287,7 +287,9 @@ describe('release review identity and recovery regressions', () => {
       target: { value: 'thumbs' },
     });
     await act(() => new Promise((resolve) => setTimeout(resolve, 250)));
-    expect(ids()).toEqual(['1f44d-1f3fd', '1f44d', 'party-1f3fd']);
+    // Search lists them in the ranked results section; equally good matches
+    // keep their suggested order.
+    expect(ids('search')).toEqual(['1f44d-1f3fd', '1f44d', 'party-1f3fd']);
   });
 
   it('reports the neutral variation identically for custom preview and click', async () => {

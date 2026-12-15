@@ -104,6 +104,19 @@ Type-to-search differs slightly between controlled and uncontrolled usage:
 
 If Search is omitted, built-in type-to-search behaves like `searchDisabled`, while an external application input may still drive filtering through controlled `searchValue`.
 
+### Result order
+
+While a search is active, the results are one list ranked by relevance, under the heading `labels.searchResults` ("Search results"), in place of the category sections. The category navigation is inert while searching. An emoji's display name decides its rank, best first:
+
+1. the name is the query (`fire` → 🔥);
+2. the query is a whole word of the name (`joy` → 😂 "face with tears of joy");
+3. the name starts with the query (`party` → 🥳 "partying face");
+4. a word of the name starts with the query;
+5. the name contains the query;
+6. only a keyword matches.
+
+Equally good matches keep the configured category order, so matching suggestions and recents come first among them, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. `searchEmojis` from `emoji-picker-react/data` keeps dataset order.
+
 ## 4a. Keep focus in search
 
 By default, the arrow key toward the grid moves focus from the search input into it. With `keepSearchFocus`, focus stays in the input and the arrow keys move a highlight instead, so the user can keep typing:
@@ -156,6 +169,7 @@ Primitive consumers may also supply a consumer `aria-label` through Search `inpu
     searchResultsNone: 'Sin resultados',
     searchResultsOne: '1 resultado.',
     searchResultsMany: '%n resultados.',
+    searchResults: 'Resultados',
     categoryNavigation: 'Categorías',
     reactions: 'Reacciones',
     expandReactions: 'Ver todos',

@@ -60,7 +60,7 @@ const wait = (ms: number) =>
   act(() => new Promise((resolve) => setTimeout(resolve, ms)));
 
 describe('category jump right after clearing the search', () => {
-  it('waits for a native BYOD input to clear even when the target section stays visible', async () => {
+  it('waits for a native BYOD input to clear before jumping', async () => {
     render(
       <Picker.Root
         emojiData={data}
@@ -77,8 +77,10 @@ describe('category jump right after clearing the search', () => {
     fireEvent.change(search, { target: { value: 'face' } });
     await wait(250);
     expect(document.querySelector('.epr-search-active')).toBeTruthy();
+    // Matches show in the results section; the target section is hidden
+    // until the search clears.
     expect(
-      document.querySelector('[data-epr-category="animals_nature"]'),
+      document.querySelector('[data-epr-category="search"]'),
     ).not.toHaveClass('epr-hidden');
     fireEvent.change(search, { target: { value: '' } });
     jumps.length = 0;

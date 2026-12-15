@@ -1,15 +1,16 @@
 import * as React from 'react';
 import { cx } from 'shipstyles';
 
-import { ClassNames } from '../../DomUtils/classNames';
+import { ClassNames, SEARCH_RESULTS } from '../../DomUtils/classNames';
 import { getLabelHeight } from '../../DomUtils/elementPositionInRow';
 import { stylesheet } from '../../Stylesheet/stylesheet';
 import {
+  Categories,
   categoryFromCategoryConfig,
   categoryIdFromCategoryConfig,
   customGroupFromCategoryConfig,
 } from '../../config/categoryConfig';
-import { useCategoriesConfig } from '../../config/useConfig';
+import { useCategoriesConfig, useLabels } from '../../config/useConfig';
 import { DataEmojis } from '../../dataUtils/DataTypes';
 import { useEmojiVirtualization } from '../../hooks/useEmojiVirtualization';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
@@ -20,6 +21,7 @@ import { OVERSCAN_ROWS } from '../../virtualization/virtualizationHelpers';
 import { useBodyRef, useEmojiListRef } from '../context/ElementRefContext';
 import {
   useEmojiSizeState,
+  useSearchTermState,
   useVisibleCategoriesState,
 } from '../context/PickerContext';
 import { useGetEmojisByCategory } from '../context/PickerDataContext';
@@ -41,7 +43,9 @@ export function EmojiList({
     'role' | 'children' | 'className' | 'ref'
   >;
 }) {
-  const categories = useCategoriesConfig();
+  const configured = useCategoriesConfig();
+  const [searchTerm] = useSearchTermState();
+  const { searchResults } = useLabels();
   const [categoryHeights, setCategoryHeights] = React.useState<{
     [key: string]: number;
   }>({});
@@ -71,6 +75,32 @@ export function EmojiList({
   const getEmojisByCategory = useGetEmojisByCategory();
   useRegisterRegion('grid', EmojiListRef);
 
+  // While searching, results are one section ranked by relevance: the
+  // category nav is inert then, and grouping would bury the best match
+  // (and Enter's pick) under earlier categories. The category sections
+  // stay mounted, emptied and hidden, so clearing the search restores
+  // them without re-measuring.
+  // Configured order breaks ties between equally good matches. Kept
+  // stable across scroll renders, so the section does not re-rank.
+  const results = React.useMemo(
+    () =>
+      searchTerm
+        ? configured.flatMap((config) => emojisOf(getEmojisByCategory, config))
+        : NONE,
+    [searchTerm, configured, getEmojisByCategory],
+  );
+  const sections = configured.map((config) => ({
+    config,
+    rankBy: '',
+    emojis: searchTerm ? NONE : emojisOf(getEmojisByCategory, config),
+  }));
+  if (searchTerm)
+    sections.unshift({
+      config: { category: SEARCH_RESULTS as Categories, name: searchResults },
+      rankBy: searchTerm,
+      emojis: results,
+    });
+
   const labelHeight = getLabelHeight(EmojiListRef.current);
   const viewportHeight = BodyRef.current?.clientHeight ?? 0;
 
@@ -95,10 +125,8 @@ export function EmojiList({
       data-epr-part="list"
     >
       <MeasureEmoji />
-      {categories.map((categoryConfig, index) => {
-        const category = categoryFromCategoryConfig(categoryConfig);
+      {sections.map(({ config: categoryConfig, emojis, rankBy }, index) => {
         const categoryId = categoryIdFromCategoryConfig(categoryConfig);
-        const group = customGroupFromCategoryConfig(categoryConfig);
 
         const currentOffset = topOffset;
         const isPositioned = positioned;
@@ -117,8 +145,9 @@ export function EmojiList({
         return (
           <RenderCategory
             key={categoryId}
-            categoryEmojis={getEmojisByCategory(category, group)}
+            categoryEmojis={emojis}
             categoryConfig={categoryConfig}
+            rankBy={rankBy}
             topOffset={currentOffset}
             isCategoryVisible={
               index === 0 || inView || visibleCategories.includes(categoryId)
@@ -150,6 +179,18 @@ export function EmojiList({
   );
 }
 
+const NONE: DataEmojis = [];
+
+function emojisOf(
+  getEmojisByCategory: ReturnType<typeof useGetEmojisByCategory>,
+  config: CategoryConfig,
+): DataEmojis {
+  return getEmojisByCategory(
+    categoryFromCategoryConfig(config),
+    customGroupFromCategoryConfig(config),
+  );
+}
+
 const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
   categoryEmojis,
   categoryConfig,
@@ -159,9 +200,11 @@ const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
   isCategoryVisible,
   positioned,
   mounted,
+  rankBy,
 }: {
   categoryEmojis: DataEmojis;
   categoryConfig: CategoryConfig;
+  rankBy: string;
   topOffset: number;
   onHeightReady: (categoryId: string, height: number) => void;
   scrollTop: number;
@@ -190,6 +233,7 @@ const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
       isCategoryVisible,
       positioned,
       mounted,
+      rankBy,
     });
 
   return (

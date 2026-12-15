@@ -177,11 +177,10 @@ export function focusLogicalEmoji(
   index: number,
   { shouldFocus, moveTo = (emoji) => emoji.focus(), origin }: MoveOptions,
 ) {
-  const { content, columns, count } = categoryGeometry(category);
   const body = closestScrollBody(category);
-  if (!body || !content || !columns) return;
-  const size = content.clientHeight / Math.ceil(count / columns);
+  if (!body) return;
   let frames = 60;
+  let scrolled = false;
   const pending = { category, index, origin, valid: () => valid() };
   pendingMoves.set(body, pending);
   const valid = (): boolean =>
@@ -201,13 +200,19 @@ export function focusLogicalEmoji(
       pending.origin = undefined;
       return;
     }
-    if (!size || --frames <= 0) return;
-    if (frames === 59)
+    // A section mounted in this commit (search results) has no geometry
+    // until it measures: wait for it within the same frame budget.
+    const { content, columns, count } = categoryGeometry(category);
+    const size = columns && content!.clientHeight / Math.ceil(count / columns);
+    if (--frames <= 0) return;
+    if (size && !scrolled) {
+      scrolled = true;
       body.scrollTop =
         category.offsetTop +
-        content.offsetTop +
+        content!.offsetTop +
         Math.floor(index / columns) * size -
         categoryLabelHeight(category);
+    }
     requestAnimationFrame(attempt);
   };
   // Mounted cells can move immediately, so a second key in this frame
