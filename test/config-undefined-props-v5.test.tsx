@@ -24,6 +24,22 @@ describe('undefined props keep their defaults', () => {
     expect(config.width).toBe(400);
   });
 
+  it('previewConfig entries forwarded as undefined keep their defaults too', () => {
+    const base = basePickerConfig();
+    const { previewConfig } = mergeConfig({
+      previewConfig: {
+        defaultEmoji: undefined,
+        defaultCaption: undefined,
+        showPreview: false,
+      },
+    });
+    expect(previewConfig.defaultEmoji).toBe(base.previewConfig.defaultEmoji);
+    expect(previewConfig.defaultCaption).toBe(
+      base.previewConfig.defaultCaption,
+    );
+    expect(previewConfig.showPreview).toBe(false);
+  });
+
   it('the picker mounts with every reported prop forwarded as undefined', () => {
     // The ErrorBoundary swallows the crash, so the symptom is an empty
     // picker: assert the default reactions actually render.
