@@ -3,13 +3,15 @@ import { useEffect } from 'react';
 import { cx } from 'shipstyles';
 
 import { ClassNames } from '../../DomUtils/classNames';
-import { focusFirstVisibleEmoji } from '../../DomUtils/keyboardNavigation';
+import { focusElement } from '../../DomUtils/focusElement';
+import { getActiveElement } from '../../DomUtils/getActiveElement';
 import {
   allUnifiedFromEmojiElement,
   buttonFromTarget,
   elementHeight,
   emojiTrueOffsetTop,
   emojiTruOffsetLeft,
+  VisibleEmojiSelector,
 } from '../../DomUtils/selectors';
 import { darkMode, stylesheet } from '../../Stylesheet/stylesheet';
 import { PickerLabels, SKIN_TONE_LABEL_KEYS } from '../../config/config';
@@ -84,12 +86,27 @@ export function EmojiVariationPicker() {
     if (variationsDisabled && emoji) setEmoji(null);
   }, [variationsDisabled, emoji, setEmoji]);
 
+  // Opened from a focused emoji, focus moves to the first option. It
+  // returns to that emoji when the menu closes with focus inside it
+  // (Escape, a selection): the removed option leaves focus nowhere.
   useEffect(() => {
-    if (!visible) {
+    const anchor = AnchoredEmojiRef.current;
+    if (!visible || !anchor) {
       return;
     }
-
-    focusFirstVisibleEmoji(VariationPickerRef.current);
+    if (getActiveElement() === anchor) {
+      focusElement(
+        VariationPickerRef.current?.querySelector<HTMLElement>(
+          VisibleEmojiSelector,
+        ) ?? null,
+      );
+    }
+    return () => {
+      const active = getActiveElement();
+      if (!active || active === document.body || active.shadowRoot) {
+        anchor.focus({ preventScroll: true });
+      }
+    };
   }, [VariationPickerRef, visible, AnchoredEmojiRef]);
 
   // Tones are checked when the menu opens, not for every grid cell.
