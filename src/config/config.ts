@@ -156,7 +156,12 @@ export function mergeConfig(
   const userConfig = withResolvedEmojiData(rawUserConfig);
   const previewConfig = mergePreviewConfig(base.previewConfig, userConfig);
 
-  const config = Object.assign(base, userConfig) as PickerConfigInternal;
+  // A prop forwarded as `undefined` means "not provided": it must not
+  // replace the default (#630).
+  const definedUserConfig = Object.fromEntries(
+    Object.entries(userConfig).filter(([, value]) => value !== undefined),
+  );
+  const config = Object.assign(base, definedUserConfig) as PickerConfigInternal;
   config.emojiStyle = resolveEmojiStyle(
     userConfig.emojiStyle,
     userConfig.getEmojiUrl,
