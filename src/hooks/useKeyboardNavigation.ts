@@ -29,6 +29,7 @@ import {
   useReactionsRef,
   useSearchInputRef,
   useSkinTonePickerRef,
+  useVariationPickerRef,
 } from '../components/context/ElementRefContext';
 import {
   useNavigationRegistry,
@@ -82,6 +83,7 @@ export function useKeyboardNavigation() {
   const closeAllOpenToggles = useCloseAllOpenToggles();
   const focusSkinTonePicker = useFocusSkinTonePicker();
   const BodyRef = useBodyRef();
+  const VariationPickerRef = useVariationPickerRef();
   const SearchInputRef = useSearchInputRef();
   const [isOpen, setIsOpen] = useSkinToneFanOpenState();
   const leave = useLeaveRegion();
@@ -314,6 +316,13 @@ export function useKeyboardNavigation() {
       event.preventDefault();
     }
   };
+  const menu = (event: KeyboardEvent) =>
+    onMenuKey(
+      event,
+      logicalArrowKey(event, BodyRef.current),
+      VariationPickerRef.current,
+      onType,
+    );
   const body = function onKeyDown(event: KeyboardEvent) {
     if (!eventInRegion(event, BodyRef)) return;
     const key = logicalArrowKey(event, BodyRef.current);
@@ -370,7 +379,8 @@ export function useKeyboardNavigation() {
       tone(event);
       categories(event);
       reactions(event);
-      body(event);
+      // The skin tone menu sits inside the body but has keys of its own.
+      if (!menu(event)) body(event);
     }
     main(event);
   };
@@ -452,6 +462,24 @@ function reactionFocusDelta(key: string): number {
     default:
       return 0;
   }
+}
+
+// In the skin tone menu, arrows move between its options; Enter and Space
+// are the button's own (they select), letters start a search. Returns
+// whether the key came from inside the menu.
+function onMenuKey(
+  event: KeyboardEvent,
+  key: string,
+  menu: HTMLElement | null,
+  onType: (event: KeyboardEvent) => void,
+): boolean {
+  if (!menu?.contains(event.target as Node)) return false;
+  const delta = reactionFocusDelta(key);
+  if (delta) {
+    event.preventDefault();
+    focusReactionSibling(menu, delta);
+  } else if (key !== ' ') onType(event);
+  return true;
 }
 
 function focusReactionSibling(root: HTMLElement, delta: number): boolean {

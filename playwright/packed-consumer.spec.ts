@@ -271,6 +271,53 @@ test('a selected skin tone applies to both people of a multi-person emoji', asyn
   await expectSelfContained(page, seen);
 });
 
+test('the skin tone menu works from the keyboard', async ({ page }) => {
+  const seen = await watch(page);
+  await page.goto('/?scenario=tone-keyboard');
+  const focused = page.getByTestId('focused-name');
+  const menu = page.locator('[data-epr-part="variation-picker"]');
+  const press = async (key: string, name: string) => {
+    await page.keyboard.press(key);
+    await expect(focused).toHaveText(name);
+    // The browser's computed name of the focused element, not the echo.
+    await expect(page.locator(':focus')).toHaveAccessibleName(name);
+    await pause(page);
+  };
+
+  // Keyboard only: from the search field down to the emoji.
+  const search = page.getByLabel('Type to search for an emoji');
+  await search.fill('thumbs up');
+  await search.focus();
+  await press('ArrowDown', 'thumbs up');
+
+  // Space opens the menu and focus moves into it; arrows walk the tones
+  // and stop at the last one.
+  await press(' ', 'thumbs up, Skin tone NEUTRAL');
+  for (const tone of ['LIGHT', 'MEDIUM_LIGHT', 'MEDIUM', 'MEDIUM_DARK']) {
+    await press('ArrowRight', `thumbs up, Skin tone ${tone}`);
+  }
+  await press('ArrowRight', 'thumbs up, Skin tone DARK');
+  await press('ArrowRight', 'thumbs up, Skin tone DARK');
+  await press('ArrowLeft', 'thumbs up, Skin tone MEDIUM_DARK');
+
+  // Escape closes the menu and returns to the emoji that opened it.
+  await press('Escape', 'thumbs up');
+  await expect(menu).not.toBeVisible();
+
+  // Enter on a tone selects it and returns focus to the emoji.
+  await press(' ', 'thumbs up, Skin tone NEUTRAL');
+  await press('ArrowRight', 'thumbs up, Skin tone LIGHT');
+  await press('ArrowRight', 'thumbs up, Skin tone MEDIUM_LIGHT');
+  await press('ArrowRight', 'thumbs up, Skin tone MEDIUM');
+  await page.keyboard.press('Enter');
+  await expectSelected(page, '👍🏽');
+  await expect(menu).not.toBeVisible();
+  await expect(focused).toHaveText('thumbs up');
+  await pause(page);
+
+  await expectSelfContained(page, seen);
+});
+
 test('primitives composition selects through the shared engine', async ({
   page,
 }) => {

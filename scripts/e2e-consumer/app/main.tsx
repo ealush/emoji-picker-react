@@ -138,6 +138,18 @@ const scenarios: Record<string, Scenario> = {
     ),
     aside: (picked) => <SelectedWithTone picked={picked} />,
   },
+  'tone-keyboard': {
+    title: 'Skin tone menu by keyboard',
+    detail:
+      'Space on a focused emoji moves focus into its skin tone menu; arrows move between tones, Enter selects, Escape returns to the emoji.',
+    render: (onPick) => <EmojiPicker nonce={nonce} onEmojiClick={onPick} />,
+    aside: (picked) => (
+      <>
+        <FocusedName />
+        <SelectedWithTone picked={picked} />
+      </>
+    ),
+  },
   primitives: {
     title: 'Composed from primitives',
     detail:

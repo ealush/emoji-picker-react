@@ -31,6 +31,7 @@ vi.mock('../../src/components/context/ElementRefContext', () => ({
   useReactionsRef: vi.fn(),
   useSearchInputRef: vi.fn(),
   useSkinTonePickerRef: vi.fn(),
+  useVariationPickerRef: () => ({ current: null }),
 }));
 
 vi.mock('../../src/components/context/PickerContext', () => ({
