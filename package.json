@@ -186,7 +186,7 @@
     },
     {
       "path": "dist/esm/index.mjs",
-      "limit": "75 KB"
+      "limit": "75.5 KB"
     },
     {
       "path": "dist/esm/primitives/index.mjs",

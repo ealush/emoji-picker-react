@@ -11,7 +11,8 @@
  *    b. Sort emojis by order and hex code.
  *    c. Group emojis into internal categories (e.g., 'smileys_people', 'animals_nature').
  *    d. Construct a localized category map, merging `messages.json` with internal UI keys.
- *    e. Write the output to `src/data/emojis-<lang>.ts`.
+ *    e. Rank emojis by usage (`p`, see popularity.ts).
+ *    f. Write the output to `src/data/emojis-<lang>.ts`.
  * 3. For English ('en'), also update `src/data/emojis.ts` as the default export
  *    (with compact skin-tone variations, see compactVariations.ts).
  */
@@ -107,6 +108,11 @@ import {
 } from './constants';
 import { compactVariations } from './compactVariations';
 import { orderNames } from './emojiNames';
+import { assignPopularity, UsageRanking } from './popularity';
+
+const usageRanking = (
+  readJsonSync('./scripts/emojiPopularity.json') as { ranking: UsageRanking }
+).ranking;
 
 const emojiDataSourceUnifieds = new Set<string>(
   emojiDataSource.map((emoji) => emoji.unified),
@@ -449,13 +455,16 @@ function processLanguage(lang: string) {
     {} as Record<string, CleanEmoji[]>,
   );
 
-  // 5. Construct Final Output
+  // 5. Rank by usage, so search can break ties between equal matches
+  assignPopularity(filteredEmojis, usageRanking);
+
+  // 6. Construct Final Output
   const outputData: OutputData = {
     categories,
     emojis: filteredEmojis,
   };
 
-  // 6. Write to Disk
+  // 7. Write to Disk
   writeEmojiFiles(lang, outputData);
 }
 

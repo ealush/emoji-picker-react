@@ -63,6 +63,8 @@ export type CleanEmoji = {
   u: string;
   v?: string[];
   a?: string;
+  /** Usage band, 1 = most used (scripts/popularity.ts). */
+  p?: number;
 };
 
 export type CategoryTranslation = {
