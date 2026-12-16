@@ -137,6 +137,35 @@ describe('emoji-picker-react/cdn', () => {
     );
   });
 
+  it('gives untyped callers a loader even for Object.prototype names', async () => {
+    const fetch = vi.fn(() => respond({}, 404));
+    vi.stubGlobal('fetch', fetch);
+    for (const name of ['constructor', 'toString', '__proto__']) {
+      const loader = cdnEmojiData(name as never);
+      expect(loader).not.toBe(Object.prototype[name as keyof object]);
+      expect(cdnEmojiData(name as never)).toBe(loader);
+      await expect(loader({})).rejects.toThrow('404');
+    }
+  });
+
+  it('validates the shared default dataset once, not once per picker', async () => {
+    const { normalizeLoaderResult } =
+      await import('../src/data-core/normalizeLoaderResult');
+    const data = await english();
+    const read = vi.spyOn(Object, 'values');
+    expect(normalizeLoaderResult(data)).toBe(data);
+    const first = read.mock.calls.length;
+    expect(first).toBeGreaterThan(0);
+    expect(normalizeLoaderResult(data)).toBe(data);
+    expect(normalizeLoaderResult({ default: data })).toBe(data);
+    expect(read.mock.calls.length).toBe(first);
+    read.mockRestore();
+    // Anything else is still validated.
+    expect(() =>
+      normalizeLoaderResult({ categories: {}, emojis: { x: [{}] } } as never),
+    ).toThrow('emojiData loader must resolve a dataset');
+  });
+
   it('fails a hung request after the timeout, so the picker can retry', async () => {
     vi.useFakeTimers();
     try {

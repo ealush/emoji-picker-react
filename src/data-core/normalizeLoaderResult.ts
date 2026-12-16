@@ -52,11 +52,16 @@ function isCategory(value: unknown): boolean {
   );
 }
 
+// The last dataset accepted: a shared result (the `/cdn` default, one
+// object returned to every picker) is walked once, not once per picker.
+let accepted: unknown;
+
 export function normalizeLoaderResult(
   result: EmojiData | { default: EmojiData },
 ): EmojiData {
   const data =
     isRecord(result) && 'default' in result ? result.default : result;
+  if (data === accepted) return data as EmojiData;
   if (
     !isRecord(data) ||
     !isRecord(data.categories) ||
@@ -68,5 +73,6 @@ export function normalizeLoaderResult(
       '[emoji-picker-react] emojiData loader must resolve a dataset or { default: dataset }.',
     );
   }
+  accepted = data;
   return data as EmojiData;
 }

@@ -16,7 +16,10 @@ declare const __EPR_VERSION__: string;
 /** How long a dataset request may take before it fails with a retry. */
 export const CDN_TIMEOUT_MS = 15_000;
 
-const loaders: Partial<Record<EmojiDataLocale, EmojiDataLoader>> = {};
+// No prototype: `cdnEmojiData('constructor')` from untyped JavaScript must
+// not return Object.prototype.constructor as a loader.
+const loaders: Partial<Record<EmojiDataLocale, EmojiDataLoader>> =
+  Object.create(null);
 
 /** The jsDelivr URL of a dataset this package version ships. */
 export function cdnEmojiDataUrl(locale: EmojiDataLocale = 'en'): string {
