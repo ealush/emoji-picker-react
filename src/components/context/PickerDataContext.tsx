@@ -173,6 +173,9 @@ export function useGetEmojisByCategory() {
           return {
             ...emoji,
             renderUnified: identity,
+            // Ahead of every usage band: a search ranks the user's own
+            // suggestions first among equally good matches.
+            [Keys.popularity]: 0,
           };
         })
         .filter(Boolean) as DataEmojis;
@@ -187,6 +190,7 @@ export function useGetEmojisByCategory() {
         return {
           ...emoji,
           fallbackUnified: s.unified,
+          [Keys.popularity]: 0,
         };
       })
       .filter(Boolean) as DataEmojis;

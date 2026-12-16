@@ -58,6 +58,34 @@ describe('search ties go to the more used emoji', () => {
     expect(heart).toBeLessThan(list.indexOf('four leaf clover'));
   });
 
+  it('a recent emoji still leads equally good matches', async () => {
+    // 😍 is unranked by usage, so ❤️ (band 1) would come first without it.
+    localStorage.setItem(
+      'epr_suggested',
+      JSON.stringify([{ unified: '1f60d', original: '1f60d', count: 1 }]),
+    );
+    await search('heart');
+    expect(results().slice(0, 2)).toEqual([
+      'smiling face with heart eyes',
+      'red heart',
+    ]);
+  });
+
+  it('host suggestions lead equally good matches', async () => {
+    await search('heart', { suggestedEmojis: ['1f498'] });
+    expect(results().slice(0, 2)).toEqual(['heart with arrow', 'red heart']);
+  });
+
+  it('a recent emoji does not jump a better match', async () => {
+    // 💘 is suggested, but "red heart" matches "red heart" exactly.
+    localStorage.setItem(
+      'epr_suggested',
+      JSON.stringify([{ unified: '1f498', original: '1f498', count: 1 }]),
+    );
+    await search('red heart');
+    expect(results()[0]).toBe('red heart');
+  });
+
   it('a dataset without usage ranks keeps the configured order for ties', async () => {
     const unranked = JSON.parse(JSON.stringify(defaultEmojiData)) as EmojiData;
     for (const emojis of Object.values(unranked.emojis))

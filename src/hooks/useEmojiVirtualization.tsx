@@ -215,7 +215,8 @@ export function useEmojiVirtualization({
 // name ("joy" in "face with tears of joy"), then names starting with it,
 // then a word starting with it, then a keyword starting with it ("love" for
 // ❤️), then the name containing it ("glove"), then any other keyword match
-// ("unhappy" for "happy"). Within each, more used emojis come first (the
+// ("unhappy" for "happy"). Within each, the user's own suggestions and
+// recents come first (their `p` is 0), then more used emojis (the
 // dataset's `p`), so "heart" lists ❤️ before 💘. Search already matched
 // every emoji passed here.
 function searchRank(emoji: DataEmoji, query: string): number {
@@ -232,6 +233,6 @@ function searchRank(emoji: DataEmoji, query: string): number {
       true,
     ].indexOf(true) *
       1e4 +
-    (emoji[EmojiProperties.popularity] || 1e4)
+    (emoji[EmojiProperties.popularity] ?? 1e4)
   );
 }
