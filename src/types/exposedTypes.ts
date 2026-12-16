@@ -35,6 +35,8 @@ export interface DataEmoji {
   u: string;
   v?: string[];
   a: string;
+  /** Usage band, 1 = most used; breaks ties between equal search matches. */
+  p?: number;
 }
 
 export enum SuggestionMode {
@@ -53,12 +55,7 @@ export enum EmojiStyle {
 }
 
 export type EmojiStyleValue =
-  | EmojiStyle
-  | 'native'
-  | 'apple'
-  | 'twitter'
-  | 'google'
-  | 'facebook';
+  EmojiStyle | 'native' | 'apple' | 'twitter' | 'google' | 'facebook';
 
 export enum Theme {
   DARK = 'dark',
@@ -79,13 +76,7 @@ export enum SkinTones {
 
 /** A skin tone as the enum or its literal value (`'neutral'`, `'1f3fb'`, …). */
 export type SkinTonesValue =
-  | SkinTones
-  | 'neutral'
-  | '1f3fb'
-  | '1f3fc'
-  | '1f3fd'
-  | '1f3fe'
-  | '1f3ff';
+  SkinTones | 'neutral' | '1f3fb' | '1f3fc' | '1f3fd' | '1f3fe' | '1f3ff';
 
 export enum Categories {
   SUGGESTED = 'suggested',

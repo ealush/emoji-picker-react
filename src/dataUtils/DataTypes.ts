@@ -5,6 +5,7 @@ export enum EmojiProperties {
   unified = 'u',
   variations = 'v',
   added_in = 'a',
+  popularity = 'p',
   imgUrl = 'imgUrl',
 }
 
@@ -16,6 +17,8 @@ export interface DataEmoji extends WithName {
   [EmojiProperties.unified]: string;
   [EmojiProperties.variations]?: string[];
   [EmojiProperties.added_in]: string;
+  /** Usage band, 1 = most used; breaks ties between equal search matches. */
+  [EmojiProperties.popularity]?: number;
   [EmojiProperties.imgUrl]?: string;
 }
 

@@ -14,8 +14,8 @@ import {
   useSkinTonesDisabledConfig,
   useVariationsDisabledConfig,
 } from '../config/useConfig';
-import { DataEmoji, DataEmojis } from '../dataUtils/DataTypes';
-import { emojiName, emojiUnified } from '../dataUtils/emojiUtils';
+import { DataEmoji, DataEmojis, EmojiProperties } from '../dataUtils/DataTypes';
+import { emojiName, emojiNames, emojiUnified } from '../dataUtils/emojiUtils';
 import { EmojiStyle } from '../types/exposedTypes';
 import {
   getEmojiPositionStyle,
@@ -213,17 +213,26 @@ export function useEmojiVirtualization({
 
 // Lower is better: the exact name, then the query as a whole word of the
 // name ("joy" in "face with tears of joy"), then names starting with it,
-// then a word starting with it, then the name containing it, then a keyword
-// match. Search already matched every emoji passed here.
+// then a word starting with it, then a keyword starting with it ("love" for
+// ❤️), then the name containing it ("glove"), then any other keyword match
+// ("unhappy" for "happy"). Within each, the user's own suggestions and
+// recents come first (their `p` is 0), then more used emojis (the
+// dataset's `p`), so "heart" lists ❤️ before 💘. Search already matched
+// every emoji passed here.
 function searchRank(emoji: DataEmoji, query: string): number {
   const name = emojiName(emoji).toLowerCase();
   const words = ' ' + name + ' ';
-  return [
-    name === query,
-    words.includes(' ' + query + ' '),
-    name.startsWith(query),
-    words.includes(' ' + query),
-    name.includes(query),
-    true,
-  ].indexOf(true);
+  return (
+    [
+      name === query,
+      words.includes(' ' + query + ' '),
+      name.startsWith(query),
+      words.includes(' ' + query),
+      emojiNames(emoji).some((keyword) => keyword.startsWith(query)),
+      name.includes(query),
+      true,
+    ].indexOf(true) *
+      1e4 +
+    (emoji[EmojiProperties.popularity] ?? 1e4)
+  );
 }

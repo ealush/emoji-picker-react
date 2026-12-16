@@ -106,16 +106,17 @@ If Search is omitted, built-in type-to-search behaves like `searchDisabled`, whi
 
 ### Result order
 
-While a search is active, the results are one list ranked by relevance, under the heading `labels.searchResults` ("Search results"), in place of the category sections. The category navigation is inert while searching. An emoji's display name decides its rank, best first:
+While a search is active, the results are one list ranked by relevance, under the heading `labels.searchResults` ("Search results"), in place of the category sections. The category navigation is inert while searching. How an emoji matches decides its rank, best first:
 
 1. the name is the query (`fire` → 🔥);
 2. the query is a whole word of the name (`joy` → 😂 "face with tears of joy");
 3. the name starts with the query (`party` → 🥳 "partying face");
 4. a word of the name starts with the query;
-5. the name contains the query;
-6. only a keyword matches.
+5. a keyword starts with the query (`love` → ❤️);
+6. the name contains the query (`love` → 🥊 "boxing glove");
+7. a keyword contains the query (`happy` → 😭 "unhappy").
 
-Equally good matches keep the configured category order, so matching suggestions and recents come first among them, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. `searchEmojis` from `emoji-picker-react/data` keeps dataset order.
+Among equally good matches, more used emojis come first, so `heart` lists ❤️ before 💘 and 😍. The bundled datasets mark the 100 most used emojis with `p`: 1 for the top 10, 2 for the next 20, 3 for the rest. Usage comes from a snapshot of [emojitracker](https://emojitracker.com/) by Emojipedia, without flags and holiday emojis, whose use follows the news and the calendar. Emojis without `p` come after ranked ones; to rank emojis in your own dataset, set `p` the same way. The user's own suggestions and recents come before both: among equally good matches they lead, in their suggested order. Remaining ties keep the configured category order, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. `searchEmojis` from `emoji-picker-react/data` keeps dataset order.
 
 ## 4a. Keep focus in search
 
