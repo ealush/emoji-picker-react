@@ -463,6 +463,78 @@ test('CDN entry recovers from a failed dataset request', async ({ page }) => {
   expect(seen.violations, 'CSP violations').toEqual([]);
 });
 
+test('CDN entry: compact reactions without expansion show loading, failure and retry in the bar', async ({
+  page,
+}) => {
+  const seen = await watch(page);
+  let attempts = 0;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('https://cdn.jsdelivr.net/**', async (route) => {
+    attempts += 1;
+    if (attempts === 1) {
+      await held;
+      await route.fulfill({ status: 503, body: 'unavailable' });
+      return;
+    }
+    await route.fulfill({
+      path: installedDataset(),
+      contentType: 'application/json',
+    });
+  });
+
+  await page.goto('/cdn.html?scenario=compact');
+  const bar = page.locator('[data-epr-part="reactions"]');
+  await expect(bar.locator('[data-epr-part="loading"]')).toBeVisible();
+  // The full picker cannot be opened: no expand button, Panel hidden.
+  await expect(bar.getByRole('button')).toHaveCount(0);
+  await pause(page);
+  release();
+
+  const error = bar.locator('[data-epr-part="load-error"]');
+  await expect(error).toBeVisible();
+  await expect(bar.getByRole('alert')).toBeVisible();
+  await pause(page);
+  await error.getByRole('button').click();
+  await expect(error).toBeHidden();
+  await bar.locator('button[data-epr-unified="1f44d"]').click();
+  await expectSelected(page, '👍');
+  await pause(page);
+  expect(attempts).toBe(2);
+  expect(seen.violations, 'CSP violations').toEqual([]);
+});
+
+test('CDN entry: standalone <Emoji /> components share one dataset request and render', async ({
+  page,
+}) => {
+  const seen = await watch(page);
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('https://cdn.jsdelivr.net/**', async (route) => {
+    await held;
+    await route.fulfill({
+      path: installedDataset(),
+      contentType: 'application/json',
+    });
+  });
+
+  await page.goto('/cdn.html?scenario=emoji');
+  const row = page.getByLabel('Standalone emojis');
+  // Empty, so zero-sized, until the dataset arrives.
+  await expect(row).toBeAttached();
+  await expect(row.locator('[data-epr-unified]')).toHaveCount(0);
+  await pause(page);
+  release();
+
+  for (const unified of ['1f680', '1f600', '2764-fe0f']) {
+    await expect(row.locator(`[data-epr-unified="${unified}"]`)).toBeVisible();
+  }
+  await pause(page);
+  await page.waitForLoadState('networkidle');
+  expect(seen.foreign, 'one request for three emojis').toHaveLength(1);
+  expect(seen.violations, 'CSP violations').toEqual([]);
+});
+
 test('CDN entry with a self-hosted dataset stays on its own origin', async ({
   page,
 }) => {

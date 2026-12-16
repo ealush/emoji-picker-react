@@ -27,7 +27,7 @@ export const LoadError = /* @__PURE__ */ React.forwardRef<
         ? children({ error, retry })
         : (children ?? (
             <>
-              <p>{labels.loadingError}</p>
+              <div>{labels.loadingError}</div>
               <button type="button" onClick={retry}>
                 {labels.retryLoading}
               </button>

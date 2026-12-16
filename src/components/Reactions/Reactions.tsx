@@ -15,6 +15,9 @@ import { resolveEntryId } from '../../dataUtils/suggestedEmojis';
 import { useIsEmojiDisallowed } from '../../hooks/useDisallowedEmojis';
 import { useMouseDownHandlers } from '../../hooks/useMouseDownHandlers';
 import { useRegisterRegion } from '../../hooks/useRegisterRegion';
+import { useEmojiDataState } from '../../hooks/useResolvedEmojiData';
+import { LoadError } from '../../primitives/LoadError';
+import { Loading } from '../../primitives/Loading';
 import { useDefaultAppearance } from '../../primitives/appearance';
 import { usePickerComponents } from '../../primitives/components';
 import {
@@ -61,6 +64,7 @@ const ReactionsImpl = /* @__PURE__ */ React.forwardRef<
   const labels = useLabels();
   const isEmojiDisallowed = useIsEmojiDisallowed();
   const requestNativeProbe = useRequestNativeProbe();
+  const { loading, error } = useEmojiDataState();
   // Filled while rendering: every reaction, including ones the version
   // prediction hid, gets an exact native glyph check.
   const shown: string[] = [];
@@ -115,6 +119,18 @@ const ReactionsImpl = /* @__PURE__ */ React.forwardRef<
           </li>
         );
       })}
+      {
+        // Nothing resolved: the dataset is loading or failed (Loading and
+        // LoadError render only then). The Panel holding the picker's own
+        // is hidden and inert while the bar is open, and cannot be opened
+        // with allowExpandReactions={false}, so the bar shows them itself.
+        loading || error ? (
+          <li>
+            <Loading />
+            <LoadError />
+          </li>
+        ) : null
+      }
       {allowExpandReactions ? (
         <li>
           <BtnPlus />

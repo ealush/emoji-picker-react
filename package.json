@@ -196,7 +196,7 @@
   "size-limit": [
     {
       "path": "dist/index.js",
-      "limit": "76 KB"
+      "limit": "76.1 KB"
     },
     {
       "path": "dist/esm/index.mjs",

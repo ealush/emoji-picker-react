@@ -9,6 +9,8 @@
 import * as React from 'react';
 
 import { cdnDefaultEmojiData } from './cdn/cdnDefaultEmojiData';
+import { ExportedEmoji } from './components/emoji/ExportedEmoji';
+import { lookupEmojiData } from './data/defaultEmojiData';
 import Picker, { type PickerProps } from './picker';
 
 export * from './picker';
@@ -21,4 +23,28 @@ export default function EmojiPicker(props: PickerProps) {
     emojiData:
       props.emojiData === undefined ? cdnDefaultEmojiData() : props.emojiData,
   });
+}
+
+/**
+ * `<Emoji />` outside a picker. It looks emojis up in the global dataset,
+ * which a `/cdn`-only app does not bundle, so it starts (or joins) the
+ * shared default request and renders once the dataset arrives. It renders
+ * nothing until then, on the server, and if the request fails; it requests
+ * again when it mounts again.
+ */
+export function Emoji(props: React.ComponentProps<typeof ExportedEmoji>) {
+  const [, loaded] = React.useReducer((count: number) => count + 1, 0);
+  const load = lookupEmojiData() ? null : cdnDefaultEmojiData();
+  React.useEffect(() => {
+    if (typeof load !== 'function') return;
+    let live = true;
+    Promise.resolve(load({})).then(
+      () => live && loaded(),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [load]);
+  return React.createElement(ExportedEmoji, props);
 }

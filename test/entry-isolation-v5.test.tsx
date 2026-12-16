@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import * as React from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { EmojiData } from '../src/types/exposedTypes';
+import { dataset, fakeCdn } from './support/fakeCdn';
 
 // Invariant: importing another entry never changes where an existing
 // picker's default dataset comes from.
@@ -40,10 +40,6 @@ async function fresh(order: Entry[]) {
   return importEntries(order);
 }
 
-async function dataset(locale: string): Promise<EmojiData> {
-  return (await import(`../src/data/emojis-${locale}.ts`)).default as EmojiData;
-}
-
 // The name each dataset gives 😀, i.e. its accessible label.
 const NAMES: Record<string, string> = {};
 beforeAll(async () => {
@@ -60,35 +56,6 @@ async function grinningName(locale: string): Promise<string> {
     (emoji) => emoji.u === '1f600',
   );
   return record!.n[record!.n.length - 1];
-}
-
-// A jsDelivr stand-in: hold, answer or fail every request; count them.
-function fakeCdn() {
-  const urls: string[] = [];
-  let mode: 'answer' | 'hold' | 'offline' = 'answer';
-  const held: Array<() => void> = [];
-  const fetch = vi.fn(async (url: string) => {
-    urls.push(String(url));
-    if (mode === 'offline') throw new TypeError('Failed to fetch');
-    if (mode === 'hold') await new Promise<void>((go) => held.push(go));
-    return new Response(JSON.stringify(await dataset('es')), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
-  });
-  vi.stubGlobal('fetch', fetch);
-  return {
-    urls,
-    hold: () => (mode = 'hold'),
-    offline: () => (mode = 'offline'),
-    online: () => (mode = 'answer'),
-    release: async () => {
-      mode = 'answer';
-      await act(async () => {
-        held.splice(0).forEach((go) => go());
-      });
-    },
-  };
 }
 
 const grinning = (root: HTMLElement) =>

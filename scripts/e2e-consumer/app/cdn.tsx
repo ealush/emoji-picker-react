@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 
-import EmojiPicker from 'emoji-picker-react/cdn';
+import EmojiPicker, { Emoji } from 'emoji-picker-react/cdn';
 
 import './app.css';
 import { nonceFromDocument, Shell, useSelectionLog } from './shell';
@@ -32,6 +32,32 @@ const scenarios = {
         emojiData={loadEnglish}
         onEmojiClick={onPick}
       />
+    ),
+  },
+  compact: {
+    title: 'CDN entry: compact reactions, expansion disabled',
+    detail:
+      'reactionsDefaultOpen allowExpandReactions={false} — the bar itself shows loading, failure and retry, because the full picker cannot be opened.',
+    render: (onPick: Parameters<typeof EmojiPicker>[0]['onEmojiClick']) => (
+      <EmojiPicker
+        nonce={nonce}
+        reactionsDefaultOpen
+        allowExpandReactions={false}
+        onEmojiClick={onPick}
+        onReactionClick={onPick}
+      />
+    ),
+  },
+  emoji: {
+    title: 'CDN entry: standalone <Emoji />',
+    detail:
+      "import { Emoji } from 'emoji-picker-react/cdn' — outside any picker, the components share one request for the dataset and render when it arrives.",
+    render: () => (
+      <p aria-label="Standalone emojis" style={{ display: 'flex', gap: 16 }}>
+        <Emoji unified="1f680" size={48} />
+        <Emoji unified="1f600" size={48} />
+        <Emoji unified="2764-fe0f" size={48} />
+      </p>
     ),
   },
 };

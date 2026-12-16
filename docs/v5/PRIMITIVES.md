@@ -107,6 +107,9 @@ or focused emoji state. `SkinTone` uses the shared tone selection engine.
 Inside `Search`, a horizontal `SkinTone` reserves space for its expanded fan;
 the input shrinks as the fan opens and regains that space when it closes.
 `Reactions` renders the compact list only while reactions mode is active.
+While the dataset is loading or has failed, the list shows the default
+`Loading` and `LoadError` (with its retry) itself: the Panel holding yours is
+hidden while the bar is open, and `allowExpandReactions={false}` keeps it so.
 `Empty`, `Loading` and `LoadError` render according to search/data state and
 accept custom content; LoadError's render function receives `error` and `retry`.
 
