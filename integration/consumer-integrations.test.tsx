@@ -8,7 +8,7 @@
  * which legacy props it passes, what it persists or reads back, and how
  * its host closes.
  */
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -50,6 +50,23 @@ async function gridEmoji(name: string, scope: HTMLElement = document.body) {
     cells.find((cell) => !cell.closest('[hidden]') && cell.style.display !== 'none') ??
     cells[0]
   );
+}
+
+/**
+ * The grid cell for an emoji name inside the search results section.
+ * Search replaces the category sections once it applies, so a cell found
+ * anywhere in the picker right after typing can be detached before the
+ * click lands; wait for the results section and pick from there.
+ */
+async function searchResultsEmoji(name: string) {
+  const results = await waitFor(() => {
+    const section = document.querySelector<HTMLElement>(
+      '[data-epr-category="search"]',
+    );
+    expect(section).not.toBeNull();
+    return section!;
+  });
+  return gridEmoji(name, results);
 }
 
 function suggestedRow(container: HTMLElement, name: string) {
@@ -270,7 +287,7 @@ describe('json-joy: InputChar popup', () => {
     render(<JsonJoyInputChar onSelect={onSelect} />);
     await userEvent.click(screen.getByTestId('jsonjoy-toggle'));
     await userEvent.type(screen.getByLabelText(SEARCH_LABEL), 'cat');
-    await userEvent.click(await gridEmoji('cat face'));
+    await userEvent.click(await searchResultsEmoji('cat face'));
     expect(onSelect).toHaveBeenCalledWith('🐱');
     expect(screen.getByTestId('jsonjoy-text')).toHaveValue('🐱');
     expect(screen.queryByTestId('jsonjoy-popup')).not.toBeInTheDocument();
@@ -328,7 +345,7 @@ describe('ClassDojo: custom emojis in search', () => {
     const onSelect = vi.fn();
     render(<ClassDojoPicker onSelect={onSelect} />);
     await userEvent.type(screen.getByLabelText(SEARCH_LABEL), 'Panda');
-    await userEvent.click(await gridEmoji('Panda'));
+    await userEvent.click(await searchResultsEmoji('Panda'));
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect.mock.calls[0][0]).toMatchObject({
       isCustom: true,
