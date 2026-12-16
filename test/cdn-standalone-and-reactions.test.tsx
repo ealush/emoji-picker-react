@@ -100,6 +100,42 @@ describe('standalone <Emoji /> from /cdn', () => {
   });
 });
 
+describe('<Emoji /> inside a /cdn picker', () => {
+  it('renders from the picker dataset in a custom cell, without a request', async () => {
+    const cdn = fakeCdn();
+    const { default: EmojiPicker, Emoji } = await freshCdn();
+    const local = await dataset('fr');
+
+    const view = render(
+      <EmojiPicker
+        emojiData={local}
+        components={{
+          Emoji: ({ emoji, children: _children, ...props }) => (
+            <button {...props}>
+              <Emoji unified={emoji.unified} emojiStyle="apple" />
+            </button>
+          ),
+        }}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(
+        view.container.querySelector('button[data-epr-unified="1f600"] img'),
+      ).not.toBeNull(),
+    );
+    const french = local.emojis.smileys_people.find(
+      (emoji) => emoji.u === '1f600',
+    )!.n;
+    expect(french).toContain(
+      view.container.querySelector<HTMLImageElement>(
+        'button[data-epr-unified="1f600"] img',
+      )!.alt,
+    );
+    await act(async () => {});
+    expect(cdn.urls).toEqual([]);
+  });
+});
+
 describe('compact reactions with allowExpandReactions={false}', () => {
   const bar = (root: HTMLElement) =>
     root.querySelector('[data-epr-part="reactions"]') as HTMLElement;

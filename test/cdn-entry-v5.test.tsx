@@ -148,22 +148,65 @@ describe('emoji-picker-react/cdn', () => {
     }
   });
 
-  it('validates the shared default dataset once, not once per picker', async () => {
+  it('validates every loader result, whatever was loaded before', async () => {
+    vi.resetModules();
     const { normalizeLoaderResult } =
       await import('../src/data-core/normalizeLoaderResult');
-    const data = await english();
-    const read = vi.spyOn(Object, 'values');
-    expect(normalizeLoaderResult(data)).toBe(data);
-    const first = read.mock.calls.length;
-    expect(first).toBeGreaterThan(0);
-    expect(normalizeLoaderResult(data)).toBe(data);
-    expect(normalizeLoaderResult({ default: data })).toBe(data);
-    expect(read.mock.calls.length).toBe(first);
-    read.mockRestore();
-    // Anything else is still validated.
+    const invalid = 'emojiData loader must resolve a dataset';
+    // Before any successful load.
+    expect(() => normalizeLoaderResult(undefined as never)).toThrow(invalid);
     expect(() =>
-      normalizeLoaderResult({ categories: {}, emojis: { x: [{}] } } as never),
-    ).toThrow('emojiData loader must resolve a dataset');
+      normalizeLoaderResult({ default: undefined } as never),
+    ).toThrow(invalid);
+
+    // A consumer's dataset is accepted, then the same object goes bad.
+    const data = structuredClone(await english());
+    expect(normalizeLoaderResult(data)).toBe(data);
+    (data as { emojis: unknown }).emojis = { broken: [{}] };
+    expect(() => normalizeLoaderResult(data)).toThrow(invalid);
+
+    // After the /cdn default loaded too.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => respond(await english())),
+    );
+    const { cdnDefaultEmojiData } =
+      await import('../src/cdn/cdnDefaultEmojiData');
+    const load = cdnDefaultEmojiData();
+    await (load as (options: object) => Promise<unknown>)({});
+    expect(() => normalizeLoaderResult(undefined as never)).toThrow(invalid);
+    expect(() =>
+      normalizeLoaderResult({ default: undefined } as never),
+    ).toThrow(invalid);
+  });
+
+  it('validates the /cdn default dataset once, not once per picker', async () => {
+    vi.resetModules();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => respond(await english())),
+    );
+    const { cdnDefaultEmojiData } =
+      await import('../src/cdn/cdnDefaultEmojiData');
+    const { normalizeLoaderResult } =
+      await import('../src/data-core/normalizeLoaderResult');
+    const load = cdnDefaultEmojiData() as (options: object) => Promise<object>;
+    const shared = await load({});
+    expect(cdnDefaultEmojiData()).toBe(shared);
+
+    // Each picker's loader path normalizes the same object again: no walk.
+    const read = vi.spyOn(Object, 'values');
+    expect(normalizeLoaderResult(shared as never)).toBe(shared);
+    expect(normalizeLoaderResult({ default: shared } as never)).toBe(shared);
+    expect(read).not.toHaveBeenCalled();
+    read.mockRestore();
+
+    // A consumer's own copy of the same data is still walked.
+    const copy = structuredClone(shared);
+    const walk = vi.spyOn(Object, 'values');
+    expect(normalizeLoaderResult(copy as never)).toBe(copy);
+    expect(walk).toHaveBeenCalled();
+    walk.mockRestore();
   });
 
   it('fails a hung request after the timeout, so the picker can retry', async () => {

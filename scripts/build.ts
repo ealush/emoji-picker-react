@@ -181,6 +181,7 @@ async function buildDeclarations() {
     'cdn/cdnEmojiData',
     'cdn/cdnDefaultEmojiData',
     'cdn/emojiDataLocales',
+    'cdn/standaloneEmoji',
     'primitives/registerBundledEmojiDataLoader',
   ]) {
     rmSync(join(repoRoot, 'dist', `${helper}.d.ts`), { force: true });

@@ -12,17 +12,21 @@ import {
 const pin = (version: string) =>
   `fetch("https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json")`;
 
-let root: string;
+let root: string | undefined;
 function pkg(files: Record<string, string>, version = '1.2.3') {
-  root = mkdtempSync(join(tmpdir(), 'epr-artifact-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'epr-artifact-test-'));
+  root = dir;
   files['package.json'] = JSON.stringify({ version });
   for (const [path, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), content);
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), content);
   }
-  return root;
+  return dir;
 }
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => {
+  if (root) rmSync(root, { recursive: true, force: true });
+  root = undefined;
+});
 
 describe('release artifact check', () => {
   it('accepts pins reached from both /cdn entries through their imports', () => {

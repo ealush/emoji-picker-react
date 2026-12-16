@@ -18,9 +18,10 @@ let pending: Promise<EmojiData> | null = null;
 const loadCdnDefault: EmojiDataLoader = () =>
   (pending ||= fetchEmojiData(cdnEmojiDataUrl('en'))
     .then(async (data) => {
-      const valid = (
-        await import('../hooks/deferredPicker')
-      ).normalizeLoaderResult(data);
+      const { normalizeLoaderResult, trustValidatedDataset } =
+        await import('../hooks/deferredPicker');
+      const valid = normalizeLoaderResult(data);
+      trustValidatedDataset(valid);
       resolved = valid;
       // `emojiByUnified` (the global export) answers from it once loaded.
       registerLookupFallbackEmojiData(valid);
