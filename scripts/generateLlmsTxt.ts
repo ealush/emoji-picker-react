@@ -8,7 +8,7 @@
 // Both ship in the npm package and are copied into website/public so the
 // demo site serves them too. Run: npm run docs:llms
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const root = join(__dirname, '..');
 // The index links to the branch releases are cut from; llms-full.txt inlines
@@ -22,7 +22,7 @@ const KEY_FACTS = `Key facts:
 
 - Install: \`npm install emoji-picker-react\`. Minimal use: \`import EmojiPicker from 'emoji-picker-react'; <EmojiPicker onEmojiClick={(e) => insert(e.emoji)} />\`.
 - Choose batteries included or BYOD for both "I just need an emoji picker" (the default component needs no styling) and "it must match our design system" (\`unstyled\` or primitives + the project's styling solution).
-- Entry points: \`emoji-picker-react\` (the default picker, enums and types; registers the English dataset), \`emoji-picker-react/primitives\` (composable parts, hooks, tokens and the same enums; loads the dataset on demand), \`emoji-picker-react/data\` (search and lookup without React), \`emoji-picker-react/data/emojis-<locale>\` (28 datasets). The complete export list is below.
+- Entry points: \`emoji-picker-react\` (the default picker, enums and types; registers the English dataset), \`emoji-picker-react/cdn\` (the same picker without the bundled dataset, about half the size; fetches it from jsDelivr unless \`emojiData\` is passed), \`emoji-picker-react/primitives\` (composable parts, hooks, tokens and the same enums; loads the dataset on demand), \`emoji-picker-react/data\` (search and lookup without React), \`emoji-picker-react/data/emojis-<locale>\` (28 datasets). The complete export list is below.
 - Styling: \`--epr-*\` CSS variables (they always yield to consumer CSS), \`[data-epr-part="…"]\` selectors, \`className\`/\`style\`. Ordinary resets are handled by library classes; more specific rules and !important can still override structural geometry. With Tailwind v4 or other @layer setups pass \`cssLayer="epr"\` and declare \`@layer epr, theme, base, components, utilities;\` first.
 - Use \`colorScheme="light" | "dark" | "auto"\` on Root, or prefer it over \`theme\` on EmojiPicker (CSS-in-JS wrappers reserve \`theme\`). Props accept string literals or enums.
 - Accessibility: automated axe and keyboard/focus regression checks; grid semantics (emoji buttons are \`role="gridcell"\`); every UI string localizable through \`labels\`. Manual screen-reader verification has a separate release protocol.
@@ -35,6 +35,7 @@ const KEY_FACTS = `Key facts:
 // these files so it cannot drift from what ships.
 const ENTRIES: Array<[string, string]> = [
   ['emoji-picker-react', 'src/index.tsx'],
+  ['emoji-picker-react/cdn', 'src/cdn.ts'],
   ['emoji-picker-react/primitives', 'src/primitives/index.ts'],
   ['emoji-picker-react/data', 'src/data.ts'],
 ];
@@ -188,6 +189,17 @@ function exportsOf(file: string) {
       const name = alias ? alias[1] : item.split(/\s+/)[0];
       (listIsType || inlineType ? types : values).add(name);
     }
+  }
+  // `export * from './picker'`: the re-exported module's named exports.
+  for (const match of text.matchAll(/^export\s+\*\s+from\s+'(\.[^']+)'/gm)) {
+    const base = join(dirname(file), match[1]);
+    const target = ['.ts', '.tsx']
+      .map((ext) => base + ext)
+      .find((candidate) => existsSync(join(root, candidate)));
+    if (!target) throw new Error(`${file}: cannot resolve ${match[1]}`);
+    const inner = exportsOf(target);
+    inner.values.forEach((name) => values.add(name));
+    inner.types.forEach((name) => types.add(name));
   }
   const defaultMatch = text.match(/export\s+default\s+(?:function\s+)?(\w+)/);
   if (defaultMatch) defaultName = defaultMatch[1];

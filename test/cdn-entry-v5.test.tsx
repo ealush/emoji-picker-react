@@ -1,0 +1,238 @@
+import { fireEvent, render } from '@testing-library/react';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import * as React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+// Imports only the CDN entry: nothing registers the bundled dataset or
+// its lazy chunk, exactly as in an application bundle that uses the CDN entry.
+import { getRegisteredDefaultEmojiData } from '../src/data/defaultEmojiData';
+import EmojiPicker, {
+  cdnEmojiData,
+  EmojiStyle,
+  emojiByUnified,
+} from '../src/cdn';
+import { CDN_TIMEOUT_MS, fetchEmojiData } from '../src/cdn/cdnEmojiData';
+
+const grinning = (container: HTMLElement) =>
+  container.querySelector('button[data-epr-unified="1f600"]');
+const part = (container: HTMLElement, name: string) =>
+  container.querySelector(`[data-epr-part="${name}"]`);
+
+async function english() {
+  return (await import('../src/data/emojis-en')).default;
+}
+
+function respond(body: unknown, status = 200) {
+  return Promise.resolve(
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    }),
+  );
+}
+
+const { version } = JSON.parse(
+  readFileSync(resolve(__dirname, '../package.json'), 'utf8'),
+) as { version: string };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('emoji-picker-react/cdn', () => {
+  it('renders synchronously from an emojiData object, without fetching', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const { container } = render(
+      <EmojiPicker
+        emojiData={await english()}
+        emojiStyle={EmojiStyle.NATIVE}
+      />,
+    );
+    expect(part(container, 'loading')).toBeNull();
+    expect(grinning(container)).not.toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('fetches the English dataset from the CDN when emojiData is omitted', async () => {
+    const data = await english();
+    const fetch = vi.fn(() => respond(data));
+    vi.stubGlobal('fetch', fetch);
+    expect(getRegisteredDefaultEmojiData()).toBeNull();
+    expect(emojiByUnified('1f600')).toBeUndefined();
+
+    const { container } = render(
+      <EmojiPicker emojiStyle={EmojiStyle.NATIVE} />,
+    );
+    expect(part(container, 'loading')).not.toBeNull();
+    await vi.waitFor(() => expect(grinning(container)).not.toBeNull());
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toMatch(
+      new RegExp(
+        `^https://cdn\\.jsdelivr\\.net/npm/emoji-picker-react@${version.replace(/\./g, '\\.')}/dist/data/emojis-en\\.json$`,
+      ),
+    );
+    // The fetched dataset stays the CDN entry's own: it never becomes the
+    // bundled default other entries read. Later `/cdn` pickers render
+    // synchronously from it and fetch nothing more, and the global
+    // emojiByUnified answers from it.
+    expect(getRegisteredDefaultEmojiData()).toBeNull();
+    expect(emojiByUnified('1f600')).toBeDefined();
+    const second = render(<EmojiPicker emojiStyle={EmojiStyle.NATIVE} />);
+    expect(part(second.container, 'loading')).toBeNull();
+    expect(grinning(second.container)).not.toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows LoadError on an HTTP failure and retries', async () => {
+    const data = await english();
+    const fetch = vi
+      .fn()
+      .mockImplementationOnce(() => respond({}, 503))
+      .mockImplementation(() => respond(data));
+    vi.stubGlobal('fetch', fetch);
+
+    const { container } = render(
+      <EmojiPicker
+        emojiData={cdnEmojiData('en')}
+        emojiStyle={EmojiStyle.NATIVE}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(part(container, 'load-error')).not.toBeNull(),
+    );
+    fireEvent.click(part(container, 'load-error')!.querySelector('button')!);
+    await vi.waitFor(() => expect(grinning(container)).not.toBeNull());
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects a fetched payload that is not a dataset', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => respond({ hello: 'world' })),
+    );
+    const { container } = render(
+      <EmojiPicker
+        emojiData={cdnEmojiData('fr')}
+        emojiStyle={EmojiStyle.NATIVE}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(part(container, 'load-error')).not.toBeNull(),
+    );
+    expect(grinning(container)).toBeNull();
+  });
+
+  it('cdnEmojiData returns one stable loader per locale', async () => {
+    expect(cdnEmojiData('fr')).toBe(cdnEmojiData('fr'));
+    expect(cdnEmojiData('fr')).not.toBe(cdnEmojiData('de'));
+
+    const fetch = vi.fn(() => respond({}));
+    vi.stubGlobal('fetch', fetch);
+    await cdnEmojiData('fr')({}).catch(() => undefined);
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toMatch(
+      /\/dist\/data\/emojis-fr\.json$/,
+    );
+  });
+
+  it('fails a hung request after the timeout, so the picker can retry', async () => {
+    vi.useFakeTimers();
+    try {
+      // A request that never answers, but stops when its signal aborts.
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          (_url: string, init: RequestInit) =>
+            new Promise((_resolve, reject) => {
+              init.signal?.addEventListener('abort', () =>
+                reject(new DOMException('aborted', 'AbortError')),
+              );
+            }),
+        ),
+      );
+      const result = fetchEmojiData('https://example.test/data.json').catch(
+        (error: Error) => error,
+      );
+      await vi.advanceTimersByTimeAsync(CDN_TIMEOUT_MS - 1);
+      let settled = false;
+      void result.then(() => (settled = true));
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(String(await result)).toMatch(
+        /no dataset after 15 s from https:\/\/example\.test\/data\.json/,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops a request when the caller's signal aborts", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () =>
+              reject(new DOMException('aborted', 'AbortError')),
+            );
+          }),
+      ),
+    );
+    const controller = new AbortController();
+    const result = fetchEmojiData('https://example.test/data.json', {
+      signal: controller.signal,
+    });
+    controller.abort();
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('types the locale as the union of shipped datasets, generated from them', () => {
+    const generated = readFileSync(
+      resolve(__dirname, '../src/cdn/emojiDataLocales.ts'),
+      'utf8',
+    );
+    const union = [...generated.matchAll(/\| '([^']+)'/g)].map(([, l]) => l);
+    const shipped = readdirSync(resolve(__dirname, '../src/data'))
+      .map((file) => /^emojis-(.+)\.json$/.exec(file)?.[1])
+      .filter(Boolean)
+      .sort();
+    expect(union).toEqual(shipped);
+  });
+
+  it('keeps the bundled dataset out of the CDN entry module graph', () => {
+    const SRC = resolve(__dirname, '../src');
+    const seen = new Set<string>();
+    const visit = (file: string) => {
+      if (seen.has(file)) return;
+      seen.add(file);
+      const source = readFileSync(file, 'utf8');
+      for (const [, spec] of source.matchAll(
+        /(?:from\s+|import\s*\(\s*|import\s+)'(\.[^']+)'/g,
+      )) {
+        const base = join(dirname(file), spec);
+        const target = ['.ts', '.tsx', '/index.ts', '/index.tsx', '']
+          .map((ext) => base + ext)
+          .find((candidate) => {
+            try {
+              return readFileSync(candidate) && !candidate.endsWith('/');
+            } catch {
+              return false;
+            }
+          });
+        if (target) visit(target);
+      }
+    };
+    visit(join(SRC, 'cdn.ts'));
+    const reached = [...seen].map((file) => file.slice(SRC.length + 1));
+    expect(reached).toContain('picker.tsx');
+    expect(reached).not.toContain('data/emojis.ts');
+    expect(reached).not.toContain('data/registerDefaultEmojiData.ts');
+    expect(reached).not.toContain(
+      'primitives/registerBundledEmojiDataLoader.ts',
+    );
+    expect(reached).not.toContain('primitives/index.ts');
+  });
+});

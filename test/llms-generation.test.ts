@@ -24,6 +24,8 @@ it('generates stable website copies from the current sources and actual exports'
       'stories/recipes/team-chat/picker.tsx',
       'stories/recipes/team-chat/picker.css',
       'src/index.tsx',
+      'src/picker.tsx',
+      'src/cdn.ts',
       'src/primitives/index.ts',
       'src/data.ts',
     ]) {

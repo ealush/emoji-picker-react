@@ -39,6 +39,7 @@ export function Shell({
   detail,
   picked,
   aside,
+  policy = 'no third-party origins',
   children,
 }: {
   title: string;
@@ -46,6 +47,8 @@ export function Shell({
   picked: EmojiClickData[];
   /** Replaces the selection log (a page that reports selections itself). */
   aside?: React.ReactNode;
+  /** How the page's CSP treats third-party origins. */
+  policy?: string;
   children: React.ReactNode;
 }) {
   const [manifest, setManifest] = React.useState<PackManifest | null>(null);
@@ -88,7 +91,7 @@ export function Shell({
               manifest.packedBytes,
             )} packed, ${megabytes(manifest.unpackedBytes)} unpacked, ${
               manifest.files
-            } files. Served under a strict CSP (nonce, no unsafe-inline, no third-party origins).`
+            } files. Served under a strict CSP (nonce, no unsafe-inline, ${policy}).`
           : 'Loading artifact details…'}
       </footer>
     </main>

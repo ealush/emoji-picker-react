@@ -7,6 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 //   declarations present;
 // - importing primitives does not drag in the default appearance wrapper
 //   (bundle marker scan);
+// - the CDN entry contains no dataset and fetches its own version's JSON;
 // - the data entry does not import React or ShipStyles (load test with
 //   framework resolution blocked + static scan);
 // - deprecated v4 `dist/data/emojis-*` deep paths keep working;
@@ -53,6 +54,11 @@ const REQUIRED = [
   'dist/data/emojis-es.mjs',
   'dist/data/emojis-es.d.ts',
   'dist/data/emojis-es.d.mts',
+  'dist/esm/cdn.mjs',
+  'dist/cdn/index.js',
+  'dist/cdn.d.ts',
+  'dist/cdn.d.mts',
+  'dist/data/emojis-en.json',
 ];
 
 function main() {
@@ -306,7 +312,7 @@ function readAnalysis(text: string): Analysis {
     if (!isRecord(problem) || typeof problem.kind !== 'string')
       throw new Error('invalid attw problem');
   }
-  for (const name of ['.', './primitives', './data']) {
+  for (const name of ['.', './primitives', './data', './cdn']) {
     const entry = entrypoints[name];
     if (!isRecord(entry) || !isRecord(entry.resolutions))
       throw new Error(`missing attw entry ${name}`);
@@ -367,13 +373,48 @@ function gateAttw(tarball: string, cwd: string) {
   }
   const problems = analysis.problems ?? {};
   const failures = [];
+  // attw infers a minified CJS bundle's exports from the first esbuild
+  // `__export(...)` table in the file, which is not necessarily the entry's
+  // own (it was the inlined dataset's `default` until the dataset left the
+  // CJS graph). FalseExportDefault is therefore accepted only for the
+  // entries and resolution modes below, which load those CJS bundles, and
+  // only when the packed CJS module provably has the default the types
+  // declare. Anywhere else, or without that proof, it fails the gate.
+  const FALSE_EXPORT_DEFAULT_EXCEPTIONS = new Set([
+    '. node10',
+    '. node16-cjs',
+    './cdn node16-cjs',
+  ]);
+  const cjsDefault = new Map<string, boolean>();
+  const hasCjsDefault = (entrypoint: string) => {
+    if (!cjsDefault.has(entrypoint)) {
+      const specifier = join('emoji-picker-react', entrypoint);
+      const probe = spawnSync(
+        'node',
+        [
+          '-e',
+          `const m = require(${JSON.stringify(specifier)}); process.exit(m.__esModule === true && typeof m.default === 'function' ? 0 : 1)`,
+        ],
+        { cwd, stdio: 'inherit' },
+      );
+      cjsDefault.set(entrypoint, probe.status === 0);
+    }
+    return cjsDefault.get(entrypoint)!;
+  };
   const kindsOf = (entrypoint: string, resolution: string) => {
     const resolutions = analysis.entrypoints?.[entrypoint]?.resolutions ?? {};
     const ids = resolutions[resolution]?.visibleProblems ?? [];
-    return ids.map((id) => problems[String(id)]?.kind ?? `unknown:${id}`);
+    return ids
+      .map((id) => problems[String(id)]?.kind ?? `unknown:${id}`)
+      .filter(
+        (kind) =>
+          kind !== 'FalseExportDefault' ||
+          !FALSE_EXPORT_DEFAULT_EXCEPTIONS.has(`${entrypoint} ${resolution}`) ||
+          !hasCjsDefault(entrypoint),
+      );
   };
 
-  for (const entrypoint of ['./primitives', './data']) {
+  for (const entrypoint of ['./primitives', './data', './cdn']) {
     for (const resolution of ['node16-cjs', 'node16-esm', 'bundler']) {
       for (const kind of kindsOf(entrypoint, resolution)) {
         failures.push(`${entrypoint} ${resolution}: ${kind}`);

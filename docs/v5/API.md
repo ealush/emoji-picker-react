@@ -570,6 +570,14 @@ const loadFrench = () => import('emoji-picker-react/data/emojis-fr');
 ```
 
 - The default `emoji-picker-react` entry bundles the English dataset and is always synchronous.
+- The `emoji-picker-react/cdn` entry is the same picker, with the same exports, without the dataset in its module graph: about 40 kB of JavaScript min+brotli against about 75 kB for the default entry (`npm run size`), 47% less. The dataset itself is about 38 kB brotli (238 kB raw), so a first visit downloads about the same in total; what changes is that the app bundle is smaller, the data loads only when a picker renders, and the browser caches it apart from the app. See the [download size comparison](./COMPARISON.md#download-size).
+  - **Default.** Without `emojiData` a `/cdn` picker fetches `https://cdn.jsdelivr.net/npm/emoji-picker-react@<installed version>/dist/data/emojis-en.json` and validates it like any loader result. Every `/cdn` picker on the page shares that one request, and later ones render synchronously from its result. Unmounting one picker never cancels a request another is waiting on.
+  - **Failures.** An HTTP error, a network error or no response within 15 seconds shows `LoadError`; retry requests again.
+  - **Other entries are unaffected.** The default is chosen per entry, not registered globally: importing `/cdn` changes nothing for pickers from the main entry or `/primitives`, and importing them changes nothing for `/cdn` pickers, in any import or render order. An explicit `emojiData` always wins.
+  - **Other locales.** `cdnEmojiData(locale)` returns a loader for any packaged locale (`emojiData={cdnEmojiData('fr')}`). `locale` is typed `EmojiDataLocale`, the union of shipped datasets, so a typo is a type error. It returns the same function for the same locale, so it is safe to call during render.
+  - **Self-hosting.** Pass an object, `() => import('emoji-picker-react/data/emojis-en')`, or your own loader (`({ signal }) => fetch('/emojis-en.json', { signal }).then((r) => r.json())`).
+  - **Content Security Policy.** The CDN default needs `connect-src https://cdn.jsdelivr.net`.
+  - **Server rendering** without `emojiData` renders the loading state. The legacy global `emojiByUnified` returns `undefined` until a dataset has loaded.
 - The `emoji-picker-react/primitives` entry does **not** load the dataset up front. A Root without `emojiData` loads the bundled English dataset on demand (its own chunk in ESM builds; the configured minimal consumer currently measures about 33 KiB min+gz up front including ShipStyles), rendering `<Loading>` meanwhile. Pass an object for server rendering.
 - ESM entries share their implementation chunks, so using the default picker and primitives together ships the implementation once.
 

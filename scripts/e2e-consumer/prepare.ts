@@ -226,6 +226,9 @@ async function main() {
         rolldownOptions: {
           input: [
             join(appDir, 'index.html'),
+            join(appDir, 'cdn.html'),
+            join(appDir, 'mixed-primitives-first.html'),
+            join(appDir, 'mixed-cdn-first.html'),
             join(appDir, 'guide', 'index.html'),
           ],
         },

@@ -8,7 +8,7 @@ import process from 'node:process';
 //                        is its own chunk that the primitives entry loads
 //                        on demand.
 // - dist/index.js        CJS main entry.
-// - dist/primitives/index.js, dist/data/index.js
+// - dist/primitives/index.js, dist/data/index.js, dist/cdn/index.js
 //                        CJS subpath entries (CJS cannot share chunks).
 // - dist/**.d.ts/.d.mts  declarations, bundled per entry (extensionless
 //                        relative imports fail under node16-ESM resolution)
@@ -48,7 +48,22 @@ const EXTERNALS = [
   '--external:shipstyles',
 ];
 
-const COMMON = [...EXTERNALS, '--bundle', '--log-level=warning'];
+// The CDN entry fetches datasets from the CDN pinned to this version.
+// npm runs `prepare` (this build) again on publish, after semantic-release
+// writes the release version, so the published URL names its own package.
+// That is enforced, not assumed: `postpack` (verifyReleaseArtifact.ts)
+// fails the publish unless the tarball npm is about to upload pins exactly
+// its own version.
+const { version } = JSON.parse(
+  readFileSync(join(repoRoot, 'package.json'), 'utf8'),
+) as { version: string };
+
+const COMMON = [
+  ...EXTERNALS,
+  '--bundle',
+  '--log-level=warning',
+  `--define:__EPR_VERSION__=${JSON.stringify(version)}`,
+];
 
 async function buildCjs(src: string, outfile: string) {
   sh(bin('esbuild'), [
@@ -92,6 +107,7 @@ async function buildEsm() {
     join(repoRoot, 'src/index.tsx'),
     join(repoRoot, 'src/primitives/index.ts'),
     join(repoRoot, 'src/data.ts'),
+    join(repoRoot, 'src/cdn.ts'),
     // ShipStyles 1.0's ESM .js entry lacks module metadata for Node 18.
     // Bundle it into shared .mjs chunks so native ESM consumers keep working.
     ...COMMON.filter((arg) => arg !== '--external:shipstyles'),
@@ -137,6 +153,7 @@ async function buildDeclarations() {
     ['index.d.ts', 'index.d.mts'],
     [join('primitives', 'index.d.ts'), join('primitives', 'index.d.mts')],
     ['data.d.ts', 'data.d.mts'],
+    ['cdn.d.ts', 'cdn.d.mts'],
   ];
   for (const [dts, dmts] of entries) {
     const path = join(repoRoot, 'dist', dts);
@@ -153,6 +170,18 @@ async function buildDeclarations() {
   for (const helper of [
     'hooks/deferredPicker',
     'data-core/normalizeLoaderResult',
+    // The shared picker, the dataset registry and the modules behind the
+    // `/cdn` entry: the entry declarations above inline them, and nothing
+    // the exports map reaches imports them. Each published file counts
+    // against the package budget (npm run check:pack-size).
+    'picker',
+    'EmojiPickerReact',
+    'data/defaultEmojiData',
+    'data/registerDefaultEmojiData',
+    'cdn/cdnEmojiData',
+    'cdn/cdnDefaultEmojiData',
+    'cdn/emojiDataLocales',
+    'primitives/registerBundledEmojiDataLoader',
   ]) {
     rmSync(join(repoRoot, 'dist', `${helper}.d.ts`), { force: true });
   }
@@ -169,6 +198,8 @@ function markClientEntries() {
     'dist/esm/index.mjs',
     'dist/primitives/index.js',
     'dist/esm/primitives/index.mjs',
+    'dist/cdn/index.js',
+    'dist/esm/cdn.mjs',
   ]) {
     const path = join(repoRoot, file);
     const content = readFileSync(path, 'utf8');
@@ -186,6 +217,7 @@ async function main() {
   await buildCjs('src/index.tsx', 'dist/index.js');
   await buildCjs('src/primitives/index.ts', 'dist/primitives/index.js');
   await buildCjs('src/data.ts', 'dist/data/index.js');
+  await buildCjs('src/cdn.ts', 'dist/cdn/index.js');
   markClientEntries();
   await buildDeclarations();
   console.log(

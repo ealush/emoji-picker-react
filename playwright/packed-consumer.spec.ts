@@ -7,7 +7,11 @@
  * request and raised no CSP violation, so "offline, CSP-safe, no CDN" stays
  * a tested claim rather than a README sentence.
  */
+import { join } from 'node:path';
+
 import { expect, type Page, test } from '@playwright/test';
+
+import { e2eConsumerDir } from '../scripts/e2e-consumer/paths';
 
 const ORIGIN = 'http://127.0.0.1:6030';
 
@@ -377,6 +381,220 @@ test('primitives composition selects through the shared engine', async ({
 
   await expectSelfContained(page, seen);
 });
+
+// The CDN entry's dataset request, answered from the installed tarball's
+// own JSON: deterministic and offline, and it proves which URL the CDN entry asks for.
+function installedDataset(): string {
+  return join(
+    e2eConsumerDir(),
+    'node_modules/emoji-picker-react/dist/data/emojis-en.json',
+  );
+}
+
+async function installedVersion(page: Page): Promise<string> {
+  const response = await page.request.get('/e2e-manifest.json');
+  return ((await response.json()) as { version: string }).version;
+}
+
+test('CDN entry fetches the installed version of its dataset from jsDelivr', async ({
+  page,
+}) => {
+  const seen = await watch(page);
+  const version = await installedVersion(page);
+  const url = `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json`;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('https://cdn.jsdelivr.net/**', async (route) => {
+    await held;
+    await route.fulfill({
+      path: installedDataset(),
+      contentType: 'application/json',
+    });
+  });
+
+  await page.goto('/cdn.html?scenario=cdn');
+  await expect(page.locator('[data-epr-part="loading"]')).toBeVisible();
+  await pause(page);
+  release();
+
+  const search = page.getByLabel('Type to search for an emoji');
+  await search.fill('rocket');
+  await pause(page);
+  await cell(page, '🚀').click();
+  await expectSelected(page, '🚀');
+  await pause(page);
+
+  await page.waitForLoadState('networkidle');
+  expect(seen.foreign, 'the one third-party request').toEqual([url]);
+  expect(seen.violations, 'CSP violations').toEqual([]);
+  // The page's own JavaScript carries no dataset.
+  const scripts = seen.requests.filter((request) => request.endsWith('.js'));
+  for (const script of scripts) {
+    const body = await (await page.request.get(script)).text();
+    expect(body, script).not.toContain('grinning face with big eyes');
+  }
+});
+
+test('CDN entry recovers from a failed dataset request', async ({ page }) => {
+  const seen = await watch(page);
+  let attempts = 0;
+  await page.route('https://cdn.jsdelivr.net/**', async (route) => {
+    attempts += 1;
+    if (attempts === 1) {
+      await route.fulfill({ status: 503, body: 'unavailable' });
+      return;
+    }
+    await route.fulfill({
+      path: installedDataset(),
+      contentType: 'application/json',
+    });
+  });
+
+  await page.goto('/cdn.html?scenario=cdn');
+  const error = page.locator('[data-epr-part="load-error"]');
+  await expect(error).toBeVisible();
+  await pause(page);
+  await error.getByRole('button').click();
+  await expect(error).toBeHidden();
+  await cell(page, '😀').click();
+  await expectSelected(page, '😀');
+  await pause(page);
+  expect(attempts).toBe(2);
+  expect(seen.violations, 'CSP violations').toEqual([]);
+});
+
+test('CDN entry with a self-hosted dataset stays on its own origin', async ({
+  page,
+}) => {
+  const seen = await watch(page);
+  await page.goto('/cdn.html?scenario=self-hosted');
+
+  const search = page.getByLabel('Type to search for an emoji');
+  await search.fill('heart');
+  await pause(page);
+  await cell(page, '❤️').click();
+  await expectSelected(page, '❤️');
+  await pause(page);
+
+  expect(seen.requests.some((url) => /emojis-en[^/]*\.js$/.test(url))).toBe(
+    true,
+  );
+  await expectSelfContained(page, seen);
+});
+
+// Both entries in one Vite app, imported in either order. Importing `/cdn`
+// must not change where a primitives picker loads data from (its bundled
+// chunk, this origin), and the reverse.
+function region(page: Page, name: 'Primitives picker' | 'CDN picker') {
+  return page.getByRole('region', { name });
+}
+
+async function pickIn(
+  page: Page,
+  name: 'Primitives picker' | 'CDN picker',
+  query: string,
+  glyph: string,
+) {
+  const picker = region(page, name);
+  await picker.getByLabel('Type to search for an emoji').fill(query);
+  await pause(page);
+  await picker
+    .getByRole('gridcell')
+    .filter({ hasText: new RegExp(`^\\s*${exactly(glyph)}\\s*$`, 'u') })
+    .first()
+    .click();
+  await expectSelected(page, glyph);
+  await pause(page);
+}
+
+for (const page of ['mixed-primitives-first', 'mixed-cdn-first'] as const) {
+  const order =
+    page === 'mixed-primitives-first'
+      ? '/primitives imported first'
+      : '/cdn imported first';
+
+  test(`${order}: primitives stay on this origin, /cdn fetches its pinned dataset`, async ({
+    page: browser,
+  }) => {
+    const seen = await watch(browser);
+    const version = await installedVersion(browser);
+    await browser.route('https://cdn.jsdelivr.net/**', (route) =>
+      route.fulfill({
+        path: installedDataset(),
+        contentType: 'application/json',
+      }),
+    );
+    await browser.goto(`/${page}.html?first=primitives`);
+
+    await pickIn(browser, 'Primitives picker', 'heart', '❤️');
+    await browser.waitForLoadState('networkidle');
+    expect(seen.foreign, 'no request before a /cdn picker mounts').toEqual([]);
+
+    await browser.getByRole('button', { name: 'Mount the CDN picker' }).click();
+    await pickIn(browser, 'CDN picker', 'rocket', '🚀');
+    await pickIn(browser, 'Primitives picker', 'smile', '😄');
+
+    await browser.waitForLoadState('networkidle');
+    expect(seen.foreign, 'only the /cdn picker’s request').toEqual([
+      `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json`,
+    ]);
+    expect(seen.violations, 'CSP violations').toEqual([]);
+  });
+
+  test(`${order}: primitives work while the /cdn request is pending`, async ({
+    page: browser,
+  }) => {
+    const seen = await watch(browser);
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await browser.route('https://cdn.jsdelivr.net/**', async (route) => {
+      await held;
+      await route.fulfill({
+        path: installedDataset(),
+        contentType: 'application/json',
+      });
+    });
+    await browser.goto(`/${page}.html?first=cdn`);
+    const cdnLoading = region(browser, 'CDN picker').locator(
+      '[data-epr-part="loading"]',
+    );
+    await expect(cdnLoading).toBeVisible();
+
+    await browser
+      .getByRole('button', { name: 'Mount the primitives picker' })
+      .click();
+    await pickIn(browser, 'Primitives picker', 'heart', '❤️');
+    await expect(cdnLoading).toBeVisible();
+
+    release();
+    await pickIn(browser, 'CDN picker', 'rocket', '🚀');
+    await browser.waitForLoadState('networkidle');
+    expect(seen.foreign).toHaveLength(1);
+    expect(seen.violations, 'CSP violations').toEqual([]);
+  });
+
+  test(`${order}: with the CDN unreachable, /cdn shows its error and primitives keep working`, async ({
+    page: browser,
+  }) => {
+    const seen = await watch(browser);
+    await browser.route('https://cdn.jsdelivr.net/**', (route) =>
+      route.abort('internetdisconnected'),
+    );
+    await browser.goto(`/${page}.html?first=cdn`);
+    await expect(
+      region(browser, 'CDN picker').locator('[data-epr-part="load-error"]'),
+    ).toBeVisible();
+    await pause(browser);
+
+    await browser
+      .getByRole('button', { name: 'Mount the primitives picker' })
+      .click();
+    await pickIn(browser, 'Primitives picker', 'heart', '❤️');
+    await browser.waitForLoadState('networkidle');
+    expect(seen.foreign, 'the one failed /cdn request').toHaveLength(1);
+    expect(seen.violations, 'CSP violations').toEqual([]);
+  });
+}
 
 test('CommonJS require() consumer renders a required locale', async ({
   page,

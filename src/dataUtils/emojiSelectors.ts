@@ -3,7 +3,7 @@
 // form an import cycle with them. Context-aware lookups live in
 // components/context/PickerDataContext instead.
 import { cdnUrl } from '../config/cdnUrls';
-import { getRegisteredDefaultEmojiData } from '../data/defaultEmojiData';
+import { lookupEmojiData } from '../data/defaultEmojiData';
 import skinToneVariations, {
   skinTonesMapped,
 } from '../data/skinToneVariations';
@@ -111,7 +111,7 @@ export function emojiToneMenu(emoji: DataEmoji): string[] {
 }
 
 // Legacy global lookup (the public top-level `emojiByUnified` export) over
-// the registered default dataset. Indexed lazily on first use and again
+// the registered default dataset (lookupEmojiData). Indexed lazily on first use and again
 // only if the registered dataset changes, so importing this module costs
 // nothing and does not pull the dataset into a bundle.
 let indexedSource: EmojiData | null = null;
@@ -119,7 +119,7 @@ let allEmojisByUnified: Record<string, DataEmoji> =
   /* @__PURE__ */ Object.create(null);
 
 function registryIndex(): Record<string, DataEmoji> {
-  const source = getRegisteredDefaultEmojiData();
+  const source = lookupEmojiData();
   if (source === indexedSource) {
     return allEmojisByUnified;
   }

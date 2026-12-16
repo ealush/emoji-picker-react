@@ -37,6 +37,17 @@
       },
       "default": "./dist/data/index.js"
     },
+    "./cdn": {
+      "import": {
+        "types": "./dist/cdn.d.mts",
+        "default": "./dist/esm/cdn.mjs"
+      },
+      "require": {
+        "types": "./dist/cdn.d.ts",
+        "default": "./dist/cdn/index.js"
+      },
+      "default": "./dist/cdn/index.js"
+    },
     "./data/emojis-*": {
       "import": {
         "types": "./dist/data/emojis-*.d.mts",
@@ -96,6 +107,8 @@
     "react-19",
     "skin-tones",
     "emoji-search",
+    "cdn",
+    "lazy-loading",
     "i18n",
     "llms.txt"
   ],
@@ -141,6 +154,7 @@
     "test:e2e": "tsx ./scripts/e2e-consumer/prepare.ts && playwright test --config playwright.e2e.config.ts",
     "lint": "eslint src",
     "prepare": "husky && npm run build",
+    "postpack": "tsx ./scripts/package-check/verifyReleaseArtifact.ts",
     "size": "size-limit",
     "check:pack-size": "tsx ./scripts/checkPackSize.ts",
     "compare:sizes": "tsx ./scripts/compareSizes.ts",
@@ -191,6 +205,14 @@
     {
       "path": "dist/esm/primitives/index.mjs",
       "limit": "75 KB"
+    },
+    {
+      "path": "dist/cdn/index.js",
+      "limit": "41 KB"
+    },
+    {
+      "path": "dist/esm/cdn.mjs",
+      "limit": "40 KB"
     },
     {
       "path": "dist/esm/data.mjs",

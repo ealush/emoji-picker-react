@@ -1,3 +1,7 @@
+// The public primitives entry. Without `emojiData`, Root loads the bundled
+// English dataset on demand (a separate chunk in ESM builds).
+import './registerBundledEmojiDataLoader';
+
 export { Root } from './Root';
 export { Panel } from './Panel';
 export type { PanelProps } from './Panel';
