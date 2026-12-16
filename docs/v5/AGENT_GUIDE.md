@@ -8,7 +8,7 @@ starts with installed-version discovery; the contracts below remain authoritativ
 
 ## 1. Check the installed version first
 
-Everything below exists from `emoji-picker-react@5.0.0`. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
+Everything below exists from `emoji-picker-react@5.0.0`, except the `emoji-picker-react/cdn` entry and `cdnEmojiData`, which need 5.3.0 or later (check `package.json` exports for `./cdn`). A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
 
 1. Read the app's `package.json`, lockfile, and `node_modules/emoji-picker-react/package.json` (`version`, `exports`).
 2. Read `node_modules/emoji-picker-react/llms-full.txt`: the full reference for that exact version, usable offline. `llms.txt` is a short index.
@@ -133,7 +133,7 @@ Import types from the entry you use: `EmojiClickData`, `EmojiClickHandler`, `Pic
 
 Hoist an emoji loader at module scope or memoize it. Loaders receive `{ signal }`; pass it to `fetch`. Rejection and malformed payloads show `LoadError` and set `useEmojiDataState().error`; `retry()` starts another attempt. Source changes, closing and unmount abort old attempts.
 
-The main entry and `/data` register the English dataset synchronously. `emoji-picker-react/cdn` is the same picker with about half the JavaScript (about 40 kB against 75 kB min+brotli) because it does not bundle the dataset: without `emojiData` it fetches the installed version's English JSON (about 38 kB brotli) from jsDelivr (`cdnEmojiData('fr')` for other locales; pass an object or `() => import('emoji-picker-react/data/emojis-en')` to avoid the CDN). Recommend it when initial bundle size matters and a jsDelivr request is acceptable; recommend the main entry for offline apps or CSPs without `connect-src https://cdn.jsdelivr.net`. Mixing entries in one app is safe: each keeps its own default. A composed app that wants the dataset deferred must import runtime values only from `/primitives`. A static locale import is synchronous and SSR-safe; a dynamic loader defers the dataset. The initial JavaScript budget excludes deferred dataset traffic and React.
+The main entry and `/data` register the English dataset synchronously. `emoji-picker-react/cdn` is the same picker with about half the JavaScript (about 40 kB against 75 kB min+brotli) because it does not bundle the dataset: without `emojiData` it fetches the installed version's English JSON (about 38 kB brotli) from jsDelivr (`cdnEmojiData('fr')` for other locales; pass an object or `() => import('emoji-picker-react/data/emojis-en')` to avoid the CDN). Recommend it (5.3.0 or later) when initial bundle size matters and a jsDelivr request is acceptable; recommend the main entry for offline apps or CSPs without `connect-src https://cdn.jsdelivr.net`. Mixing entries in one app is safe: each keeps its own default. A composed app that wants the dataset deferred must import runtime values only from `/primitives`. A static locale import is synchronous and SSR-safe; a dynamic loader defers the dataset. The initial JavaScript budget excludes deferred dataset traffic and React.
 
 ## 8. Styling details
 
