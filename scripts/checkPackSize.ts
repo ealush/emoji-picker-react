@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
+import { packEntry } from './packOutput';
+
 // Published package budget: what `npm install emoji-picker-react` downloads
 // and writes to disk, measured from the real `npm pack` file list.
 //
@@ -45,7 +47,7 @@ const result = spawnSync(
 );
 if (result.status !== 0) throw new Error(result.stderr || 'npm pack failed');
 const output: unknown = JSON.parse(result.stdout);
-const pack = Array.isArray(output) ? output[0] : undefined;
+const pack = packEntry(output);
 if (!isPack(pack)) throw new Error('unexpected `npm pack --json` output');
 
 const failures: string[] = [];

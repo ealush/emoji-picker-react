@@ -9,15 +9,19 @@ import {
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
+import { packEntry } from '../packOutput';
+
 // The `/cdn` entry fetches its dataset from a URL pinned to the package
 // version at build time. semantic-release writes the release version after
 // CI has built, so the published files are right only if the build runs
 // again while npm packs the release. This proves it for the tarball itself,
 // before anything is uploaded:
 //
-// - As `postpack` it runs inside every `npm pack` and `npm publish`, after
-//   npm has built the tarball and before `npm publish` uploads it (a
-//   failure aborts the publish). It packs the same tree again without
+// - As `postpack` it runs inside every `npm pack` and `npm publish` of the
+//   package directory (semantic-release publishes the directory), after npm
+//   has built the tarball and before `npm publish` uploads it (a failure
+//   aborts the publish). Publishing an existing tarball runs no lifecycle
+//   scripts, so run this by hand on that file first (below). It packs the same tree again without
 //   scripts and requires the result to have the integrity npm reported for
 //   its own tarball (npm_package_integrity): byte for byte the artifact npm
 //   is about to publish.
@@ -60,22 +64,27 @@ try {
   const expectedIntegrity = process.env.npm_package_integrity;
 
   if (!tarball) {
-    const [packed] = JSON.parse(
-      run(
-        'npm',
-        // --dry-run=false: under `npm publish --dry-run` the setting is
-        // inherited, and a dry pack writes no tarball to inspect.
-        [
-          'pack',
-          '--ignore-scripts',
-          '--dry-run=false',
-          '--json',
-          '--pack-destination',
-          scratch,
-        ],
-        packageRoot,
+    const packed = packEntry(
+      JSON.parse(
+        run(
+          'npm',
+          // --dry-run=false: under `npm publish --dry-run` the setting is
+          // inherited, and a dry pack writes no tarball to inspect.
+          [
+            'pack',
+            '--ignore-scripts',
+            '--dry-run=false',
+            '--json',
+            '--pack-destination',
+            scratch,
+          ],
+          packageRoot,
+        ),
       ),
-    ) as { filename: string; integrity: string }[];
+    ) as { filename?: unknown; integrity?: unknown } | undefined;
+    if (typeof packed?.filename !== 'string') {
+      fail('npm pack --json named no tarball');
+    }
     tarball = join(scratch, packed.filename);
     if (expectedIntegrity && packed.integrity !== expectedIntegrity) {
       fail(

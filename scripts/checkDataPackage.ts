@@ -2,6 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { packFilename } from './packOutput';
+
 // Exercise the published data entry, not source aliases or workspace dist files.
 const repoRoot = join(__dirname, '..');
 const scratchRoot = join(repoRoot, '.codex-tmp');
@@ -16,11 +18,12 @@ function run(command: string, args: string[], cwd = scratch): string {
 
 try {
   const output: unknown = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], repoRoot));
-  if (!Array.isArray(output) || typeof output[0]?.filename !== 'string') {
+  const filename = packFilename(output);
+  if (!filename) {
     throw new Error('npm pack returned no package filename');
   }
   writeFileSync(join(scratch, 'package.json'), '{"private":true}');
-  run('npm', ['install', '--ignore-scripts', '--omit=peer', '--no-audit', '--no-fund', join(scratch, output[0].filename)]);
+  run('npm', ['install', '--ignore-scripts', '--omit=peer', '--no-audit', '--no-fund', join(scratch, filename)]);
   const assertions = `
     const assert = require('node:assert/strict');
     assert.deepEqual(Object.keys(api).sort(), ['getEmojiByUnified', 'searchEmojis']);
