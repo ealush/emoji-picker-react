@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import {
+  existsSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -7,7 +8,7 @@ import {
   statSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { packEntry } from '../packOutput';
 
@@ -20,21 +21,30 @@ import { packEntry } from '../packOutput';
 // - As `postpack` it runs inside every `npm pack` and `npm publish` of the
 //   package directory (semantic-release publishes the directory), after npm
 //   has built the tarball and before `npm publish` uploads it (a failure
-//   aborts the publish). Publishing an existing tarball runs no lifecycle
-//   scripts, so run this by hand on that file first (below). It packs the same tree again without
-//   scripts and requires the result to have the integrity npm reported for
-//   its own tarball (npm_package_integrity): byte for byte the artifact npm
-//   is about to publish.
-// - It then unpacks that tarball and requires every pinned dataset URL in
-//   its JavaScript to name the tarball's own version, and the CDN entry to
-//   contain one in both formats.
+//   aborts the publish). It packs the same tree again without scripts and
+//   requires the result to have the integrity npm reported for its own
+//   tarball (npm_package_integrity, required as the hook): byte for byte
+//   the artifact npm is about to publish. Publishing an existing tarball
+//   runs no lifecycle scripts, so run this by hand on that file first.
+// - It then unpacks that tarball. Every pinned dataset URL in its
+//   JavaScript must name the tarball's own version, and the `/cdn` entry's
+//   own module graph (ESM and CommonJS, followed through its imports) must
+//   contain one: a pin elsewhere in the package does not count.
 //
 // Run by hand against a tarball: tsx scripts/package-check/verifyReleaseArtifact.ts <file.tgz>
 
 const PINNED =
   /cdn\.jsdelivr\.net\/npm\/emoji-picker-react@([^/"'`]+)\/dist\/data\//g;
 
-class ArtifactError extends Error {}
+// Relative module specifiers in built JavaScript: static and dynamic
+// imports, re-exports and require().
+const RELATIVE_IMPORT =
+  /(?:\bfrom|\bimport|\brequire)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g;
+
+/** The files `/cdn` loads, per format, from the package root. */
+export const CDN_ENTRIES = ['dist/esm/cdn.mjs', 'dist/cdn/index.js'];
+
+export class ArtifactError extends Error {}
 
 function fail(message: string): never {
   throw new ArtifactError(message);
@@ -56,45 +66,29 @@ function* files(directory: string): Generator<string> {
   }
 }
 
-const packageRoot = join(__dirname, '..', '..');
-const scratch = mkdtempSync(join(tmpdir(), 'epr-release-artifact-'));
-
-try {
-  let tarball = process.argv[2];
-  const expectedIntegrity = process.env.npm_package_integrity;
-
-  if (!tarball) {
-    const packed = packEntry(
-      JSON.parse(
-        run(
-          'npm',
-          // --dry-run=false: under `npm publish --dry-run` the setting is
-          // inherited, and a dry pack writes no tarball to inspect.
-          [
-            'pack',
-            '--ignore-scripts',
-            '--dry-run=false',
-            '--json',
-            '--pack-destination',
-            scratch,
-          ],
-          packageRoot,
-        ),
-      ),
-    ) as { filename?: unknown; integrity?: unknown } | undefined;
-    if (typeof packed?.filename !== 'string') {
-      fail('npm pack --json named no tarball');
-    }
-    tarball = join(scratch, packed.filename);
-    if (expectedIntegrity && packed.integrity !== expectedIntegrity) {
-      fail(
-        `repacked ${packed.integrity}, but npm is publishing ${expectedIntegrity}`,
-      );
+/** Every file reachable from `entry` through relative imports, entry first. */
+export function moduleGraph(root: string, entry: string): string[] {
+  const seen = new Set<string>();
+  const queue = [resolve(root, entry)];
+  while (queue.length > 0) {
+    const file = queue.shift()!;
+    if (seen.has(file)) continue;
+    if (!existsSync(file))
+      fail(`${relative(root, file)} is imported but missing`);
+    seen.add(file);
+    for (const match of readFileSync(file, 'utf8').matchAll(RELATIVE_IMPORT)) {
+      queue.push(resolve(dirname(file), match[1]));
     }
   }
+  return [...seen].map((file) => relative(root, file));
+}
 
-  run('tar', ['-xzf', tarball, '-C', scratch], packageRoot);
-  const root = join(scratch, 'package');
+/**
+ * Checks an unpacked package (the folder holding package.json): every pin
+ * names its version, and each `/cdn` entry's module graph holds one.
+ * Returns the version and the files that pin it.
+ */
+export function verifyUnpacked(root: string) {
   const { version } = JSON.parse(
     readFileSync(join(root, 'package.json'), 'utf8'),
   ) as { version: string };
@@ -118,21 +112,84 @@ try {
         .join('; ')}`,
     );
   }
-  if (!found.has('dist/cdn/index.js')) {
-    fail('dist/cdn/index.js has no pinned dataset URL');
+  for (const entry of CDN_ENTRIES) {
+    if (!existsSync(join(root, entry))) fail(`${entry} is missing`);
+    if (!moduleGraph(root, entry).some((file) => found.has(file))) {
+      fail(`${entry} reaches no pinned dataset URL`);
+    }
   }
-  if (![...found.keys()].some((file) => file.startsWith('dist/esm/'))) {
-    fail('dist/esm has no pinned dataset URL');
-  }
-
-  console.log(
-    `ok: release artifact ${version}${expectedIntegrity && !process.argv[2] ? ' (integrity matches npm)' : ''}: ` +
-      `${[...found.keys()].join(', ')} pin @${version}`,
-  );
-} catch (error) {
-  if (!(error instanceof ArtifactError)) throw error;
-  console.error(`release artifact check failed: ${error.message}`);
-  process.exitCode = 1;
-} finally {
-  rmSync(scratch, { recursive: true, force: true });
+  return { version, pinned: [...found.keys()] };
 }
+
+/**
+ * The integrity the repacked tarball must match: npm's, when this runs as
+ * the postpack hook. As the hook it is required, so a missing value fails
+ * instead of skipping the comparison.
+ */
+export function expectedIntegrity(
+  env: NodeJS.ProcessEnv,
+  tarballArgument: string | undefined,
+): string | undefined {
+  if (tarballArgument) return undefined;
+  const integrity = env.npm_package_integrity;
+  if (env.npm_lifecycle_event === 'postpack' && !integrity) {
+    fail('npm provided no npm_package_integrity to compare the tarball with');
+  }
+  return integrity;
+}
+
+function main() {
+  const packageRoot = join(__dirname, '..', '..');
+  const scratch = mkdtempSync(join(tmpdir(), 'epr-release-artifact-'));
+  try {
+    let tarball = process.argv[2];
+    const integrity = expectedIntegrity(process.env, tarball);
+
+    if (!tarball) {
+      const packed = packEntry(
+        JSON.parse(
+          run(
+            'npm',
+            // --dry-run=false: under `npm publish --dry-run` the setting is
+            // inherited, and a dry pack writes no tarball to inspect.
+            [
+              'pack',
+              '--ignore-scripts',
+              '--dry-run=false',
+              '--json',
+              '--pack-destination',
+              scratch,
+            ],
+            packageRoot,
+          ),
+        ),
+      ) as { filename?: unknown; integrity?: unknown } | undefined;
+      if (typeof packed?.filename !== 'string') {
+        fail('npm pack --json named no tarball');
+      }
+      tarball = join(scratch, packed.filename);
+      if (integrity && packed.integrity !== integrity) {
+        fail(
+          `repacked ${packed.integrity}, but npm is publishing ${integrity}`,
+        );
+      }
+    }
+
+    run('tar', ['-xzf', tarball, '-C', scratch], packageRoot);
+    const { version, pinned } = verifyUnpacked(join(scratch, 'package'));
+    console.log(
+      `ok: release artifact ${version}${integrity ? ' (integrity matches npm)' : ''}: ` +
+        `${pinned.join(', ')} pin @${version}; ${CDN_ENTRIES.join(' and ')} reach them`,
+    );
+  } catch (error) {
+    if (!(error instanceof ArtifactError)) throw error;
+    console.error(`release artifact check failed: ${error.message}`);
+    process.exitCode = 1;
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+// Run as a script (postpack, or by hand); importing it, as the tests do,
+// runs nothing.
+if (typeof module !== 'undefined' && require.main === module) main();
