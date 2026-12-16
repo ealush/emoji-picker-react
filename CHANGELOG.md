@@ -1,3 +1,9 @@
+## [5.2.1](https://github.com/ealush/emoji-picker-react/compare/5.2.0...5.2.1) (2026-12-16)
+
+### Bug Fixes
+
+* **search:** rank equally good matches by how often each emoji is used ([#640](https://github.com/ealush/emoji-picker-react/issues/640)) ([226c56a](https://github.com/ealush/emoji-picker-react/commit/226c56a59a6515aaf8427e7dd5be43f3224ac414))
+
 ## [5.2.0](https://github.com/ealush/emoji-picker-react/compare/5.1.6...5.2.0) (2026-12-15)
 
 ### Features
