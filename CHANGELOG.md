@@ -1,3 +1,9 @@
+## [5.3.0](https://github.com/ealush/emoji-picker-react/compare/5.2.1...5.3.0) (2026-12-18)
+
+### Features
+
+* add emoji-picker-react/cdn, the default picker without the bundled dataset ([820214e](https://github.com/ealush/emoji-picker-react/commit/820214ed69f0df9f8c06efb644a5dff8d892f99e))
+
 ## [5.2.1](https://github.com/ealush/emoji-picker-react/compare/5.2.0...5.2.1) (2026-12-16)
 
 ### Bug Fixes
