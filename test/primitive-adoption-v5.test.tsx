@@ -30,10 +30,38 @@ describe('primitive adoption contracts', () => {
       </Picker.Root>,
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión');
+    // Unstyled primitives keep their own layout: no library classes.
+    expect(screen.getByRole('alert').getAttribute('class')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Reintentar' }).getAttribute('class'),
+    ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     await screen.findByRole('gridcell', { name: 'grinning face' });
     expect(screen.queryByRole('alert')).toBeNull();
     expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('styles the default picker load error and keeps a consumer className', async () => {
+    const { default: EmojiPicker } = await import('../src');
+    const loader = vi.fn().mockRejectedValue(new Error('Offline'));
+    render(<EmojiPicker emojiData={loader} />);
+    const alert = await screen.findByRole('alert');
+    expect(alert.className).not.toBe('');
+    expect(
+      screen.getByRole('button', { name: 'Try again' }).className,
+    ).not.toBe('');
+    render(
+      <Picker.Root emojiData={loader}>
+        <Picker.Viewport>
+          <Picker.LoadError className="mine" />
+        </Picker.Viewport>
+      </Picker.Root>,
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('.mine')?.getAttribute('class')).toBe(
+        'mine',
+      ),
+    );
   });
 
   it('aborts an old source and ignores its late failure', async () => {
@@ -80,7 +108,7 @@ describe('primitive adoption contracts', () => {
         </Picker.Viewport>
       </Picker.Root>,
     );
-    await act(async () => new Promise(resolve => setTimeout(resolve, 150)));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 150)));
     expect(screen.queryAllByText('No results found')).toHaveLength(0);
     await act(async () => resolve(data));
     expect(

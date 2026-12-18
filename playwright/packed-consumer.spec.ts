@@ -453,6 +453,31 @@ test('CDN entry recovers from a failed dataset request', async ({ page }) => {
   await page.goto('/cdn.html?scenario=cdn');
   const error = page.locator('[data-epr-part="load-error"]');
   await expect(error).toBeVisible();
+  // The default appearance styles the error like Loading: centered and
+  // padded, with a bordered retry button (not the browser default).
+  const look = await error.evaluate((box) => {
+    const button = box.querySelector('button')!;
+    const style = getComputedStyle(box);
+    const buttonStyle = getComputedStyle(button);
+    return {
+      display: style.display,
+      justify: style.justifyContent,
+      padding: parseFloat(style.paddingLeft),
+      buttonBorder: buttonStyle.borderTopStyle,
+      buttonRadius: parseFloat(buttonStyle.borderTopLeftRadius),
+      buttonFont: buttonStyle.fontFamily === style.fontFamily,
+    };
+  });
+  expect(look).toEqual({
+    display: 'flex',
+    justify: 'center',
+    padding: expect.any(Number),
+    buttonBorder: 'solid',
+    buttonRadius: expect.any(Number),
+    buttonFont: true,
+  });
+  expect(look.padding).toBeGreaterThan(0);
+  expect(look.buttonRadius).toBeGreaterThan(0);
   await pause(page);
   await error.getByRole('button').click();
   await expect(error).toBeHidden();
@@ -494,6 +519,21 @@ test('CDN entry: compact reactions without expansion show loading, failure and r
   const error = bar.locator('[data-epr-part="load-error"]');
   await expect(error).toBeVisible();
   await expect(bar.getByRole('alert')).toBeVisible();
+  // Message and retry button fit inside the bar, on one line.
+  const [barBox, message, retry] = await Promise.all([
+    bar.boundingBox(),
+    error.getByText(/./).first().boundingBox(),
+    error.getByRole('button').boundingBox(),
+  ]);
+  for (const part of [message!, retry!]) {
+    expect(part.y).toBeGreaterThanOrEqual(barBox!.y);
+    expect(part.y + part.height).toBeLessThanOrEqual(
+      barBox!.y + barBox!.height,
+    );
+  }
+  expect(
+    Math.abs(message!.y + message!.height / 2 - (retry!.y + retry!.height / 2)),
+  ).toBeLessThan(4);
   await pause(page);
   await error.getByRole('button').click();
   await expect(error).toBeHidden();

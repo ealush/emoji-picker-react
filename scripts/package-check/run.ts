@@ -164,7 +164,9 @@ function main() {
 // and enforce a 35 KiB cap against the installed tarball's public entry.
 // 35 KiB since 5.1.3 (was 34 KiB): room for keeping layered stylesheets
 // mounted (cssLayer relayout fix); the measured load was ~34.06 KiB.
-const PRIMITIVES_INITIAL_BUDGET_BYTES = 35 * 1024;
+// 35.125 KiB (35,968 B) since 5.3.0: the default appearance styles
+// LoadError's message and retry button (~100 B; maintainer approved).
+const PRIMITIVES_INITIAL_BUDGET_BYTES = 35.125 * 1024;
 
 // The ESM build stays plain ESM. A module esbuild has to treat as CommonJS
 // (a side-effect file without exports) wraps itself, and the modules it
