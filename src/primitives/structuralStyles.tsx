@@ -43,8 +43,9 @@ const boxSizingReset =
   // Only the column geometry sizes the picker. Hover/focus titles, the
   // search row (whose input grows as the skin tone fan opens) and a
   // horizontal tab bar fill the resulting row instead of widening it; a
-  // vertical tab rail still adds its own width beside the grid.
-  ':where([data-epr-columns] :is([data-epr-part=preview],[data-epr-part=search],[aria-orientation=horizontal])){contain:inline-size}' +
+  // vertical tab rail still adds its own width beside the grid. A load
+  // error in the grid wraps its message and retry button the same way.
+  ':where([data-epr-columns] :is([data-epr-part=preview],[data-epr-part=search],[aria-orientation=horizontal],[data-epr-part=viewport]>[data-epr-part=load-error])){contain:inline-size}' +
   ':where([data-epr-columns] [data-epr-part=viewport]){scrollbar-gutter:stable}' +
   // A permanent sizing row keeps intrinsic width when all categories are
   // hidden (no matches) or the dataset is still loading/has failed.

@@ -4,12 +4,13 @@ Guidance for contributors and coding agents changing emoji-picker-react itself. 
 
 ## What this is
 
-One emoji-picker engine with three public entries:
+One emoji-picker engine with four public entries:
 
 | Entry | File | Purpose |
 | --- | --- | --- |
 | `emoji-picker-react` | `src/index.tsx` | Batteries-included `<EmojiPicker />`, enums, types. Registers the English dataset synchronously. |
 | `emoji-picker-react/primitives` | `src/primitives/index.ts` | Composable parts (`Root`, `Search`, `SearchInput`, `CategoryNav`, `Viewport`, `List`, `Preview`, `SkinTone`, `Empty`, `Loading`, `LoadError`, `Panel`, `Reactions`), hooks and tokens. Loads the dataset on demand. |
+| `emoji-picker-react/cdn` | `src/cdn.ts` | The same `<EmojiPicker />` and exports (from `src/picker.tsx`) without the bundled dataset; by default fetches the version-pinned English JSON from jsDelivr; an explicit `emojiData` skips that fetch (`cdnEmojiData(locale)` still uses jsDelivr, an object or self-hosted loader does not). Its default is its own state (`src/cdn/cdnDefaultEmojiData.ts`), never the bundled registry, so entries never change each other's defaults (`test/entry-isolation-v5.test.tsx`). `postpack` (`scripts/package-check/verifyReleaseArtifact.ts`) fails any `npm pack` or `npm publish` of the package directory (as semantic-release publishes) whose tarball pins another version. Publishing an existing `.tgz` runs no lifecycle scripts: check it first with `npx tsx scripts/package-check/verifyReleaseArtifact.ts <file.tgz>`. |
 | `emoji-picker-react/data` | `src/data.ts` | Framework-free `searchEmojis` / `getEmojiByUnified`. No React. |
 
 The default picker is assembled from the primitives (`src/EmojiPickerReact.tsx`); there is one implementation of search, navigation, virtualization and selection. `test/primitives-architecture.test.ts` enforces this.

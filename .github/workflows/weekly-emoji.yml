@@ -44,12 +44,13 @@ jobs:
         run: |
           # Only the generated datasets decide: npm may rewrite package.json
           # or the lockfile (key order, ranges) without any data change, and
-          # that must not cut a release.
-          if git diff --quiet -- src/data; then
+          # that must not cut a release. The locale union is generated from
+          # the same datasets, so a new locale changes both.
+          if git diff --quiet -- src/data src/cdn/emojiDataLocales.ts; then
             echo "No emoji data change - nothing to commit"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git diff --stat -- src/data
+            git diff --stat -- src/data src/cdn/emojiDataLocales.ts
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -66,7 +67,8 @@ jobs:
           npm run size
           npm run check:package
 
-      # Only the dataset sources and the dependency update are committed;
+      # Only the dataset sources (with the locale union generated from
+      # them) and the dependency update are committed;
       # dist and other build outputs stay out of git. The chore(data) scope
       # maps to a patch release via releaseRules in .releaserc.json.
       - name: Commit the data update
@@ -74,7 +76,7 @@ jobs:
         run: |
           git config user.name "ealush"
           git config user.email "code@ealush.com"
-          git add package.json package-lock.json src/data
+          git add package.json package-lock.json src/data src/cdn/emojiDataLocales.ts
           git commit -m "chore(data): weekly emoji data update"
           git push origin HEAD:master
 

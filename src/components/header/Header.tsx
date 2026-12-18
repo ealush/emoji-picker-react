@@ -7,7 +7,9 @@ import {
   useSkinTonesDisabledConfig,
 } from '../../config/useConfig';
 import { useIsSkinToneInSearch } from '../../hooks/useShouldShowSkinTonePicker';
-import { CategoryNav, Search, SkinTone } from '../../primitives';
+import { CategoryNav } from '../../primitives/CategoryNav';
+import { Search } from '../../primitives/Search';
+import { SkinTone } from '../../primitives/SkinTone';
 import { useDefaultAppearance } from '../../primitives/appearance';
 import Relative from '../Layout/Relative';
 

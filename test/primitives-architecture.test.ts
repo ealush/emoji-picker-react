@@ -31,7 +31,10 @@ function importersOf(matcher: RegExp): string[] {
 describe('v5 one-implementation architecture', () => {
   it('assembles the default picker from the primitive modules', () => {
     const emojiPicker = read('EmojiPickerReact.tsx');
-    expect(emojiPicker).toMatch(/from '\.\/primitives'/);
+    // Primitive modules, not the primitives entry: the entry registers the
+    // bundled dataset's lazy loader, which the CDN entry must not reach.
+    expect(emojiPicker).toMatch(/from '\.\/primitives\/Root'/);
+    expect(emojiPicker).not.toMatch(/from '\.\/primitives'/);
     expect(emojiPicker).toContain('<Root');
     expect(emojiPicker).toContain('<Viewport>');
     expect(emojiPicker).toContain('<List');

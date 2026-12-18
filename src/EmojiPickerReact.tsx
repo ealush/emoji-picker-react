@@ -14,23 +14,22 @@ import {
   useSkinTonesDisabledConfig,
 } from './config/useConfig';
 import { useIsSkinToneInPreview } from './hooks/useShouldShowSkinTonePicker';
-import {
-  Empty,
-  List,
-  Loading,
-  LoadError,
-  Preview,
-  SkinTone,
-  Panel,
-  Reactions,
-  Root,
-  Viewport,
-} from './primitives';
-import { isPickerBehaviorProp } from './primitives/Root';
+import type { PickerProps } from './picker';
+// Primitive modules, not the primitives entry (./primitives/index.ts):
+// that entry registers the bundled dataset's lazy loader, which the
+// `cdn` entry must not reach.
+import { Empty } from './primitives/Empty';
+import { List } from './primitives/List';
+import { LoadError } from './primitives/LoadError';
+import { Loading } from './primitives/Loading';
+import { Panel } from './primitives/Panel';
+import { Preview } from './primitives/Preview';
+import { Reactions } from './primitives/Reactions';
+import { isPickerBehaviorProp, Root } from './primitives/Root';
+import { SkinTone } from './primitives/SkinTone';
+import { Viewport } from './primitives/Viewport';
 import type { RootBehaviorProps, RootProps } from './primitives/types';
 import { SkinTonePickerLocation } from './types/exposedTypes';
-
-import { PickerProps } from './index';
 
 // Canonical default composition: the
 // default picker is assembled from the same exported primitive modules

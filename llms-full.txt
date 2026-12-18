@@ -8,7 +8,7 @@ Key facts:
 
 - Install: `npm install emoji-picker-react`. Minimal use: `import EmojiPicker from 'emoji-picker-react'; <EmojiPicker onEmojiClick={(e) => insert(e.emoji)} />`.
 - Choose batteries included or BYOD for both "I just need an emoji picker" (the default component needs no styling) and "it must match our design system" (`unstyled` or primitives + the project's styling solution).
-- Entry points: `emoji-picker-react` (the default picker, enums and types; registers the English dataset), `emoji-picker-react/primitives` (composable parts, hooks, tokens and the same enums; loads the dataset on demand), `emoji-picker-react/data` (search and lookup without React), `emoji-picker-react/data/emojis-<locale>` (28 datasets). The complete export list is below.
+- Entry points: `emoji-picker-react` (the default picker, enums and types; registers the English dataset), `emoji-picker-react/cdn` (the same picker without the bundled dataset, about half the JavaScript; by default it fetches the English dataset from jsDelivr. Passing `emojiData` skips that fetch; an object or a self-hosted loader keeps the picker off jsDelivr, while `cdnEmojiData(locale)` still loads from it), `emoji-picker-react/primitives` (composable parts, hooks, tokens and the same enums; loads the dataset on demand), `emoji-picker-react/data` (search and lookup without React), `emoji-picker-react/data/emojis-<locale>` (28 datasets). The complete export list is below.
 - Styling: `--epr-*` CSS variables (they always yield to consumer CSS), `[data-epr-part="…"]` selectors, `className`/`style`. Ordinary resets are handled by library classes; more specific rules and !important can still override structural geometry. With Tailwind v4 or other @layer setups pass `cssLayer="epr"` and declare `@layer epr, theme, base, components, utilities;` first.
 - Use `colorScheme="light" | "dark" | "auto"` on Root, or prefer it over `theme` on EmojiPicker (CSS-in-JS wrappers reserve `theme`). Props accept string literals or enums.
 - Accessibility: automated axe and keyboard/focus regression checks; grid semantics (emoji buttons are `role="gridcell"`); every UI string localizable through `labels`. Manual screen-reader verification has a separate release protocol.
@@ -20,6 +20,7 @@ Key facts:
 Exports (generated from the entry sources):
 
 - `emoji-picker-react`: default `EmojiPicker`; values `Categories`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
+- `emoji-picker-react/cdn`: default `EmojiPicker`; values `Categories`, `cdnEmojiData`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataLocale`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
 - `emoji-picker-react/primitives`: values `Categories`, `CategoryNav`, `darkPickerTokens`, `defaultPickerTokens`, `EmojiStyle`, `Empty`, `lightPickerTokens`, `List`, `LoadError`, `Loading`, `Panel`, `Preview`, `Reactions`, `Root`, `Search`, `SearchInput`, `SkinTone`, `SkinTonePickerLocation`, `SkinTones`, `structuralPickerTokens`, `SuggestionMode`, `Theme`, `useActiveEmoji`, `useCategoryNavigation`, `useEmojiDataState`, `usePickerMode`, `useSearchActions`, `useSearchState`, `useSkinTone`, `Viewport`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CategoryNavProps`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataState`, `EmojiRenderProps`, `EmojiStyleValue`, `EmptyProps`, `ListComponents`, `ListEmoji`, `ListProps`, `LoadErrorProps`, `LoadingProps`, `OnEmojiClickApi`, `PanelProps`, `PickerAppearanceProps`, `PickerComponents`, `PickerCompositionProps`, `PickerLabels`, `PreviewConfig`, `PreviewProps`, `ReactionsProps`, `RootBehaviorProps`, `RootProps`, `SearchInputComponent`, `SearchInputElement`, `SearchInputProps`, `SearchProps`, `SearchState`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinToneProps`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`, `ViewportProps`.
 - `emoji-picker-react/data`: values `getEmojiByUnified`, `searchEmojis`; types `EmojiData`, `EmojiDataOptions`, `EmojiInfo`.
 - `emoji-picker-react/data/emojis-<locale>`: default export, an `EmojiData` dataset (bn, da, de, en, en-gb, es, es-mx, et, fi, fr, hi, hu, it, ja, ko, lt, ms, nb, nl, pl, pt, ru, sv, th, uk, vi, zh, zh-hant).
@@ -86,7 +87,7 @@ starts with installed-version discovery; the contracts below remain authoritativ
 
 ## 1. Check the installed version first
 
-Everything below exists from `emoji-picker-react@5.0.0`. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
+Everything below exists from `emoji-picker-react@5.0.0`, except the `emoji-picker-react/cdn` entry and `cdnEmojiData`, which need 5.3.0 or later (check `package.json` exports for `./cdn`). A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
 
 1. Read the app's `package.json`, lockfile, and `node_modules/emoji-picker-react/package.json` (`version`, `exports`).
 2. Read `node_modules/emoji-picker-react/llms-full.txt`: the full reference for that exact version, usable offline. `llms.txt` is a short index.
@@ -211,7 +212,7 @@ Import types from the entry you use: `EmojiClickData`, `EmojiClickHandler`, `Pic
 
 Hoist an emoji loader at module scope or memoize it. Loaders receive `{ signal }`; pass it to `fetch`. Rejection and malformed payloads show `LoadError` and set `useEmojiDataState().error`; `retry()` starts another attempt. Source changes, closing and unmount abort old attempts.
 
-The main entry and `/data` register the English dataset synchronously. A composed app that wants the dataset deferred must import runtime values only from `/primitives`. A static locale import is synchronous and SSR-safe; a dynamic loader defers the dataset. The initial JavaScript budget excludes deferred dataset traffic and React.
+The main entry and `/data` register the English dataset synchronously. `emoji-picker-react/cdn` is the same picker with about half the JavaScript (about 40 kB against 75 kB min+brotli) because it does not bundle the dataset: without `emojiData` it fetches the installed version's English JSON (about 38 kB brotli) from jsDelivr (`cdnEmojiData('fr')` for other locales; pass an object or `() => import('emoji-picker-react/data/emojis-en')` to avoid the CDN). Recommend it (5.3.0 or later) when initial bundle size matters and a jsDelivr request is acceptable; recommend the main entry for offline apps or CSPs without `connect-src https://cdn.jsdelivr.net`. Mixing entries in one app is safe: each keeps its own default. A composed app that wants the dataset deferred must import runtime values only from `/primitives`. A static locale import is synchronous and SSR-safe; a dynamic loader defers the dataset. The initial JavaScript budget excludes deferred dataset traffic and React.
 
 ## 8. Styling details
 
@@ -504,9 +505,37 @@ That is the whole setup. `onEmojiClick` receives an `EmojiClickData` object (`em
 
 See [PROPS.md](PROPS.md) for every prop.
 
+### About half the JavaScript: `emoji-picker-react/cdn`
+
+`emoji-picker-react/cdn` is the same full `<EmojiPicker />`, with the same props, features and exports, minus the bundled emoji dataset. It ships **about 40 kB of JavaScript instead of about 75 kB** (min+brotli, React excluded; `npm run size`), 47% less code for your bundle to download and parse.
+
+The dataset (about 38 kB brotli) is fetched from jsDelivr after the picker mounts, pinned to the version you installed, and cached by the browser apart from your app bundle. On a first visit the two downloads add up to about the same as the default entry; the gain is a smaller app bundle, a dataset that loads only when a picker renders, and a cache that survives your app's deploys.
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react/cdn';
+
+// Fetches the English dataset for this package version from jsDelivr.
+export const CdnPicker = () => <EmojiPicker />;
+```
+
+Prefer your own origin? Pass the dataset yourself: as an object, or as a loader your bundler splits into its own chunk.
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker, { cdnEmojiData } from 'emoji-picker-react/cdn';
+
+const loadEnglish = () => import('emoji-picker-react/data/emojis-en');
+
+export const SelfHostedPicker = () => <EmojiPicker emojiData={loadEnglish} />;
+export const FrenchFromCdn = () => <EmojiPicker emojiData={cdnEmojiData('fr')} />;
+```
+
+The picker shows its loading state until the dataset arrives, and a retry button if the request fails or takes longer than 15 seconds. Each entry keeps its own data source, so `/cdn` can sit in the same app as the default entry or `/primitives` without changing how their pickers load. See [Dataset loading and bundle size](docs/v5/API.md#12a-dataset-loading-and-bundle-size) and the [download size comparison](docs/v5/COMPARISON.md#download-size).
+
 ## Offline, CSP-safe, no CDN
 
-- **No third-party requests.** Emoji data for 28 languages ships in the package and native emoji are the default, so the picker never contacts a CDN. A dataset the primitives entry defers is a chunk your bundler serves from your own origin. Image styles (Apple, Google, Facebook, Twitter) load from jsDelivr unless [`getEmojiUrl`](PROPS.md) points at your own host.
+- **No third-party requests.** Emoji data for 28 languages ships in the package and native emoji are the default, so the picker never contacts a CDN. (The opt-in [`/cdn`](#about-half-the-javascript-emoji-picker-reactcdn) entry fetches its dataset from jsDelivr, unless you pass `emojiData` as an object or a self-hosted loader; `cdnEmojiData(locale)` also loads from jsDelivr.) A dataset the primitives entry defers is a chunk your bundler serves from your own origin. Image styles (Apple, Google, Facebook, Twitter) load from jsDelivr unless [`getEmojiUrl`](PROPS.md) points at your own host.
 - **Strict Content Security Policy.** Styles are injected once per document; pass your policy's [`nonce`](CUSTOMIZATION.md) and nothing needs `'unsafe-inline'`.
 - **Coming from emoji-mart?** No `@emoji-mart/data` to bundle by hand, React 19 support and a `nonce`: see [Migrating from emoji-mart](docs/v5/MIGRATING_FROM_EMOJI_MART.md).
 - **Tested as installed.** Every pull request installs the packed tarball into fresh Vite, CommonJS and shadcn/ui apps, serves them under a strict CSP, and fails on any third-party request or CSP violation ([`playwright/packed-consumer.spec.ts`](playwright/packed-consumer.spec.ts)).
@@ -520,7 +549,7 @@ See [PROPS.md](PROPS.md) for every prop.
 - **Localized** — 28 emoji datasets; translate search, categories, previews, reactions, skin tones, loading errors and retry controls, including accessible announcements.
 - **Emoji styles** — native (default), Apple, Google, Facebook, Twitter; native mode filters detected unsupported OS glyphs, including individual sequences and skin tones. See [detection limits](docs/v5/API.md#5c-native-emoji-support-detection).
 - **Custom emojis** — image-based emojis, optionally in their own named groups.
-- **Lean when you want** — the primitives entry loads the dataset on demand (a 35 KiB min+gz startup budget including ShipStyles; see the consumer gate); a framework-free data API for search and lookup.
+- **Lean when you want** — the primitives entry loads the dataset on demand (a 35.125 KiB min+gz startup budget including ShipStyles; see the consumer gate); a framework-free data API for search and lookup.
 - **Modern React** — React 16.8 through 19, SSR, React Server Components (`"use client"` entries), TypeScript types included; ships ES2020 for every browser since 2020 and any modern bundler.
 
 > **Upgrading from v4?** Most code works unchanged; the default emoji style is now native, and markup, styling and package boundaries have changed. See [Migrating from v4](docs/v5/MIGRATION.md). The APIs on this page need `emoji-picker-react@5` or later.
@@ -543,10 +572,15 @@ with custom image emoji, recents, category navigation and reactions built in.
 | Compact reactions bar with expansion | Built in | App-owned | App-owned | App-owned |
 | Standalone emoji search API | Framework-free `/data` entry | `SearchIndex` | Metadata lookup only | Browser `Database` API |
 | Persistent dataset cache | Remote cache policy is app-owned | Remote cache policy is app-owned | Built-in localStorage cache | Built-in IndexedDB cache |
+| JavaScript, min+brotli | 76 kB with bundled data; 41 kB with `/cdn` | 24 kB | 8 kB, unstyled | 12 kB |
+| Default data download, brotli | None (bundled), or 38 kB with `/cdn`, version-pinned | 58 kB, `@latest` | 68 kB, `@latest` | 55 kB |
 
 “App-owned” means the application implements the feature. Custom renderers and
 data resolvers can extend the supplied behavior. Bundled data in
 emoji-picker-react and Emoji Mart can be used offline without a remote cache.
+Sizes were measured the same way for every library, React excluded; see the
+[download size comparison](docs/v5/COMPARISON.md#download-size) for the method
+and what each figure includes.
 
 Audited October 20, 2026 against Emoji Mart 5.6.0 / React wrapper 1.1.1,
 Frimousse 0.4.0 and emoji-picker-element 1.29.1. See the
@@ -885,7 +919,7 @@ This project is written to be easy for AI coding assistants to use correctly.
 
 - **[llms.txt](llms.txt)** — a concise index of the docs (llmstxt.org format); **[llms-full.txt](llms-full.txt)** — the complete documentation in one file. Both ship in the npm package and on the [website](https://ealush.com/emoji-picker-react/llms.txt).
 - **Choosing a picker:** `emoji-picker-react` fits both "just give me an emoji picker" (render `<EmojiPicker />`, no styling needed) and "it must match our design system" (`unstyled` or `emoji-picker-react/primitives`, styled with the project's existing styling solution).
-- **Entry points:** `emoji-picker-react` (default export `EmojiPicker`, enums, types), `emoji-picker-react/primitives` (composable parts and hooks), `emoji-picker-react/data` (framework-free search and lookup), `emoji-picker-react/data/emojis-<locale>` (datasets).
+- **Entry points:** `emoji-picker-react` (default export `EmojiPicker`, enums, types), `emoji-picker-react/cdn` (the same picker without the bundled dataset; by default it fetches English from jsDelivr. An `emojiData` object or self-hosted loader avoids jsDelivr; `cdnEmojiData(locale)` loads other locales from it), `emoji-picker-react/primitives` (composable parts and hooks), `emoji-picker-react/data` (framework-free search and lookup), `emoji-picker-react/data/emojis-<locale>` (datasets).
 - **Conventions:** props accept string literals or enums (`colorScheme="dark"` or `Theme.DARK`); prefer `colorScheme` over `theme` with CSS-in-JS; style through `--epr-*` variables and `[data-epr-part]` selectors, never by overriding structural layout (viewport overflow, grid geometry).
 - **Per-library snippets:** [docs/v5/STYLING_RECIPES.md](docs/v5/STYLING_RECIPES.md).
 
@@ -950,7 +984,7 @@ The table compares capabilities, not identical prop names or component trees.
 | Custom image emoji and named groups | Built in: `customEmojis` | Built in: `custom` categories | Custom data/cell rendering; no built-in image-emoji API | Built in: `customEmoji` categories |
 | Native and vendor image sets | Native, Apple, Google, Facebook, Twitter; URL override | Native, Apple, Google, Facebook, Twitter; spritesheet override | Native; other rendering through custom cells | Native/custom font; custom image emoji |
 | Compact reactions bar that expands to the picker | Built in; also composable with `Reactions` / `Panel` | App-owned | App-owned | App-owned |
-| Bundled or self-hosted data | Packaged datasets, object input or async loader | Separate data package, object input or async loader | Default CDN; alternate URL or sync/async resolver | Fetch from configurable `dataSource` |
+| Bundled or self-hosted data | Bundled by default; `/cdn` fetches version-pinned data from jsDelivr for about half the JavaScript; object input or async loader | Default CDN fetch when `data` is omitted; separate data package, object input or async loader | Default CDN; alternate URL or sync/async resolver | Fetch from configurable `dataSource` |
 | Custom loading and empty states | `Loading`, `Empty` | App-owned loading UI; configurable no-results appearance | `Loading`, `Empty` | Built-in loading/error messages via `i18n` |
 | Recoverable data-error UI | `LoadError`, retry hook, abortable loader | App-owned | App-owned | Built-in error message; no documented retry control |
 | Persistent emoji-dataset cache | Bundled data works offline; remote cache policy is app-owned | Bundled data works offline; remote cache policy is app-owned | Built-in localStorage cache/revalidation; `createEmojiDataCache` for custom data | Built-in IndexedDB cache/revalidation; IndexedDB required |
@@ -964,6 +998,46 @@ accessibility. v5's [browser accessibility tests](../../playwright/a11y-reaction
 exercise keyboard focus and axe checks.
 Native-glyph detection is heuristic in every picker; see v5's
 [detection limits](./API.md#5c-native-emoji-support-detection).
+
+## Download size
+
+**Measured December 16, 2026.** emoji-picker-react's `/cdn` entry ships about
+half the JavaScript of its default entry, and the smallest default dataset of
+the four libraries. On a first visit, JavaScript plus data comes to 67–82 kB for
+every setup except Frimousse, whose figure leaves out the CSS an unstyled picker
+needs.
+
+| Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
+| --- | --- | --- | --- | --- |
+| emoji-picker-react v5, main entry | 76.5 kB | None: English is bundled | — | 76.5 kB |
+| emoji-picker-react v5, `/cdn` entry | 40.8 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.json` on jsDelivr | 38.4 kB | 79.1 kB |
+| [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.1 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.6 kB |
+| [Frimousse][frimousse-readme] 0.4.0 | 8.4 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.4 kB, plus your CSS |
+| [emoji-picker-element][element-readme] 1.29.1 | 12.5 kB | `emoji-picker-element-data@^1/en/emojibase/data.json` on jsDelivr | 55.1 kB | 67.5 kB |
+
+What the figures include:
+
+- **Styles.** emoji-picker-react, Emoji Mart and emoji-picker-element include
+  their styles in the JavaScript. Frimousse is unstyled, so an application adds
+  its own CSS, which is not counted.
+- **Data versions.** The `/cdn` entry requests the dataset of the exact package
+  version installed. Emoji Mart and Frimousse request `@latest`, so their data
+  can change without an upgrade.
+- **Repeat visits.** Every remote dataset above is cached by the browser.
+  Frimousse and emoji-picker-element also keep it in localStorage or IndexedDB.
+- **The default entry** needs no request at all, which suits offline apps and
+  strict Content Security Policies. The `/cdn` entry needs
+  `connect-src https://cdn.jsdelivr.net`.
+
+Method: each setup was a one-line application rendering the default picker with
+`react-dom/client`, bundled with esbuild 0.28.2 (`--bundle --minify
+--format=esm --platform=browser`, React and React DOM external, code splitting
+off so deferred chunks count) and compressed with Node's brotli at quality 11.
+Data payloads are the files each library's source requests by default, measured
+from the npm packages jsDelivr serves: `@emoji-mart/data` 1.2.1,
+`emojibase-data` 18.0.0 and `emoji-picker-element-data` 1.9.0. These figures are
+about 1 kB above `npm run size`, which bundles with rolldown and leaves out the
+1 kB chunk the picker loads after it mounts.
 
 ## Capabilities in v5
 
@@ -1053,7 +1127,7 @@ Complete list of all props accepted by `EmojiPicker`. All props are optional.
 | `lazyLoadEmojis`  | `boolean`    | `false`            | If true, emoji images are loaded only when they scroll into view.                            |
 | `autoFocusSearch` | `boolean`    | `true`             | Focuses the search input automatically when the picker mounts.                               |
 | `keepSearchFocus` | `boolean`    | `false`            | Keeps focus in the search input while the arrow keys move a highlight through the emojis, so typing can continue. Enter selects the highlighted emoji. By default the arrow keys move focus into the grid. See [API.md](docs/v5/API.md#4a-keep-focus-in-search). |
-| `emojiData`       | `object \| () => Promise` | `undefined` | Locale dataset, or a loader such as `() => import('emoji-picker-react/data/emojis-fr')` to code-split it. See [INTERNATIONALIZATION.md](INTERNATIONALIZATION.md). |
+| `emojiData`       | `object \| () => Promise` | `undefined` | Locale dataset, or a loader such as `() => import('emoji-picker-react/data/emojis-fr')` to code-split it. With `emoji-picker-react/cdn`, pass it to skip the jsDelivr request that entry makes by default. See [INTERNATIONALIZATION.md](INTERNATIONALIZATION.md). |
 | `labels`          | `Partial<PickerLabels>` | `undefined` | Localizes every user-facing string (search, results announcements, tabs, reactions, skin tones, loading errors and retry). |
 
 ## Dimensions & Styling
@@ -1417,6 +1491,17 @@ export function App() {
 }
 ```
 
+With `emoji-picker-react/cdn` nothing is bundled: pass a locale loader as above, or fetch the locale for the installed version from jsDelivr with `cdnEmojiData`:
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker, { cdnEmojiData } from 'emoji-picker-react/cdn';
+
+export function SpanishFromCdn() {
+  return <EmojiPicker emojiData={cdnEmojiData('es')} />;
+}
+```
+
 To avoid eager English registration, use only the primitives entry for the picker and its runtime constants. Supply the locale loader explicitly; its dataset remains deferred. Importing the default entry elsewhere in the same application still registers English.
 
 ```tsx check
@@ -1604,7 +1689,7 @@ All 25 designs share a source generator. Their seven styling-stack variants rema
 
 Import runtime constants from `/primitives`. Runtime imports from the main or `/data` entry register the synchronous default dataset, so those mixed graphs intentionally have a larger initial payload.
 
-The configured minimal consumer, bundled from an installed package tarball, must stay within **35 KiB initial gzip including ShipStyles**, with the dataset deferred. Unused parts, icons and styles can be removed by the consumer bundler; the default picker retains its complete composition. The complete-runtime regression cap is **35 KiB**: down from 41 KiB after the original 40.5 KiB adoption candidate to 34 KiB, then raised to 35 KiB in 5.1.3 to keep layered stylesheets mounted (closing a `cssLayer` picker no longer re-lays out the page). Earlier gates that excluded ShipStyles are not comparable. Reducing the runtime toward 25 KiB remains profiling work. Account for initial JavaScript and dataset traffic separately.
+The configured minimal consumer, bundled from an installed package tarball, must stay within **35.125 KiB initial gzip including ShipStyles**, with the dataset deferred. Unused parts, icons and styles can be removed by the consumer bundler; the default picker retains its complete composition. The complete-runtime regression cap is **35.125 KiB**: down from 41 KiB after the original 40.5 KiB adoption candidate to 34 KiB, then raised to 35 KiB in 5.1.3 to keep layered stylesheets mounted (closing a `cssLayer` picker no longer re-lays out the page), and to 35.125 KiB in 5.3.0 for the styled load-error state. Earlier gates that excluded ShipStyles are not comparable. Reducing the runtime toward 25 KiB remains profiling work. Account for initial JavaScript and dataset traffic separately.
 
 <!-- source: docs/v5/API.md -->
 
@@ -1956,7 +2041,7 @@ Hooks (call inside `Root`):
 
 Tokens (plain data): `structuralPickerTokens`, `lightPickerTokens`, `darkPickerTokens`, `defaultPickerTokens`.
 
-Panel and Reactions are exported parts. Rendering Reactions opts into the compact UI, while `reactionsDefaultOpen`, `allowExpandReactions` and the mode actions control behavior. Rendering a part never requires a secondary presence switch.
+Panel and Reactions are exported parts. Rendering Reactions opts into the compact UI, while `reactionsDefaultOpen`, `allowExpandReactions` and the mode actions control behavior. Rendering a part never requires a secondary presence switch. While the dataset is loading or has failed, Reactions shows the default `Loading` and `LoadError` (with retry) inside the bar, because the Panel is hidden while the bar is open and cannot be opened with `allowExpandReactions={false}`.
 
 ## 9. Custom emoji cells and category headers
 
@@ -2182,6 +2267,16 @@ const loadFrench = () => import('emoji-picker-react/data/emojis-fr');
 ```
 
 - The default `emoji-picker-react` entry bundles the English dataset and is always synchronous.
+- The `emoji-picker-react/cdn` entry is the same picker, with the same exports, without the dataset in its module graph: about 40 kB of JavaScript min+brotli against about 75 kB for the default entry (`npm run size`), 47% less. The dataset itself is about 38 kB brotli (238 kB raw), so a first visit downloads about the same in total; what changes is that the app bundle is smaller, the data loads only when a picker renders, and the browser caches it apart from the app. See the [download size comparison](./COMPARISON.md#download-size).
+  - **Default.** Without `emojiData` a `/cdn` picker fetches `https://cdn.jsdelivr.net/npm/emoji-picker-react@<installed version>/dist/data/emojis-en.json` and validates it like any loader result. Every `/cdn` picker on the page shares that one request, and later ones render synchronously from its result. Unmounting one picker never cancels a request another is waiting on.
+  - **Failures.** An HTTP error, a network error or no response within 15 seconds shows `LoadError`; retry requests again.
+  - **Other entries are unaffected.** The default is chosen per entry, not registered globally: importing `/cdn` changes nothing for pickers from the main entry or `/primitives`, and importing them changes nothing for `/cdn` pickers, in any import or render order. An explicit `emojiData` always wins.
+  - **Other locales.** `cdnEmojiData(locale)` returns a loader for any packaged locale (`emojiData={cdnEmojiData('fr')}`), fetched from the same version-pinned jsDelivr path, so it needs the same CSP entry as the default. `locale` is typed `EmojiDataLocale`, the union of shipped datasets, so a typo is a type error. It returns the same function for the same locale, so it is safe to call during render.
+  - **Self-hosting.** Any explicit `emojiData` skips the default English fetch. To keep the picker off jsDelivr entirely, pass an object, `() => import('emoji-picker-react/data/emojis-en')`, or your own loader (`({ signal }) => fetch('/emojis-en.json', { signal }).then((r) => r.json())`).
+  - **Content Security Policy.** The CDN default needs `connect-src https://cdn.jsdelivr.net`.
+  - **Server rendering** without `emojiData` renders the loading state.
+  - **`<Emoji />`** from `/cdn` inside a picker (in a custom cell, for example) renders from that picker's dataset and never requests anything. Standalone, outside any picker, it renders from the same default request: it starts it (or joins a picker's) and renders once the dataset arrives. It renders nothing until then, on the server, and if the request fails, and requests again on its next mount. If the app also imports the main entry or `/data`, it renders from the bundled dataset without a request.
+  - **The global `emojiByUnified`** (the legacy lookup outside any picker) answers from the bundled dataset once it is registered: at import when the app also imports the main entry or `/data`, after the first lazy load when it uses `/primitives`. In a `/cdn`-only app it returns `undefined` until the default English request has loaded, then answers from it. Datasets passed as `emojiData`, including `cdnEmojiData(locale)` loaders, never fill it; look emojis up in the dataset you passed. (`getEmojiByUnified` from `/data` would work too, but importing `/data` bundles the English dataset that `/cdn` leaves out.)
 - The `emoji-picker-react/primitives` entry does **not** load the dataset up front. A Root without `emojiData` loads the bundled English dataset on demand (its own chunk in ESM builds; the configured minimal consumer currently measures about 33 KiB min+gz up front including ShipStyles), rendering `<Loading>` meanwhile. Pass an object for server rendering.
 - ESM entries share their implementation chunks, so using the default picker and primitives together ships the implementation once.
 
@@ -2273,6 +2368,39 @@ export function LocalizedPicker() {
     searchValue={search} onSearchChange={setSearch} onEmojiClick={onPick}
     colorScheme="dark" unstyled />;
 }
+```
+
+### CDN entry
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker, { type EmojiClickHandler } from 'emoji-picker-react/cdn';
+
+const onPick: EmojiClickHandler = (data) => {
+  console.log(data.emoji, data.unified);
+};
+
+// Fetches this version's English dataset from jsDelivr after mount.
+export function CdnPicker() {
+  return <EmojiPicker onEmojiClick={onPick} width={340} height={420} />;
+}
+```
+
+### CDN entry with another locale
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker, {
+  cdnEmojiData, type EmojiDataLocale,
+} from 'emoji-picker-react/cdn';
+
+// cdnEmojiData returns the same loader for the same locale, so calling it
+// during render keeps the loader identity stable.
+export function LocalizedCdnPicker({ locale }: { locale: EmojiDataLocale }) {
+  return <EmojiPicker emojiData={cdnEmojiData(locale)} />;
+}
+
+export const French = () => <LocalizedCdnPicker locale="fr" />;
 ```
 
 ### Design-system input and replacement cell
@@ -2458,6 +2586,9 @@ or focused emoji state. `SkinTone` uses the shared tone selection engine.
 Inside `Search`, a horizontal `SkinTone` reserves space for its expanded fan;
 the input shrinks as the fan opens and regains that space when it closes.
 `Reactions` renders the compact list only while reactions mode is active.
+While the dataset is loading or has failed, the list shows the default
+`Loading` and `LoadError` (with its retry) itself: the Panel holding yours is
+hidden while the bar is open, and `allowExpandReactions={false}` keeps it so.
 `Empty`, `Loading` and `LoadError` render according to search/data state and
 accept custom content; LoadError's render function receives `error` and `retry`.
 

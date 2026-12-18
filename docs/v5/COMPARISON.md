@@ -37,7 +37,7 @@ The table compares capabilities, not identical prop names or component trees.
 | Custom image emoji and named groups | Built in: `customEmojis` | Built in: `custom` categories | Custom data/cell rendering; no built-in image-emoji API | Built in: `customEmoji` categories |
 | Native and vendor image sets | Native, Apple, Google, Facebook, Twitter; URL override | Native, Apple, Google, Facebook, Twitter; spritesheet override | Native; other rendering through custom cells | Native/custom font; custom image emoji |
 | Compact reactions bar that expands to the picker | Built in; also composable with `Reactions` / `Panel` | App-owned | App-owned | App-owned |
-| Bundled or self-hosted data | Packaged datasets, object input or async loader | Separate data package, object input or async loader | Default CDN; alternate URL or sync/async resolver | Fetch from configurable `dataSource` |
+| Bundled or self-hosted data | Bundled by default; `/cdn` fetches version-pinned data from jsDelivr for about half the JavaScript; object input or async loader | Default CDN fetch when `data` is omitted; separate data package, object input or async loader | Default CDN; alternate URL or sync/async resolver | Fetch from configurable `dataSource` |
 | Custom loading and empty states | `Loading`, `Empty` | App-owned loading UI; configurable no-results appearance | `Loading`, `Empty` | Built-in loading/error messages via `i18n` |
 | Recoverable data-error UI | `LoadError`, retry hook, abortable loader | App-owned | App-owned | Built-in error message; no documented retry control |
 | Persistent emoji-dataset cache | Bundled data works offline; remote cache policy is app-owned | Bundled data works offline; remote cache policy is app-owned | Built-in localStorage cache/revalidation; `createEmojiDataCache` for custom data | Built-in IndexedDB cache/revalidation; IndexedDB required |
@@ -51,6 +51,46 @@ accessibility. v5's [browser accessibility tests](../../playwright/a11y-reaction
 exercise keyboard focus and axe checks.
 Native-glyph detection is heuristic in every picker; see v5's
 [detection limits](./API.md#5c-native-emoji-support-detection).
+
+## Download size
+
+**Measured December 16, 2026.** emoji-picker-react's `/cdn` entry ships about
+half the JavaScript of its default entry, and the smallest default dataset of
+the four libraries. On a first visit, JavaScript plus data comes to 67–82 kB for
+every setup except Frimousse, whose figure leaves out the CSS an unstyled picker
+needs.
+
+| Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
+| --- | --- | --- | --- | --- |
+| emoji-picker-react v5, main entry | 76.5 kB | None: English is bundled | — | 76.5 kB |
+| emoji-picker-react v5, `/cdn` entry | 40.8 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.json` on jsDelivr | 38.4 kB | 79.1 kB |
+| [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.1 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.6 kB |
+| [Frimousse][frimousse-readme] 0.4.0 | 8.4 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.4 kB, plus your CSS |
+| [emoji-picker-element][element-readme] 1.29.1 | 12.5 kB | `emoji-picker-element-data@^1/en/emojibase/data.json` on jsDelivr | 55.1 kB | 67.5 kB |
+
+What the figures include:
+
+- **Styles.** emoji-picker-react, Emoji Mart and emoji-picker-element include
+  their styles in the JavaScript. Frimousse is unstyled, so an application adds
+  its own CSS, which is not counted.
+- **Data versions.** The `/cdn` entry requests the dataset of the exact package
+  version installed. Emoji Mart and Frimousse request `@latest`, so their data
+  can change without an upgrade.
+- **Repeat visits.** Every remote dataset above is cached by the browser.
+  Frimousse and emoji-picker-element also keep it in localStorage or IndexedDB.
+- **The default entry** needs no request at all, which suits offline apps and
+  strict Content Security Policies. The `/cdn` entry needs
+  `connect-src https://cdn.jsdelivr.net`.
+
+Method: each setup was a one-line application rendering the default picker with
+`react-dom/client`, bundled with esbuild 0.28.2 (`--bundle --minify
+--format=esm --platform=browser`, React and React DOM external, code splitting
+off so deferred chunks count) and compressed with Node's brotli at quality 11.
+Data payloads are the files each library's source requests by default, measured
+from the npm packages jsDelivr serves: `@emoji-mart/data` 1.2.1,
+`emojibase-data` 18.0.0 and `emoji-picker-element-data` 1.9.0. These figures are
+about 1 kB above `npm run size`, which bundles with rolldown and leaves out the
+1 kB chunk the picker loads after it mounts.
 
 ## Capabilities in v5
 

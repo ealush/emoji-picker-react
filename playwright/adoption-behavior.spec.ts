@@ -363,6 +363,14 @@ test('columns keep their width through an empty query, loading and load failure'
       .poll(async () => Math.abs((await root.boundingBox())!.width - width))
       .toBeLessThan(1);
   }
+  // Wider text (another platform's fonts, a larger font size) must wrap
+  // the error, not widen the picker.
+  await page.addStyleTag({
+    content: '[data-epr-part=load-error]{font-size:20px !important}',
+  });
+  await expect
+    .poll(async () => Math.abs((await root.boundingBox())!.width - width))
+    .toBeLessThan(1);
 });
 
 test('the text font token can inherit the host font', async ({ page }) => {

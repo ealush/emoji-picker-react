@@ -26,6 +26,8 @@ import { gzipSync } from 'node:zlib';
 
 import { buildSync, type Metafile } from 'esbuild';
 
+import { packFilename } from './packOutput';
+
 const repoRoot = join(__dirname, '..');
 
 type Case = {
@@ -170,10 +172,8 @@ function main() {
       repoRoot,
     ),
   );
-  const tarball = Array.isArray(packed)
-    ? (packed[0] as { filename?: unknown }).filename
-    : undefined;
-  if (typeof tarball !== 'string') throw new Error('npm pack failed');
+  const tarball = packFilename(packed);
+  if (!tarball) throw new Error('npm pack failed');
 
   writeFileSync(join(scratch, 'package.json'), '{"private":true}');
   run(

@@ -29,6 +29,11 @@ const main = await import('emoji-picker-react');
 assert.ok(main.default, 'main ESM default export missing');
 console.log('ok: main ESM default export resolves');
 
+const cdn = await import('emoji-picker-react/cdn');
+assert.strictEqual(typeof cdn.default, 'function', 'cdn ESM default export');
+assert.strictEqual(typeof cdn.cdnEmojiData, 'function', 'cdn cdnEmojiData');
+console.log('ok: cdn ESM exports resolve');
+
 // Locale ESM interop (CJS-authored locale file behind the export map).
 const locale = await import('emoji-picker-react/data/emojis-es');
 const dataset = locale.default ?? locale;

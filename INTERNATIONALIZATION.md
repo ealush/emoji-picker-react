@@ -25,6 +25,17 @@ export function App() {
 }
 ```
 
+With `emoji-picker-react/cdn` nothing is bundled: pass a locale loader as above, or fetch the locale for the installed version from jsDelivr with `cdnEmojiData`:
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker, { cdnEmojiData } from 'emoji-picker-react/cdn';
+
+export function SpanishFromCdn() {
+  return <EmojiPicker emojiData={cdnEmojiData('es')} />;
+}
+```
+
 To avoid eager English registration, use only the primitives entry for the picker and its runtime constants. Supply the locale loader explicitly; its dataset remains deferred. Importing the default entry elsewhere in the same application still registers English.
 
 ```tsx check

@@ -1,0 +1,49 @@
+// A jsDelivr stand-in for the `/cdn` entry tests: hold, answer or fail
+// every request, and record the URLs. It answers with the *Spanish*
+// dataset, so a picker's labels show which source it used.
+import { act } from '@testing-library/react';
+import { vi } from 'vitest';
+
+import type { EmojiData } from '../../src/types/exposedTypes';
+
+export async function dataset(locale: string): Promise<EmojiData> {
+  return (await import(`../../src/data/emojis-${locale}.ts`))
+    .default as EmojiData;
+}
+
+export function fakeCdn() {
+  const urls: string[] = [];
+  let mode: 'answer' | 'hold' | 'offline' = 'answer';
+  const held: Array<() => void> = [];
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    urls.push(String(url));
+    if (mode === 'offline') throw new TypeError('Failed to fetch');
+    if (mode === 'hold') {
+      // Held until released, or until the request is aborted (the
+      // loader's timeout aborts it).
+      await new Promise<void>((go, stop) => {
+        held.push(go);
+        init?.signal?.addEventListener('abort', () =>
+          stop(new DOMException('The operation was aborted.', 'AbortError')),
+        );
+      });
+    }
+    return new Response(JSON.stringify(await dataset('es')), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  });
+  vi.stubGlobal('fetch', fetch);
+  return {
+    urls,
+    hold: () => (mode = 'hold'),
+    offline: () => (mode = 'offline'),
+    online: () => (mode = 'answer'),
+    release: async () => {
+      mode = 'answer';
+      await act(async () => {
+        held.splice(0).forEach((go) => go());
+      });
+    },
+  };
+}

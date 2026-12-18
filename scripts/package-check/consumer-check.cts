@@ -275,6 +275,62 @@ check('primitives load the dataset on demand', () => {
   );
 });
 
+// CDN entry: the default picker without the dataset. Nothing it can load,
+// statically or on demand, contains the dataset; without emojiData it
+// fetches this package version's own JSON from the CDN.
+check('CDN entry ships no dataset and fetches its own version', async () => {
+  const DATASET_MARKER = 'grinning face with big eyes';
+  const everything = (subpath: string) => {
+    const seen = new Set<string>();
+    const contents: string[] = [];
+    const visit = (file: string) => {
+      if (seen.has(file)) return;
+      seen.add(file);
+      const content = read(file);
+      contents.push(content);
+      for (const match of content.matchAll(
+        /(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g,
+      )) {
+        visit(path.posix.join(path.posix.dirname(file), match[1]));
+      }
+    };
+    visit(subpath);
+    return contents.join('\n');
+  };
+  for (const [file, content] of [
+    ['dist/cdn/index.js', read('dist/cdn/index.js')],
+    ['dist/esm/cdn.mjs', everything('dist/esm/cdn.mjs')],
+  ]) {
+    assert.ok(
+      !content.includes(DATASET_MARKER),
+      `${file} contains the dataset`,
+    );
+  }
+
+  const cdn = requireFromScratch(
+    'emoji-picker-react/cdn',
+  ) as typeof import('../../src/cdn');
+  assert.strictEqual(typeof cdn.default, 'function');
+  const { version } = JSON.parse(read('package.json')) as { version: string };
+  const requested: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = ((url: string) => {
+    requested.push(String(url));
+    return Promise.resolve(
+      new Response(read('dist/data/emojis-en.json'), { status: 200 }),
+    );
+  }) as typeof fetch;
+  try {
+    const data = (await cdn.cdnEmojiData('en')({})) as EmojiData;
+    assert.ok(data.emojis && data.categories, 'fetched dataset shape');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.deepStrictEqual(requested, [
+    `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json`,
+  ]);
+});
+
 // Icons are URI-encoded SVG XML. Reserved XML/CSS characters must stay
 // escaped so quoted url() values remain valid; browser visual tests verify paint.
 check('icon data URIs are encoded SVG XML', () => {

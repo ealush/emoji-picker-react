@@ -10,5 +10,9 @@
     "sourceMap": false,
     "skipLibCheck": true
   },
-  "include": ["src/data/**/*", "src/types/**/*"]
+  "include": ["src/data/**/*", "src/types/**/*"],
+  // The picker's dataset registry lives in src/data but is not data: the
+  // entries bundle it, so compiling it here would only publish two unused
+  // modules (and their declarations) that count against check:pack-size.
+  "exclude": ["src/data/defaultEmojiData.ts", "src/data/registerDefaultEmojiData.ts"]
 }

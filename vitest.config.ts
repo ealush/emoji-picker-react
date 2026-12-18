@@ -1,9 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as { version: string };
+
 export default defineConfig({
+  // The build defines it too (scripts/build.ts): the CDN entry's dataset
+  // URL is pinned to this package version.
+  define: { __EPR_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: [
       // Website `@/` imports (website/tsconfig.json paths) for the website

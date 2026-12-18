@@ -52,11 +52,23 @@ function isCategory(value: unknown): boolean {
   );
 }
 
+// The library's own validated dataset (the `/cdn` default, one object
+// handed to every picker), so it is walked once, not once per picker.
+// Only that object skips validation: every other loader result, whatever
+// any picker loaded before, is validated as always.
+let trusted: EmojiData | undefined;
+
+/** Marks a dataset this library fetched and validated itself. */
+export function trustValidatedDataset(data: EmojiData): void {
+  trusted = data;
+}
+
 export function normalizeLoaderResult(
   result: EmojiData | { default: EmojiData },
 ): EmojiData {
   const data =
     isRecord(result) && 'default' in result ? result.default : result;
+  if (trusted && data === trusted) return trusted;
   if (
     !isRecord(data) ||
     !isRecord(data.categories) ||

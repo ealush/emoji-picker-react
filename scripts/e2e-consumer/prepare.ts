@@ -31,6 +31,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import { buildSync } from 'esbuild';
 
+import { packEntry } from '../packOutput';
 import { e2eConsumerDir } from './paths';
 import { buildShadcnConsumer } from './shadcn';
 
@@ -169,7 +170,7 @@ async function main() {
       { cwd: repoRoot },
     ),
   );
-  const pack = Array.isArray(packed) ? packed[0] : undefined;
+  const pack = packEntry(packed);
   if (!isPackEntry(pack))
     throw new Error('unexpected `npm pack --json` output');
 
@@ -226,6 +227,9 @@ async function main() {
         rolldownOptions: {
           input: [
             join(appDir, 'index.html'),
+            join(appDir, 'cdn.html'),
+            join(appDir, 'mixed-primitives-first.html'),
+            join(appDir, 'mixed-cdn-first.html'),
             join(appDir, 'guide', 'index.html'),
           ],
         },

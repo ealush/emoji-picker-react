@@ -31,10 +31,11 @@ type Resolved = EmojiDataState & { data: EmojiData | undefined };
  * Resolve Root's `emojiData` input to a synchronous dataset:
  * - an object is used as-is (synchronous, SSR-safe);
  * - a loader is awaited (Root renders empty, `Loading` shows meanwhile);
- * - absent: the registered default dataset when an entry registered it
- *   (the default picker always does), otherwise the bundled English
- *   dataset is loaded on demand (a separate chunk in ESM builds).
- * `data: undefined` means "the registered default".
+ * - absent: the bundled English dataset. The main and `/data` entries
+ *   register it on import; under `/primitives` alone it loads on demand
+ *   (a separate chunk in ESM builds). The `/cdn` picker never leaves it
+ *   absent: it passes its own CDN loader (src/cdn.ts).
+ * `data: undefined` means "the registered bundled dataset".
  */
 export function useResolvedEmojiData(
   input?: EmojiDataInput,

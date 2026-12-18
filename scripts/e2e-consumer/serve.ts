@@ -21,14 +21,24 @@ const types: Record<string, string> = {
   '.json': 'application/json',
 };
 
-function policy(nonce: string): string {
+// The CDN entry's documented exception: its default dataset is fetched
+// from jsDelivr, so pages that render a `/cdn` picker need that one
+// connect-src origin and nothing else.
+const CDN_ORIGIN = 'https://cdn.jsdelivr.net';
+const CDN_PAGES = [
+  'cdn.html',
+  'mixed-primitives-first.html',
+  'mixed-cdn-first.html',
+];
+
+function policy(nonce: string, connect = "'self'"): string {
   return [
     "default-src 'none'",
     "script-src 'self'",
     `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src ${connect}`,
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",
@@ -56,7 +66,12 @@ createServer((req, res) => {
     const nonce = randomBytes(16).toString('base64');
     const headers = {
       'Content-Type': types[extname(file)] ?? 'application/octet-stream',
-      'Content-Security-Policy': policy(nonce),
+      'Content-Security-Policy': policy(
+        nonce,
+        CDN_PAGES.some((page) => file.endsWith(`${sep}${page}`))
+          ? `'self' ${CDN_ORIGIN}`
+          : undefined,
+      ),
       'Cache-Control': 'no-store',
     };
     if (extname(file) === '.html') {
