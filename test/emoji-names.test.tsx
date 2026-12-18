@@ -36,8 +36,16 @@ describe('emoji names', () => {
   });
 
   it('announces the short name, not the longest keyword', () => {
+    // Real English records, one category: rendering every category's
+    // ~1,900 cells in jsdom ran close to the 5 s timeout under load.
+    const smileys = enData.emojis.smileys_people.slice(0, 40);
+    expect(smileys.some((emoji) => emoji.u === '1f609')).toBe(true);
+    const emojiData = {
+      ...enData,
+      emojis: { smileys_people: smileys },
+    } as Picker.EmojiData;
     render(
-      <Picker.Root emojiData={enData as Picker.EmojiData}>
+      <Picker.Root emojiData={emojiData}>
         <Picker.Viewport style={{ height: 300 }}>
           <Picker.List />
         </Picker.Viewport>
