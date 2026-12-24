@@ -26,7 +26,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { join } from 'node:path';
 
 import { minify } from 'terser';
 
@@ -163,44 +163,29 @@ async function buildDeclarations() {
     await bundleDeclarations(path);
     copyFileSync(path, join(repoRoot, 'dist', dmts));
   }
-  dropUnreachableDeclarations();
-}
-
-// tsc emits a declaration for every module, but the entries' are bundled
-// self-contained: nothing else is reachable through the exports map. Publish
-// only the entries, `types/` and `config/` (type imports that resolvers
-// ignoring the exports map can still name) and whatever those import. Each
-// published file counts against the package budget (npm run check:pack-size).
-function dropUnreachableDeclarations() {
-  const dist = join(repoRoot, 'dist');
-  const files = [...declarationFiles(dist)];
-  const reached = new Set<string>();
-  const visit = (file: string) => {
-    if (reached.has(file) || !existsSync(file)) return;
-    reached.add(file);
-    const source = readFileSync(file, 'utf8');
-    for (const [, path] of source.matchAll(
-      /(?:from|import\()\s*['"](\.[^'"]+)['"]/g,
-    )) {
-      visit(join(dirname(file), `${path}.d.ts`));
-      visit(join(dirname(file), path, 'index.d.ts'));
-    }
-  };
-  files
-    .filter((file) =>
-      /^(index|data|cdn|primitives\/index|data\/emojis-[\w-]+|(types|config)\/.+)\.d\.ts$/.test(
-        relative(dist, file).split(sep).join('/'),
-      ),
-    )
-    .forEach(visit);
-  for (const file of files) if (!reached.has(file)) rmSync(file);
-}
-
-function* declarationFiles(directory: string): Generator<string> {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) yield* declarationFiles(path);
-    else if (entry.name.endsWith('.d.ts')) yield path;
+  // These new private async helpers have no public declaration surface:
+  // entry declarations above are self-contained, and the highlight test
+  // loader keeps its existing searchHighlight type. Do not publish orphan
+  // declarations solely because tsc followed the dynamic runtime imports.
+  for (const helper of [
+    'hooks/deferredPicker',
+    'data-core/normalizeLoaderResult',
+    // The shared picker, the dataset registry and the modules behind the
+    // `/cdn` entry: the entry declarations above inline them, and nothing
+    // the exports map reaches imports them. Each published file counts
+    // against the package budget (npm run check:pack-size).
+    'picker',
+    'EmojiPickerReact',
+    'data/unpackDataset',
+    'data/defaultEmojiData',
+    'data/registerDefaultEmojiData',
+    'cdn/cdnEmojiData',
+    'cdn/cdnDefaultEmojiData',
+    'cdn/emojiDataLocales',
+    'cdn/standaloneEmoji',
+    'primitives/registerBundledEmojiDataLoader',
+  ]) {
+    rmSync(join(repoRoot, 'dist', `${helper}.d.ts`), { force: true });
   }
 }
 

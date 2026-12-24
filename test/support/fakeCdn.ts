@@ -14,8 +14,8 @@ export async function dataset(locale: string): Promise<EmojiData> {
 }
 
 /**
- * What jsDelivr serves for a locale: the published ESM module, whose second
- * line is the packed dataset (scripts/buildDataTwins.ts).
+ * What jsDelivr serves for a locale: the published ESM module, with the
+ * packed dataset on a line of its own (scripts/buildDataTwins.ts).
  */
 export const localeModule = (data: unknown) =>
   `const packed =\n${JSON.stringify(packDataset(data as OutputData))}\n;`;

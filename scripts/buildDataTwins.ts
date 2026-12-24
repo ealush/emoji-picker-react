@@ -58,8 +58,8 @@ function decoder(): string {
   return text.trim();
 }
 
-// The dataset is alone on the second line as plain JSON: `/cdn` fetches this
-// file and parses that line (src/cdn/cdnEmojiData.ts).
+// The dataset is alone on its line as plain JSON: `/cdn` fetches this file and
+// parses that line (src/cdn/cdnEmojiData.ts).
 const esmTwin = (packed: string, unpack: string) =>
   `const packed =\n${packed}\n;${unpack}\nexport default /* @__PURE__ */ decoder.unpackDataset(packed);\n`;
 

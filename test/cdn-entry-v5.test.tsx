@@ -38,6 +38,14 @@ afterEach(() => {
 });
 
 describe('emoji-picker-react/cdn', () => {
+  it('finds the dataset below a banner', async () => {
+    const data = await english();
+    vi.stubGlobal('fetch', () =>
+      respond(`/* {banner} */\n"use strict";\n${localeModule(data)}`),
+    );
+    expect(await fetchEmojiData('https://example.test/data.mjs')).toEqual(data);
+  });
+
   it('renders synchronously from an emojiData object, without fetching', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);

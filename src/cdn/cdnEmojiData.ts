@@ -28,11 +28,13 @@ export function cdnEmojiDataUrl(locale: EmojiDataLocale = 'en'): string {
 }
 
 /**
- * Fetch a locale module and restore its dataset: the module's second line is
- * the packed dataset as JSON (scripts/buildDataTwins.ts). It is parsed, never
- * executed, so a CSP needs `connect-src` for the CDN and no `script-src`. Rejects on an HTTP error, when `options.signal`
- * aborts, and after CDN_TIMEOUT_MS (the response body included), so a hung
- * request ends in the picker's error state instead of loading forever.
+ * Fetch a locale module and restore its dataset: the module holds the packed
+ * dataset as JSON on a line of its own (scripts/buildDataTwins.ts), found by
+ * its braces so a banner above it does no harm. It is parsed, never executed,
+ * so a CSP needs `connect-src` for the CDN and no `script-src`. Rejects on an
+ * HTTP error, when `options.signal` aborts, and after CDN_TIMEOUT_MS (the
+ * response body included), so a hung request ends in the picker's error state
+ * instead of loading forever.
  */
 export function fetchEmojiData(
   url: string,
@@ -59,7 +61,7 @@ export function fetchEmojiData(
       return response.text();
     })
     .then((text) =>
-      unpackDataset(JSON.parse(text.split('\n')[1]) as PackedDataset),
+      unpackDataset(JSON.parse(/^{.*}$/m.exec(text)![0]) as PackedDataset),
     )
     .catch((error) => {
       throw timedOut
