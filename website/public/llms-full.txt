@@ -582,7 +582,6 @@ with custom image emoji, recents, category navigation and reactions built in.
 | Persistent dataset cache | Remote cache policy is app-owned | Remote cache policy is app-owned | Built-in localStorage cache | Built-in IndexedDB cache |
 | JavaScript, min+brotli | 67.6 kB with bundled data; 41 kB with `/cdn` | 24 kB | 8 kB, unstyled | 12 kB |
 | Default data download, brotli | None (bundled), or 28 kB with `/cdn`, version-pinned | 58 kB, `@latest` | 68 kB, `@latest` | 55 kB |
-| First visit, JavaScript + data | 67.6 kB | 81.6 kB | 76.4 kB, plus your CSS | 67.5 kB |
 
 “App-owned” means the application implements the feature. Custom renderers and
 data resolvers can extend the supplied behavior. Bundled data in
@@ -1013,12 +1012,10 @@ Native-glyph detection is heuristic in every picker; see v5's
 
 ## Download size
 
-**Measured December 24, 2026.** Counting JavaScript plus data, a first visit to
-emoji-picker-react's default entry downloads 67.6 kB, with no request to a third
-party: level with emoji-picker-element, less than Frimousse and Emoji Mart. The
-other three ship less JavaScript and then fetch a dataset; emoji-picker-react's
-own is the smallest of the four. Frimousse's figure also leaves out the CSS an
-unstyled picker needs.
+**Measured December 24, 2026.** A picker's first visit costs its JavaScript plus
+its emoji data. emoji-picker-react's default entry bundles the data and makes no
+request; `/cdn` and the other libraries' defaults fetch it at runtime. Feature
+sets and styling differ, so read the figures with the notes below.
 
 | Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
 | --- | --- | --- | --- | --- |

@@ -55,12 +55,10 @@ Native-glyph detection is heuristic in every picker; see v5's
 
 ## Download size
 
-**Measured December 24, 2026.** Counting JavaScript plus data, a first visit to
-emoji-picker-react's default entry downloads 67.6 kB, with no request to a third
-party: level with emoji-picker-element, less than Frimousse and Emoji Mart. The
-other three ship less JavaScript and then fetch a dataset; emoji-picker-react's
-own is the smallest of the four. Frimousse's figure also leaves out the CSS an
-unstyled picker needs.
+**Measured December 24, 2026.** A picker's first visit costs its JavaScript plus
+its emoji data. emoji-picker-react's default entry bundles the data and makes no
+request; `/cdn` and the other libraries' defaults fetch it at runtime. Feature
+sets and styling differ, so read the figures with the notes below.
 
 | Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
 | --- | --- | --- | --- | --- |

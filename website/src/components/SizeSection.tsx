@@ -11,10 +11,10 @@ export function SizeSection() {
       <div className={styles.sectionContent}>
         <h2 className={styles.sectionTitle}>Nothing left to download</h2>
         <p className={styles.sectionText}>
-          Other pickers look tiny on a bundle report, then fetch their emoji
-          from a CDN when they open. This one arrives complete: it works offline
-          and under a strict content security policy, and still comes in below
-          Frimousse and Emoji Mart.
+          The emoji data ships inside the package, so the picker works offline
+          and under a strict content security policy. If you would rather have a
+          smaller app bundle, <code>/cdn</code> is the same picker and fetches
+          its data when it first renders.
         </p>
         <table className={styles.sizes}>
           <caption>
@@ -26,14 +26,14 @@ export function SizeSection() {
           </caption>
           <thead className={styles.visuallyHidden}>
             <tr>
-              <th>Library</th>
+              <th>Entry</th>
               <th>JavaScript and data</th>
               <th>Total</th>
             </tr>
           </thead>
           <tbody>
-            {SIZES.map(({ name, js, data, total, note, own }) => (
-              <tr key={name} data-own={own}>
+            {SIZES.map(({ name, js, data, total, note }) => (
+              <tr key={name}>
                 <th scope="row">
                   {name}
                   <small>{note}</small>
@@ -63,11 +63,9 @@ export function SizeSection() {
           </tbody>
         </table>
         <p className={styles.note}>
-          Measured December 24, 2026, each library’s default picker.{' '}
-          <a href={`${REPO}/blob/master/docs/v5/COMPARISON.md`}>
-            See the method and the feature comparison
+          <a href={`${REPO}/blob/master/docs/v5/COMPARISON.md#download-size`}>
+            How this is measured
           </a>
-          .
         </p>
       </div>
     </section>

@@ -386,11 +386,6 @@
   text-align: right;
 }
 
-.sizes [data-own] th,
-.sizes [data-own] td:last-child {
-  font-weight: 700;
-}
-
 .bar {
   display: flex;
   gap: 2px;
