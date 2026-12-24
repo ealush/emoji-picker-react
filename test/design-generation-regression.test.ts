@@ -7,10 +7,11 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 
 function fixture({
@@ -36,10 +37,13 @@ function fixture({
     'scripts/portDesigns.mts',
     join(root, 'scripts/portDesigns.mts'),
   );
-  copyFileSync(
-    'scripts/recipeMetadata.mts',
-    join(root, 'scripts/recipeMetadata.mts'),
-  );
+  for (const script of ['recipeMetadata', 'recipeStacks', 'websiteStacks'])
+    copyFileSync(
+      `scripts/${script}.mts`,
+      join(root, `scripts/${script}.mts`),
+    );
+  // The copied generators import their dependencies from the repository.
+  symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
   writeFileSync(
     join(root, 'stories/recipes/example/recipe.json'),
     JSON.stringify({

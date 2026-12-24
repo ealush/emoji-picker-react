@@ -1,0 +1,156 @@
+{
+  "stacks": [
+    {
+      "id": "css",
+      "label": "CSS",
+      "packages": [],
+      "files": [
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// Narrow, touch-first: no Search (type-to-search is off with it), no\n// section titles, 34px emojis.\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick} appearance=\"default\" className={className}>\n      <div className=\"ios-handle\" />\n      <Picker.Viewport>\n        <Picker.List />\n      </Picker.Viewport>\n      <Picker.CategoryNav />\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.ios-handle {\n  width: 36px;\n  height: 5px;\n  margin: 8px auto 6px;\n  border-radius: 3px;\n  background: #c7c7cc;\n}\n"
+        },
+        {
+          "name": "picker.css",
+          "content": "/* iOS — narrow bottom sheet on a phone: drag handle, no search, no section\n   titles, larger touch targets, tabs at the bottom. */\n/* Picker styles — the source of truth for every stack variant. */\n.ios-sheet {\n  --epr-bg-color: #f2f2f7;\n  --epr-text-color: #3c3c43;\n  --epr-highlight-color: #007aff;\n  --epr-hover-bg-color: rgb(120 120 128 / 16%);\n  --epr-focus-bg-color: rgb(120 120 128 / 20%);\n  --epr-category-label-height: 0px;\n  --epr-category-icon-active-color: #007aff;\n  --epr-category-icon-inactive-color: #8e8e93;\n  --epr-category-navigation-button-size: 26px;\n  --epr-emoji-size: 34px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 12px;\n  height: 100%;\n  border-radius: 16px 16px 0 0;\n  background: var(--epr-bg-color);\n  box-shadow: 0 -4px 24px rgb(0 0 0 / 18%);\n}\n.ios-sheet [data-epr-part='category-label'] {\n  display: none;\n}\n.ios-sheet [data-epr-part='emoji'] {\n  border-radius: 10px;\n}\n.ios-sheet [data-epr-part='category-nav'] {\n  border-top: 0.5px solid rgb(60 60 67 / 29%);\n  background: rgb(249 249 249 / 94%);\n}\n.ios-sheet [data-epr-part='category-nav'] > * {\n  padding: 8px 10px 22px;\n}\n"
+        },
+        {
+          "name": "usage.tsx",
+          "content": "'use client';\n\nimport './picker.css';\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'className'>) {\n  return <PickerExample {...props} className=\"ios-sheet\" />;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "css-modules",
+      "label": "CSS Modules",
+      "packages": [],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport styles from './picker.module.css';\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'className'>) {\n  return <PickerExample {...props} className={styles.picker} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// Narrow, touch-first: no Search (type-to-search is off with it), no\n// section titles, 34px emojis.\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick} appearance=\"default\" className={className}>\n      <div className=\"ios-handle\" />\n      <Picker.Viewport>\n        <Picker.List />\n      </Picker.Viewport>\n      <Picker.CategoryNav />\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.ios-handle {\n  width: 36px;\n  height: 5px;\n  margin: 8px auto 6px;\n  border-radius: 3px;\n  background: #c7c7cc;\n}\n"
+        },
+        {
+          "name": "picker.module.css",
+          "content": "/* Generated by scripts/generateRecipes.mts from picker.css — do not edit. */\n.picker {\n  --epr-bg-color: #f2f2f7;\n  --epr-text-color: #3c3c43;\n  --epr-highlight-color: #007aff;\n  --epr-hover-bg-color: rgb(120 120 128 / 16%);\n  --epr-focus-bg-color: rgb(120 120 128 / 20%);\n  --epr-category-label-height: 0px;\n  --epr-category-icon-active-color: #007aff;\n  --epr-category-icon-inactive-color: #8e8e93;\n  --epr-category-navigation-button-size: 26px;\n  --epr-emoji-size: 34px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 12px;\n  height: 100%;\n  border-radius: 16px 16px 0 0;\n  background: var(--epr-bg-color);\n  box-shadow: 0 -4px 24px rgb(0 0 0 / 18%);\n}\n.picker [data-epr-part='category-label'] {\n  display: none;\n}\n.picker [data-epr-part='emoji'] {\n  border-radius: 10px;\n}\n.picker [data-epr-part='category-nav'] {\n  border-top: 0.5px solid rgb(60 60 67 / 29%);\n  background: rgb(249 249 249 / 94%);\n}\n.picker [data-epr-part='category-nav'] > * {\n  padding: 8px 10px 22px;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "emotion",
+      "label": "Emotion",
+      "packages": [
+        "@emotion/react",
+        "@emotion/styled"
+      ],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport styled from '@emotion/styled';\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst StyledRoot = styled(Picker.Root)`\n  --epr-bg-color: #f2f2f7;\n  --epr-text-color: #3c3c43;\n  --epr-highlight-color: #007aff;\n  --epr-hover-bg-color: rgb(120 120 128 / 16%);\n  --epr-focus-bg-color: rgb(120 120 128 / 20%);\n  --epr-category-label-height: 0px;\n  --epr-category-icon-active-color: #007aff;\n  --epr-category-icon-inactive-color: #8e8e93;\n  --epr-category-navigation-button-size: 26px;\n  --epr-emoji-size: 34px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 12px;\n  height: 100%;\n  border-radius: 16px 16px 0 0;\n  background: var(--epr-bg-color);\n  box-shadow: 0 -4px 24px rgb(0 0 0 / 18%);\n\n  & [data-epr-part='category-label'] {\n    display: none;\n  }\n\n  & [data-epr-part='emoji'] {\n    border-radius: 10px;\n  }\n\n  & [data-epr-part='category-nav'] {\n    border-top: 0.5px solid rgb(60 60 67 / 29%);\n    background: rgb(249 249 249 / 94%);\n  }\n\n  & [data-epr-part='category-nav'] > * {\n    padding: 8px 10px 22px;\n  }\n`;\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root'>) {\n  return <PickerExample {...props} Root={StyledRoot} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// Narrow, touch-first: no Search (type-to-search is off with it), no\n// section titles, 34px emojis.\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick} appearance=\"default\" className={className}>\n      <div className=\"ios-handle\" />\n      <Picker.Viewport>\n        <Picker.List />\n      </Picker.Viewport>\n      <Picker.CategoryNav />\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.ios-handle {\n  width: 36px;\n  height: 5px;\n  margin: 8px auto 6px;\n  border-radius: 3px;\n  background: #c7c7cc;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "styled-components",
+      "label": "styled-components",
+      "packages": [
+        "styled-components"
+      ],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport styled from 'styled-components';\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst StyledRoot = styled(Picker.Root)`\n  --epr-bg-color: #f2f2f7;\n  --epr-text-color: #3c3c43;\n  --epr-highlight-color: #007aff;\n  --epr-hover-bg-color: rgb(120 120 128 / 16%);\n  --epr-focus-bg-color: rgb(120 120 128 / 20%);\n  --epr-category-label-height: 0px;\n  --epr-category-icon-active-color: #007aff;\n  --epr-category-icon-inactive-color: #8e8e93;\n  --epr-category-navigation-button-size: 26px;\n  --epr-emoji-size: 34px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 12px;\n  height: 100%;\n  border-radius: 16px 16px 0 0;\n  background: var(--epr-bg-color);\n  box-shadow: 0 -4px 24px rgb(0 0 0 / 18%);\n\n  & [data-epr-part='category-label'] {\n    display: none;\n  }\n\n  & [data-epr-part='emoji'] {\n    border-radius: 10px;\n  }\n\n  & [data-epr-part='category-nav'] {\n    border-top: 0.5px solid rgb(60 60 67 / 29%);\n    background: rgb(249 249 249 / 94%);\n  }\n\n  & [data-epr-part='category-nav'] > * {\n    padding: 8px 10px 22px;\n  }\n`;\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root'>) {\n  return <PickerExample {...props} Root={StyledRoot} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// Narrow, touch-first: no Search (type-to-search is off with it), no\n// section titles, 34px emojis.\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick} appearance=\"default\" className={className}>\n      <div className=\"ios-handle\" />\n      <Picker.Viewport>\n        <Picker.List />\n      </Picker.Viewport>\n      <Picker.CategoryNav />\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.ios-handle {\n  width: 36px;\n  height: 5px;\n  margin: 8px auto 6px;\n  border-radius: 3px;\n  background: #c7c7cc;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "mui",
+      "label": "MUI",
+      "packages": [
+        "@mui/material",
+        "@emotion/react",
+        "@emotion/styled"
+      ],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport { styled } from '@mui/material/styles';\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst StyledRoot = styled(Picker.Root)({\n  \"--epr-bg-color\": \"#f2f2f7\",\n  \"--epr-text-color\": \"#3c3c43\",\n  \"--epr-highlight-color\": \"#007aff\",\n  \"--epr-hover-bg-color\": \"rgb(120 120 128 / 16%)\",\n  \"--epr-focus-bg-color\": \"rgb(120 120 128 / 20%)\",\n  \"--epr-category-label-height\": \"0px\",\n  \"--epr-category-icon-active-color\": \"#007aff\",\n  \"--epr-category-icon-inactive-color\": \"#8e8e93\",\n  \"--epr-category-navigation-button-size\": \"26px\",\n  \"--epr-emoji-size\": \"34px\",\n  \"--epr-emoji-padding\": \"5px\",\n  \"--epr-horizontal-padding\": \"12px\",\n  height: \"100%\",\n  borderRadius: \"16px 16px 0 0\",\n  background: \"var(--epr-bg-color)\",\n  boxShadow: \"0 -4px 24px rgb(0 0 0 / 18%)\",\n  \"& [data-epr-part='category-label']\": {\n    display: \"none\",\n  },\n  \"& [data-epr-part='emoji']\": {\n    borderRadius: \"10px\",\n  },\n  \"& [data-epr-part='category-nav']\": {\n    borderTop: \"0.5px solid rgb(60 60 67 / 29%)\",\n    background: \"rgb(249 249 249 / 94%)\",\n  },\n  \"& [data-epr-part='category-nav'] > *\": {\n    padding: \"8px 10px 22px\",\n  },\n});\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root'>) {\n  return <PickerExample {...props} Root={StyledRoot} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// Narrow, touch-first: no Search (type-to-search is off with it), no\n// section titles, 34px emojis.\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick} appearance=\"default\" className={className}>\n      <div className=\"ios-handle\" />\n      <Picker.Viewport>\n        <Picker.List />\n      </Picker.Viewport>\n      <Picker.CategoryNav />\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.ios-handle {\n  width: 36px;\n  height: 5px;\n  margin: 8px auto 6px;\n  border-radius: 3px;\n  background: #c7c7cc;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "tailwind",
+      "label": "Tailwind",
+      "packages": [],
+      "note": "Tailwind v4. Declare the layer order before Tailwind in your global CSS: @layer theme, base, epr, components, utilities;",
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst LayeredRoot = (props: React.ComponentProps<typeof Picker.Root>) => (\n  <Picker.Root cssLayer=\"epr\" {...props} />\n);\n\nconst classes = [\n  '[--epr-bg-color:#f2f2f7]',\n  '[--epr-text-color:#3c3c43]',\n  '[--epr-highlight-color:#007aff]',\n  '[--epr-hover-bg-color:rgb(120_120_128_/_16%)]',\n  '[--epr-focus-bg-color:rgb(120_120_128_/_20%)]',\n  '[--epr-category-label-height:0px]',\n  '[--epr-category-icon-active-color:#007aff]',\n  '[--epr-category-icon-inactive-color:#8e8e93]',\n  '[--epr-category-navigation-button-size:26px]',\n  '[--epr-emoji-size:34px]',\n  '[--epr-emoji-padding:5px]',\n  '[--epr-horizontal-padding:12px]',\n  '[height:100%]',\n  '[border-radius:16px_16px_0_0]',\n  '[background:var(--epr-bg-color)]',\n  '[box-shadow:0_-4px_24px_rgb(0_0_0_/_18%)]',\n  '[&_[data-epr-part=category-label]]:[display:none]',\n  '[&_[data-epr-part=emoji]]:[border-radius:10px]',\n  '[&_[data-epr-part=category-nav]]:[border-top:0.5px_solid_rgb(60_60_67_/_29%)]',\n  '[&_[data-epr-part=category-nav]]:[background:rgb(249_249_249_/_94%)]',\n  '[&_[data-epr-part=category-nav]_>_*]:[padding:8px_10px_22px]',\n].join(' ');\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root' | 'className'>) {\n  return <PickerExample {...props} Root={LayeredRoot} className={classes} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// Narrow, touch-first: no Search (type-to-search is off with it), no\n// section titles, 34px emojis.\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick} appearance=\"default\" className={className}>\n      <div className=\"ios-handle\" />\n      <Picker.Viewport>\n        <Picker.List />\n      </Picker.Viewport>\n      <Picker.CategoryNav />\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.ios-handle {\n  width: 36px;\n  height: 5px;\n  margin: 8px auto 6px;\n  border-radius: 3px;\n  background: #c7c7cc;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "shadcn",
+      "label": "shadcn/ui",
+      "packages": [],
+      "note": "An existing shadcn/ui project with Tailwind v4. Declare the layer order before Tailwind in your global CSS: @layer theme, base, epr, components, utilities;",
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst LayeredRoot = (props: React.ComponentProps<typeof Picker.Root>) => (\n  <Picker.Root cssLayer=\"epr\" {...props} />\n);\n\n// The design's palette as shadcn theme variables. Move these into your\n// globals.css to follow your theme instead.\nconst theme = {\n  \"--popover\": \"#f2f2f7\",\n  \"--muted-foreground\": \"#3c3c43\",\n  \"--primary\": \"#007aff\",\n  \"--accent\": \"rgb(120 120 128 / 16%)\"\n} as React.CSSProperties;\n\nconst classes = [\n  '[--epr-bg-color:var(--popover)]',\n  '[--epr-text-color:var(--muted-foreground)]',\n  '[--epr-highlight-color:var(--primary)]',\n  '[--epr-hover-bg-color:var(--accent)]',\n  '[--epr-focus-bg-color:rgb(120_120_128_/_20%)]',\n  '[--epr-category-label-height:0px]',\n  '[--epr-category-icon-active-color:#007aff]',\n  '[--epr-category-icon-inactive-color:#8e8e93]',\n  '[--epr-category-navigation-button-size:26px]',\n  '[--epr-emoji-size:34px]',\n  '[--epr-emoji-padding:5px]',\n  '[--epr-horizontal-padding:12px]',\n  '[height:100%]',\n  '[border-radius:16px_16px_0_0]',\n  '[background:var(--epr-bg-color)]',\n  '[box-shadow:0_-4px_24px_rgb(0_0_0_/_18%)]',\n  '[&_[data-epr-part=category-label]]:[display:none]',\n  '[&_[data-epr-part=emoji]]:[border-radius:10px]',\n  '[&_[data-epr-part=category-nav]]:[border-top:0.5px_solid_rgb(60_60_67_/_29%)]',\n  '[&_[data-epr-part=category-nav]]:[background:rgb(249_249_249_/_94%)]',\n  '[&_[data-epr-part=category-nav]_>_*]:[padding:8px_10px_22px]',\n].join(' ');\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root' | 'className'>) {\n  return (\n    // display: contents, so the theme scope adds no box.\n    <div style={{ display: 'contents', ...theme }}>\n      <PickerExample {...props} Root={LayeredRoot} className={classes} />\n    </div>\n  );\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// Narrow, touch-first: no Search (type-to-search is off with it), no\n// section titles, 34px emojis.\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick} appearance=\"default\" className={className}>\n      <div className=\"ios-handle\" />\n      <Picker.Viewport>\n        <Picker.List />\n      </Picker.Viewport>\n      <Picker.CategoryNav />\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.ios-handle {\n  width: 36px;\n  height: 5px;\n  margin: 8px auto 6px;\n  border-radius: 3px;\n  background: #c7c7cc;\n}\n"
+        }
+      ]
+    }
+  ]
+}
