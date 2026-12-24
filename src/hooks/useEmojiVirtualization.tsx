@@ -245,8 +245,11 @@ function searchRank(emoji: DataEmoji, query: string): number {
       true,
     ].indexOf(true),
   );
+  // Tiers go up to 6, so 7 per word keeps their sum below one step of the worst.
   return (
-    (Math.max(...tiers) * 100 + tiers.reduce((sum, tier) => sum + tier)) * 1e4 +
+    (Math.max(...tiers) * 7 * tiers.length +
+      tiers.reduce((sum, tier) => sum + tier)) *
+      1e4 +
     (emoji[EmojiProperties.popularity] ?? 1e4)
   );
 }

@@ -29,10 +29,14 @@ describe('multi-word search', () => {
 
   // The dataset and the custom emojis decide together whether the phrase
   // found anything.
-  const search = async (query: string, custom: string[]) => {
+  const search = async (query: string, ...customs: string[][]) => {
     render(
       <EmojiPicker
-        customEmojis={[{ id: 'mine', names: custom, imgUrl: 'mine.png' }]}
+        customEmojis={customs.map((names, index) => ({
+          id: `mine-${index}`,
+          names,
+          imgUrl: 'mine.png',
+        }))}
       />,
     );
     fireEvent.change(
@@ -70,6 +74,15 @@ describe('multi-word search', () => {
 
   it('ranks by how well each word matches', async () => {
     expect((await search('fire truck', ['mine']))[0]).toBe('fire engine');
+  });
+
+  it('lets the worst word decide however long the query is', async () => {
+    const mine = [['underdog', 'cat'], ['bobcat watchdog']];
+    const results = await search('cat '.repeat(21) + 'dog', ...mine);
+    expect(results.filter((name) => /^cat$|bobcat/.test(name!))).toEqual([
+      'bobcat watchdog',
+      'cat',
+    ]);
   });
 
   it('lists matches inside another word last', async () => {
