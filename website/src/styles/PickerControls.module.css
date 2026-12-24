@@ -1,38 +1,19 @@
 .pickerControls {
-  width: 320px;
-  min-width: 320px;
-  background: var(--surface);
-  border-radius: 12px;
   border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  max-height: 520px;
-  overflow: hidden;
-}
-
-@media (max-width: 900px) {
-  .pickerControls {
-    width: 100%;
-    max-width: 400px;
-    min-width: unset;
-  }
+  border-radius: var(--radius);
 }
 
 /* Sticky header */
 .controlsHeader {
-  position: sticky;
-  top: 0;
-  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
-  background: var(--surface);
+  padding: 12px 20px;
   border-bottom: 1px solid var(--border);
 }
 
 .controlsTitle {
-  font-size: 0.8125rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--foreground);
   display: flex;
@@ -45,7 +26,7 @@
 }
 
 .resetButton {
-  font-size: 0.6875rem;
+  font-size: 0.9rem;
   color: var(--foreground-muted);
   background: var(--background);
   border: 1px solid var(--border);
@@ -66,19 +47,20 @@
 
 /* Scrollable content */
 .controlsContent {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0.5rem 1.25rem 1.25rem;
+  padding: 4px 20px 20px;
+  columns: 280px 2;
+  column-gap: 40px;
 }
 
 .label {
-  font-size: 0.8125rem;
+  font-size: 0.95rem;
   color: var(--foreground);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.625rem 0;
+  min-height: 44px;
+  break-inside: avoid;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -86,32 +68,31 @@
   border-bottom: none;
 }
 
-.label input[type="checkbox"] {
+.label input[type='checkbox'] {
   width: 16px;
   height: 16px;
   accent-color: var(--accent);
   cursor: pointer;
 }
 
-.label input[type="text"],
-.label input[type="number"],
+.label input[type='text'],
+.label input[type='number'],
 .label select {
-  height: 30px;
+  height: 36px;
   padding: 0 0.5rem;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--background);
   color: var(--foreground);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-family: inherit;
-  outline: none;
   transition: all 0.15s ease;
   min-width: 100px;
-  max-width: 120px;
+  max-width: 150px;
 }
 
-.label input[type="text"]:focus,
-.label input[type="number"]:focus,
+.label input[type='text']:focus,
+.label input[type='number']:focus,
 .label select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-subtle);
@@ -122,33 +103,8 @@
 }
 
 .sectionLabel {
-  font-size: 0.625rem;
+  padding: 16px 0 4px;
+  font-size: 1rem;
   font-weight: 600;
-  color: var(--foreground-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 1rem 0 0.5rem;
-  margin-top: 0.25rem;
-}
-
-.sectionLabel:first-child {
-  padding-top: 0.25rem;
-}
-
-/* Scrollbar styling */
-.controlsContent::-webkit-scrollbar {
-  width: 6px;
-}
-
-.controlsContent::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.controlsContent::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
-}
-
-.controlsContent::-webkit-scrollbar-thumb:hover {
-  background: var(--foreground-muted);
+  break-after: avoid;
 }

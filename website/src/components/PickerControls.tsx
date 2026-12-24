@@ -17,7 +17,7 @@ import { customEmojis } from "./customEmojis";
 // Locale datasets are code-split: each one loads on demand through the
 // `emojiData` loader form, so the demo bundle ships only the English data.
 // Loaders are hoisted (module scope): a new function identity reloads.
-const languages: Record<
+export const languages: Record<
   string,
   { name: string; load: PickerProps["emojiData"] }
 > = {

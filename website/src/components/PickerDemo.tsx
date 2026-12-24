@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
 import Picker, {
   SkinTonePickerLocation,
   SkinTones,
   SuggestionMode,
-} from "emoji-picker-react";
-import { EmojiStyle, PickerProps } from "emoji-picker-react";
-import React, { useState } from "react";
-import { PickerControls } from "./PickerControls";
-import { PickerCustomizer } from "./PickerCustomizer";
-import { DesignsGallery } from "./DesignsSection";
-import styles from "@/styles/PickerDemo.module.css";
+} from 'emoji-picker-react';
+import { EmojiStyle, PickerProps } from 'emoji-picker-react';
+import React, { useState } from 'react';
+import { PickerControls } from './PickerControls';
+import { PickerCustomizer } from './PickerCustomizer';
+import { WhenVisible } from './WhenVisible';
+import styles from '@/styles/PickerDemo.module.css';
 
 const DEFAULT_SKIN_TONES_DISABLED = false;
 const DEFAULT_SEARCH_DISABLED = false;
 const DEFAULT_EMOJI_STYLE = EmojiStyle.NATIVE;
-const DEFAULT_COLOR_SCHEME = "auto";
+const DEFAULT_COLOR_SCHEME = 'auto';
 const DEFAULT_SUGGESTED_EMOJIS_MODE = SuggestionMode.RECENT;
 const DEFAULT_HEIGHT = 440;
 const DEFAULT_WIDTH = 350;
@@ -26,9 +26,9 @@ const DEFAULT_ALLOW_EXPAND_REACTIONS = true;
 const DEFAULT_OPEN = true;
 const DEFAULT_DEFAULT_SKIN_TONE = SkinTones.NEUTRAL;
 const DEFAULT_EMOJI_VERSION = null;
-const DEFAULT_SEARCH_CLEAR_BUTTON_LABEL = "Clear";
+const DEFAULT_SEARCH_CLEAR_BUTTON_LABEL = 'Clear';
 const DEFAULT_PREVIEW_CONFIG = {
-  defaultEmoji: "1f60a",
+  defaultEmoji: '1f60a',
   defaultCaption: "What's your mood?",
   showPreview: true,
 };
@@ -37,44 +37,33 @@ const DEFAULT_HIDDEN_EMOJIS: string[] = [];
 export default function PickerDemo() {
   const [pickerProps, setPickerProps] = useState<PickerProps>(defaultProps);
   const [now, setNow] = useState(Date.now());
-  const [textareaValue, setTextareaValue] = useState("");
-  const [activeTab, setActiveTab] = useState<
-    "playground" | "customize" | "designs"
-  >("playground");
+  const [textareaValue, setTextareaValue] = useState('');
+  const [activeTab, setActiveTab] = useState<'playground' | 'customize'>(
+    'playground',
+  );
 
   return (
     <div className={styles.pickerDemoWrapper}>
       <div className={styles.tabBar}>
         <button
-          className={`${styles.tabButton} ${
-            activeTab === "playground" ? styles.tabButtonActive : ""
-          }`}
+          className={styles.tabButton}
+          aria-pressed={activeTab === 'playground'}
           type="button"
-          onClick={() => setActiveTab("playground")}
+          onClick={() => setActiveTab('playground')}
         >
-          Playground
+          Props
         </button>
         <button
-          className={`${styles.tabButton} ${
-            activeTab === "customize" ? styles.tabButtonActive : ""
-          }`}
+          className={styles.tabButton}
+          aria-pressed={activeTab === 'customize'}
           type="button"
-          onClick={() => setActiveTab("customize")}
+          onClick={() => setActiveTab('customize')}
         >
-          Customize
-        </button>
-        <button
-          className={`${styles.tabButton} ${
-            activeTab === "designs" ? styles.tabButtonActive : ""
-          }`}
-          type="button"
-          onClick={() => setActiveTab("designs")}
-        >
-          Custom examples
+          Theme
         </button>
       </div>
 
-      {activeTab === "playground" ? (
+      {activeTab === 'playground' ? (
         <div className={styles.pickerDemo}>
           <div className={styles.controlsColumn}>
             <PickerControls
@@ -84,7 +73,7 @@ export default function PickerDemo() {
             />
           </div>
           <div className={styles.pickerColumn}>
-            <div className={styles.pickerWrapper}>
+            <WhenVisible minHeight={440} className={styles.pickerWrapper}>
               <Picker
                 onEmojiClick={(emoji) =>
                   setTextareaValue(
@@ -95,7 +84,7 @@ export default function PickerDemo() {
                 key={now}
                 {...pickerProps}
               />
-            </div>
+            </WhenVisible>
             <div className={styles.outputSection}>
               <div className={styles.outputHeader}>
                 <span className={styles.outputLabel}>Output</span>
@@ -107,20 +96,17 @@ export default function PickerDemo() {
                 </button>
               </div>
               <textarea
+                aria-label="Picked emojis"
                 value={textareaValue}
                 onChange={(e) => setTextareaValue(e.target.value)}
-                placeholder="Click any emoji to add it here..."
+                placeholder="Emojis you pick land here"
                 className={styles.pickerTextarea}
               ></textarea>
             </div>
           </div>
         </div>
-      ) : activeTab === "customize" ? (
-        <PickerCustomizer />
       ) : (
-        <div className={styles.designsTab}>
-          <DesignsGallery />
-        </div>
+        <PickerCustomizer />
       )}
     </div>
   );

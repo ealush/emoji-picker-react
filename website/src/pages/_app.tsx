@@ -1,9 +1,10 @@
-import "@/styles/globals.css";
-import "@/styles/designs/index.css";
-import type { AppProps } from "next/app";
-import Script from "next/script";
+import '@fontsource-variable/rubik';
+import '@/styles/globals.css';
+import '@/styles/designs/index.css';
+import type { AppProps } from 'next/app';
+import Script from 'next/script';
 
-const GA_TRACKING_ID = "G-EQXC5ZDCX8";
+const GA_TRACKING_ID = 'G-EQXC5ZDCX8';
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

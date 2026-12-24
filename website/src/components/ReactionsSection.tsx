@@ -1,72 +1,72 @@
-"use client";
+import EmojiPicker from 'emoji-picker-react';
+import { useState } from 'react';
 
-import Picker from "emoji-picker-react";
-import { useState } from "react";
-import styles from "@/styles/Home.module.css";
+import styles from '@/styles/Home.module.css';
+
+import { WhenVisible } from './WhenVisible';
 
 export function ReactionsSection() {
-  const [key, setKey] = useState(0);
-  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({ '👍': 2 });
+  const [mine, setMine] = useState<string[]>([]);
 
-  const handleRestart = () => {
-    setKey((k) => k + 1);
-    setSelectedEmoji(null);
-  };
+  function toggle(emoji: string) {
+    const had = mine.includes(emoji);
+    setMine(had ? mine.filter((each) => each !== emoji) : [...mine, emoji]);
+    setCounts((all) => ({
+      ...all,
+      [emoji]: (all[emoji] ?? 0) + (had ? -1 : 1),
+    }));
+  }
 
   return (
-    <section className={styles.reactionsSection}>
-      <div className={styles.reactionsContent}>
-        <div className={styles.reactionsInfo}>
-          <h2 className={styles.sectionTitle}>Reactions Mode</h2>
-          <p className={styles.sectionSubtitle}>
-            Perfect for message reactions — a compact picker that expands on
-            demand
+    <section id="reactions" className={styles.section}>
+      <div className={`${styles.sectionContent} ${styles.split}`}>
+        <div>
+          <h2 className={styles.sectionTitle}>React first, search later</h2>
+          <p className={styles.sectionText}>
+            <code>reactionsDefaultOpen</code> starts the picker as a short bar
+            of reactions. The plus button opens the full picker in the same
+            place, for the times a thumbs up won’t do.
           </p>
-          <p className={styles.reactionsDescription}>
-            Start with a curated set of popular reactions, then expand to access
-            the full emoji library. Ideal for chat apps, comment systems, and
-            social features.
+          <p className={styles.sectionText}>
+            Choose the reactions yourself with <code>reactions</code>, or keep
+            the bar on its own with{' '}
+            <code>{'allowExpandReactions={false}'}</code>.
           </p>
-          <button onClick={handleRestart} className={styles.restartButton}>
-            <RestartIcon />
-            Restart Demo
-          </button>
         </div>
-        <div className={styles.reactionsPickerArea}>
-          {selectedEmoji && (
-            <div className={styles.selectedEmojiCard}>
-              <span className={styles.selectedEmojiIcon}>{selectedEmoji}</span>
+        <div className={styles.chat}>
+          <div className={styles.message}>
+            <p>The new picker is live. Tell me what you think!</p>
+            <div className={styles.pills}>
+              {Object.entries(counts)
+                .filter(([, count]) => count > 0)
+                .map(([emoji, count]) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    className={styles.pill}
+                    aria-pressed={mine.includes(emoji)}
+                    aria-label={`${emoji} ${count}`}
+                    onClick={() => toggle(emoji)}
+                  >
+                    <span aria-hidden="true">{emoji}</span> {count}
+                  </button>
+                ))}
             </div>
-          )}
-          <div className={styles.reactionsPickerWrapper}>
-            <Picker
-              key={key}
-              reactionsDefaultOpen={true}
-              autoFocusSearch={false}
-              onEmojiClick={(emoji) => setSelectedEmoji(emoji.emoji)}
-              colorScheme="light"
-            />
           </div>
+          <WhenVisible minHeight={56} className={styles.reactionBar}>
+            <EmojiPicker
+              reactionsDefaultOpen
+              autoFocusSearch={false}
+              colorScheme="auto"
+              width="100%"
+              style={{ maxWidth: 350 }}
+              height={380}
+              onEmojiClick={({ emoji }) => toggle(emoji)}
+            />
+          </WhenVisible>
         </div>
       </div>
     </section>
-  );
-}
-
-function RestartIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-      <path d="M3 3v5h5" />
-    </svg>
   );
 }

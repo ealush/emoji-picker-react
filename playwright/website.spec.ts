@@ -12,9 +12,7 @@ const tabs = (page: Page) =>
     .getByRole('tab');
 
 const gallery = async (page: Page) => {
-  await page
-    .getByRole('button', { name: 'Custom examples', exact: true })
-    .click();
+  await page.locator('#designs').scrollIntoViewIfNeeded();
   await expect(
     page.locator('#design-stage [data-epr-part="emoji"]').first(),
   ).toBeVisible();
@@ -25,7 +23,7 @@ const customizer = (page: Page) =>
 const preview = (page: Page) => page.locator('.my-picker');
 async function customize(page: Page) {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Customize', exact: true }).click();
+  await page.getByRole('button', { name: 'Theme', exact: true }).click();
   await expect(preview(page).getByRole('gridcell').first()).toBeVisible();
 }
 async function bounds(locator: Locator) {
@@ -53,7 +51,6 @@ test('initial page focus stays outside the gallery and published guidance matche
   request,
 }) => {
   await page.goto('./');
-  await expect(tabs(page)).toHaveCount(0);
   await gallery(page);
   await expect(tabs(page)).toHaveCount(25);
   expect(
@@ -359,6 +356,11 @@ test('locale chunks load on demand and Reset synchronizes locale and toggles', a
     exact: true,
   });
   await expect(language).toHaveValue('');
+  // Pickers mount as they come into view.
+  await language.scrollIntoViewIfNeeded();
+  await expect(
+    page.locator('#playground [data-epr-part="emoji"]').first(),
+  ).toBeVisible();
   const initial = new Set(chunks);
   await language.selectOption('fr');
   await expect(
@@ -429,5 +431,66 @@ for (const scheme of ['light', 'dark'] as const) {
         (v) => `${v.id}: ${v.nodes.map((n) => n.failureSummary).join('; ')}`,
       ),
     ).toEqual([]);
+  });
+}
+
+test('every section link has a target and marks the section in view', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const links = page.getByRole('navigation', { name: 'Sections' }).locator('a');
+  const count = await links.count();
+  expect(count).toBeGreaterThan(4);
+  for (let i = 0; i < count; i++) {
+    const href = (await links.nth(i).getAttribute('href'))!;
+    await expect(page.locator(href)).toHaveCount(1);
+  }
+  await links.last().click();
+  await expect(links.last()).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('footer')).toContainText(version);
+});
+
+test('picking an emoji shows what onEmojiClick receives', async ({ page }) => {
+  await page.goto('./');
+  const hero = page.locator('#top');
+  await hero
+    .getByRole('gridcell', { name: 'winking face', exact: true })
+    .click();
+  await expect(hero.locator('pre')).toContainText("unified: '1f609'");
+  await expect(hero.locator('pre')).toContainText("'winking face'");
+});
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`the page has no WCAG A/AA violations in ${scheme} mode`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('./');
+    for (const id of ['designs', 'playground', 'size', 'languages', 'install'])
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    // The gallery stage shows third-party looks, colours included.
+    const result = await new AxeBuilder({ page })
+      .exclude('#design-stage')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(
+      result.violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join('; ')}`,
+      ),
+    ).toEqual([]);
+  });
+}
+
+for (const width of [320, 390, 768]) {
+  test(`the page never scrolls sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('./');
+    for (const id of ['designs', 'playground', 'languages', 'install'])
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
   });
 }

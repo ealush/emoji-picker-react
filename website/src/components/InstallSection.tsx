@@ -1,114 +1,138 @@
-"use client";
+import { useState } from 'react';
 
-import { isV5Preview } from "@/lib/release";
-import { useState } from "react";
-import styles from "@/styles/Home.module.css";
+import styles from '@/styles/Home.module.css';
 
-type PackageManager = "npm" | "yarn" | "pnpm";
+import { CopyButton } from './CopyButton';
+import { REPO } from './Header';
 
-const commands: Record<PackageManager, string> = {
-  npm: "npm install emoji-picker-react",
-  yarn: "yarn add emoji-picker-react",
-  pnpm: "pnpm add emoji-picker-react",
-};
+const PATHS = [
+  {
+    name: 'Ready made',
+    text: 'The complete picker. Theme it with colorScheme and CSS variables.',
+    install: 'npm install emoji-picker-react',
+    code: `import EmojiPicker from 'emoji-picker-react';
+
+export function App() {
+  return (
+    <EmojiPicker
+      colorScheme="auto"
+      onEmojiClick={(e) => insert(e.emoji)}
+    />
+  );
+}`,
+  },
+  {
+    name: 'shadcn/ui',
+    text: 'Copies a component into your project that uses your theme’s tokens.',
+    install:
+      'npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-picker.json',
+    code: `import { EmojiPicker } from '@/components/ui/emoji-picker';
+
+<Popover>
+  <PopoverTrigger>😀</PopoverTrigger>
+  <PopoverContent className="p-0">
+    <EmojiPicker onEmojiClick={(e) => insert(e.emoji)} />
+  </PopoverContent>
+</Popover>`,
+  },
+  {
+    name: 'Your own parts',
+    text: 'Your layout and components. The picker keeps search, focus and ARIA.',
+    install: 'npm install emoji-picker-react',
+    code: `import * as Picker from 'emoji-picker-react/primitives';
+
+<Picker.Root onEmojiClick={(e) => insert(e.emoji)}>
+  <Picker.SearchInput as={MyInput} />
+  <Picker.CategoryNav />
+  <Picker.Viewport>
+    <Picker.List />
+    <Picker.Empty>Nothing found</Picker.Empty>
+  </Picker.Viewport>
+</Picker.Root>`,
+  },
+  {
+    name: 'Without React',
+    text: 'Search and look up emojis on a server, in a worker or a CLI.',
+    install: 'npm install emoji-picker-react',
+    code: `import { searchEmojis, getEmojiByUnified } from 'emoji-picker-react/data';
+
+searchEmojis('happy face');   // every word, any order
+getEmojiByUnified('1f389');   // { emoji: '🎉', name: 'party popper', … }`,
+  },
+];
+
+const DOCS = [
+  ['Props', 'PROPS.md', 'Every option of the ready-made picker'],
+  [
+    'Styling',
+    'docs/v5/STYLING.md',
+    'CSS variables, unstyled mode, Tailwind, CSS-in-JS',
+  ],
+  ['Primitives', 'docs/v5/PRIMITIVES.md', 'Compose the parts yourself'],
+  [
+    'Moving from Emoji Mart',
+    'docs/v5/MIGRATING_FROM_EMOJI_MART.md',
+    'Swap it out, prop by prop',
+  ],
+  [
+    'Upgrading from v4',
+    'docs/v5/MIGRATION.md',
+    'What changed and what to check',
+  ],
+  [
+    'Prompts for AI assistants',
+    'docs/v5/PROMPTS.md',
+    'Paste into your coding agent',
+  ],
+];
 
 export function InstallSection() {
-  const [pm, setPm] = useState<PackageManager>("npm");
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(commands[pm]);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
+  const [path, setPath] = useState(PATHS[0]);
   return (
-    <section id="install" className={styles.install}>
-      <div className={styles.installContent}>
-        <h2 className={styles.sectionTitle}>Quick Start</h2>
-        <p className={styles.sectionSubtitle}>
-          {isV5Preview
-            ? "These commands install npm latest. To try this unreleased v5 preview, build master-v5 locally; the examples require version 5 or later."
-            : "Install and use in minutes"}
-        </p>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "0.5rem",
-            marginBottom: "0.5rem",
-          }}
-        >
-          {(["npm", "yarn", "pnpm"] as PackageManager[]).map((manager) => (
+    <section id="install" className={styles.section}>
+      <div className={styles.sectionContent}>
+        <h2 className={styles.sectionTitle}>Add it to your app</h2>
+        <div className={styles.paths} role="group" aria-label="Ways to use it">
+          {PATHS.map((each) => (
             <button
-              key={manager}
-              onClick={() => setPm(manager)}
-              style={{
-                padding: "0.375rem 0.75rem",
-                fontSize: "0.75rem",
-                fontWeight: pm === manager ? 600 : 400,
-                background:
-                  pm === manager ? "var(--foreground)" : "transparent",
-                color:
-                  pm === manager
-                    ? "var(--background)"
-                    : "var(--foreground-muted)",
-                border: "1px solid",
-                borderColor:
-                  pm === manager ? "var(--foreground)" : "var(--border)",
-                borderRadius: "4px",
-                cursor: "pointer",
-                transition: "all 0.15s ease",
-              }}
+              key={each.name}
+              type="button"
+              aria-pressed={path === each}
+              onClick={() => setPath(each)}
             >
-              {manager}
+              {each.name}
             </button>
           ))}
         </div>
-
-        <div className={styles.codeBlock}>
-          <code className={styles.codeText}>{commands[pm]}</code>
-          <button
-            className={styles.copyButton}
-            onClick={handleCopy}
-            title="Copy to clipboard"
-          >
-            {copied ? <CheckIcon /> : <CopyIcon />}
-          </button>
+        <p className={styles.sectionText}>{path.text}</p>
+        <div className={styles.command}>
+          <code>{path.install}</code>
+          <CopyButton
+            text={path.install}
+            label="install command"
+            className={styles.commandCopy}
+          />
         </div>
+        <div className={styles.example}>
+          <CopyButton
+            text={path.code}
+            label="example"
+            className={styles.exampleCopy}
+          />
+          <pre tabIndex={0} aria-label={`${path.name} example`}>
+            <code>{path.code}</code>
+          </pre>
+        </div>
+        <h3 className={styles.docsTitle}>Read the docs</h3>
+        <ul className={styles.docs}>
+          {DOCS.map(([title, file, text]) => (
+            <li key={file}>
+              <a href={`${REPO}/blob/master/${file}`}>{title}</a>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
   );
 }
