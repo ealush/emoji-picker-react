@@ -1,15 +1,22 @@
 // Pure v5 data operations shared by the picker and `emoji-picker-react/data`.
 // No React / ShipStyles imports allowed in this module graph.
 
+import { defaultEmojiDataOrEmpty } from '../data/defaultEmojiData';
+
 import {
   getPreparedCore,
   normalizeQuery,
   normalizeUnified,
   withoutFe0f,
 } from './prepare';
-import type { EmojiDataOptions, EmojiInfo } from './types';
+import type {
+  EmojiData,
+  EmojiDataOptions,
+  EmojiInfo,
+  SearchOptions,
+} from './types';
 
-export type { EmojiDataOptions, EmojiInfo };
+export type { EmojiDataOptions, EmojiInfo, SearchOptions };
 
 const EMPTY_RESULTS: readonly EmojiInfo[] = Object.freeze([]);
 
@@ -63,18 +70,6 @@ function smallestCandidateBucket(
   return smallest;
 }
 
-export function queryWords(normalized: string): string[] {
-  return normalized.split(/\s+/);
-}
-
-/** Whether each term is part of one of the (lowercase) names. */
-export function matchesTerms(
-  names: readonly string[],
-  terms: readonly string[],
-): boolean {
-  return terms.every((term) => names.some((name) => name.includes(term)));
-}
-
 /**
  * The records that match every term, in dataset order. Memoized: a phrase
  * under itself, several words behind a space (a normalized phrase never
@@ -99,6 +94,21 @@ export function matchRecords(
   return matches;
 }
 
+/** Never listed by the picker. Without U+FE0F, like every hiddenEmojis entry. */
+export const KNOWN_FAILING_EMOJIS = ['2640', '2642', '2695'];
+
+export function queryWords(normalized: string): string[] {
+  return normalized.split(/\s+/);
+}
+
+/** Whether each term is part of one of the (lowercase) names. */
+export function matchesTerms(
+  names: readonly string[],
+  terms: readonly string[],
+): boolean {
+  return terms.every((term) => names.some((name) => name.includes(term)));
+}
+
 // Lower is better: the exact name, then the query as a whole word of the
 // name ("joy" in "face with tears of joy"), then names starting with it,
 // then a word starting with it, then a keyword starting with it ("love" for
@@ -113,11 +123,10 @@ export function matchRecords(
 // 🚒 before 🧑‍🚒 (its "truck" is only the end of "firetruck"), and "happy face"
 // lists the unhappy ones last.
 export function searchRank(
-  allNames: readonly string[],
-  popularity: number | undefined,
+  { n, p }: { n: readonly string[]; p?: number },
   query: string,
 ): number {
-  const names = allNames.map((each) => each.toLowerCase());
+  const names = n.map((each) => each.toLowerCase());
   // The display name is the last one.
   const name = names[names.length - 1];
   const words = ' ' + name + ' ';
@@ -139,7 +148,7 @@ export function searchRank(
     (Math.max(...tiers) * 7 * tiers.length +
       tiers.reduce((sum, tier) => sum + tier)) *
       1e4 +
-    (popularity ?? 1e4)
+    (p ?? 1e4)
   );
 }
 
@@ -165,14 +174,45 @@ export function getEmojiByUnified(
   );
 }
 
+/** The picker's order: by rank, equally good matches in dataset order. */
+function ranked(
+  found: readonly EmojiInfo[],
+  query: string,
+  emojiData?: EmojiData | null,
+): EmojiInfo[] {
+  // The matches are the prepared records: each once, and well formed. Only
+  // how often each is used comes from the dataset, which may be incomplete.
+  const usage = new Map<string, number | undefined>();
+  const source = emojiData ?? defaultEmojiDataOrEmpty();
+  for (const group of Object.values(source.emojis ?? {})) {
+    for (const { u, p } of group ?? []) {
+      const id = String(u).toLowerCase();
+      if (!usage.has(id)) usage.set(id, p);
+    }
+  }
+  return (
+    found
+      // The picker never lists some symbols.
+      .filter(
+        ({ unified }) => !KNOWN_FAILING_EMOJIS.includes(withoutFe0f(unified)),
+      )
+      .map((info) => {
+        const p = usage.get(info.unified);
+        return [info, searchRank({ n: info.names, p }, query)] as const;
+      })
+      .sort((a, b) => a[1] - b[1])
+      .map(([info]) => info)
+  );
+}
+
 /**
  * Dataset search (not a snapshot of one picker instance's visible results).
- * Picker-only layers such as emojiVersion/hiddenEmojis/customEmojis are
- * intentionally not applied here; they remain Root-local filters.
+ * Picker-only layers such as emojiVersion/hiddenEmojis are intentionally not
+ * applied here; they remain Root-local filters.
  */
 export function searchEmojis(
   query: string,
-  options?: EmojiDataOptions,
+  options?: SearchOptions,
 ): readonly EmojiInfo[] {
   const normalized = normalizeQuery(query);
   if (!normalized) {
@@ -181,8 +221,11 @@ export function searchEmojis(
 
   // "happy face" is no emoji's keyword: with no match for the phrase, take
   // the emojis that match every word of it.
-  const phrase = matchRecords([normalized], options);
-  return Object.freeze([
-    ...(phrase.length ? phrase : matchRecords(queryWords(normalized), options)),
-  ]) as readonly EmojiInfo[];
+  let found = matchRecords([normalized], options);
+  if (!found.length) found = matchRecords(queryWords(normalized), options);
+
+  if (options?.order === 'relevance') {
+    found = ranked(found, normalized, options.emojiData);
+  }
+  return Object.freeze([...found]);
 }

@@ -15,8 +15,8 @@ import {
   useVariationsDisabledConfig,
 } from '../config/useConfig';
 import { searchRank } from '../data-core/search';
-import { DataEmoji, DataEmojis, EmojiProperties } from '../dataUtils/DataTypes';
-import { emojiNames, emojiUnified } from '../dataUtils/emojiUtils';
+import { DataEmoji, DataEmojis } from '../dataUtils/DataTypes';
+import { emojiUnified } from '../dataUtils/emojiUtils';
 import { EmojiStyle } from '../types/exposedTypes';
 import {
   getEmojiPositionStyle,
@@ -93,11 +93,7 @@ export function useEmojiVirtualization({
       ? shown
           .map((emoji) => ({
             emoji,
-            rank: searchRank(
-              emojiNames(emoji),
-              emoji[EmojiProperties.popularity],
-              rankBy,
-            ),
+            rank: searchRank(emoji, rankBy),
           }))
           .sort((a, b) => a.rank - b.rank)
           .map(({ emoji }) => emoji)
