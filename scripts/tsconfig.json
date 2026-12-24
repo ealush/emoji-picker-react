@@ -33,6 +33,7 @@
     "./e2e-consumer/app/**/*.tsx",
     "./readme-media/**/*.tsx",
     "../bench/**/*.ts",
+    "../tools/migrate/verify/*.ts",
     "../src/svg.d.ts",
     "../bench/**/*.cts",
     "../bench/**/*.mts"

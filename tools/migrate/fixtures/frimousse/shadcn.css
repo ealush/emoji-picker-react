@@ -1,0 +1,10 @@
+@layer theme, base, epr, components, utilities;
+@import 'tailwindcss';
+
+@theme inline {
+  --color-popover: #ffffff;
+  --color-popover-foreground: #111111;
+  --color-accent: #ffd54a;
+  --color-muted-foreground: #777777;
+  --color-secondary-foreground: #222222;
+}
