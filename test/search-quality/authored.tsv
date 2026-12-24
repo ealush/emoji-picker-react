@@ -1,0 +1,850 @@
+# class	locale	query	acceptable (space separated; "-" = no results; "*" = no query, the full list)
+# Written by the implementing agent from each emoji's meaning and Unicode/CLDR name. Not human-reviewed.
+phrases	en	face with tears of joy	😂
+phrases	en	crying with laughter	😂 🤣
+phrases	en	rolling on the floor laughing	🤣
+phrases	en	smiling face with hearts	🥰
+phrases	en	heart eyes	😍 😻
+phrases	en	blowing a kiss	😘
+phrases	en	thinking face	🤔
+phrases	en	shrugging	🤷 🤷‍♂️ 🤷‍♀️
+phrases	en	face palm	🤦 🤦‍♂️ 🤦‍♀️
+phrases	en	rolling eyes	🙄
+phrases	en	sticking out tongue	😛 😜 😝
+phrases	en	winking face	😉
+phrases	en	sleeping face	😴
+phrases	en	sick with a mask	😷
+phrases	en	throwing up	🤮
+phrases	en	exploding head	🤯
+phrases	en	party face	🥳
+phrases	en	smiling with sunglasses	😎
+phrases	en	nerd face	🤓
+phrases	en	loudly crying	😭
+phrases	en	angry face	😠 😡
+phrases	en	pleading eyes	🥺
+phrases	en	upside down face	🙃
+phrases	en	money mouth	🤑
+phrases	en	zipper mouth	🤐
+phrases	en	cold sweat	😰 😅
+phrases	en	screaming in fear	😱
+phrases	en	smiling devil	😈
+phrases	en	pile of poo	💩
+phrases	en	see no evil monkey	🙈
+phrases	en	hear no evil	🙉
+phrases	en	speak no evil	🙊
+phrases	en	broken heart	💔
+phrases	en	red heart	❤️
+phrases	en	sparkling heart	💖
+phrases	en	two hearts	💕
+phrases	en	hundred points	💯
+phrases	en	thumbs up	👍
+phrases	en	thumbs down	👎
+phrases	en	clapping hands	👏
+phrases	en	raising hands	🙌
+phrases	en	folded hands	🙏
+phrases	en	please and thank you	🙏
+phrases	en	crossed fingers	🤞
+phrases	en	ok hand	👌
+phrases	en	victory hand	✌️
+phrases	en	waving hand	👋
+phrases	en	flexed biceps	💪
+phrases	en	middle finger	🖕
+phrases	en	call me hand	🤙
+phrases	en	sign of the horns	🤘
+phrases	en	writing hand	✍️
+phrases	en	eyes looking	👀
+phrases	en	birthday cake	🎂
+phrases	en	party popper	🎉
+phrases	en	wrapped gift	🎁
+phrases	en	christmas tree	🎄
+phrases	en	jack o lantern	🎃
+phrases	en	shooting star	🌠
+phrases	en	crescent moon	🌙
+phrases	en	sun behind cloud	⛅
+phrases	en	cloud with rain	🌧️
+phrases	en	high voltage	⚡
+phrases	en	water wave	🌊
+phrases	en	four leaf clover	🍀
+phrases	en	cherry blossom	🌸
+phrases	en	palm tree	🌴
+phrases	en	hot beverage	☕
+phrases	en	cup of coffee	☕
+phrases	en	slice of pizza	🍕
+phrases	en	french fries	🍟
+phrases	en	hot dog	🌭
+phrases	en	ice cream cone	🍦
+phrases	en	beer mugs	🍻
+phrases	en	glass of wine	🍷
+phrases	en	clinking glasses	🥂 🍻
+phrases	en	bottle with popping cork	🍾
+phrases	en	fire truck	🚒
+phrases	en	police car	🚓 🚔
+phrases	en	race car	🏎️
+phrases	en	sail boat	⛵
+phrases	en	rocket ship	🚀
+phrases	en	traffic light	🚥 🚦
+phrases	en	gas pump	⛽
+phrases	en	light bulb	💡
+phrases	en	money bag	💰
+phrases	en	credit card	💳
+phrases	en	magnifying glass	🔍 🔎
+phrases	en	locked with key	🔐
+phrases	en	alarm clock	⏰
+phrases	en	hourglass running	⏳
+phrases	en	mobile phone	📱
+phrases	en	laptop computer	💻
+phrases	en	floppy disk	💾
+phrases	en	open book	📖
+phrases	en	chart going up	📈
+phrases	en	chart going down	📉
+phrases	en	push pin	📌
+phrases	en	paper clip	📎
+phrases	en	trash can	🗑️
+phrases	en	check mark	✅ ✔️
+phrases	en	cross mark	❌ ❎
+phrases	en	question mark	❓ ❔
+phrases	en	exclamation point	❗ ❕
+phrases	en	warning sign	⚠️
+phrases	en	no entry	⛔ 🚫
+phrases	en	recycling symbol	♻️
+phrases	en	peace symbol	☮️
+phrases	en	soccer ball	⚽
+phrases	en	basketball hoop	🏀
+phrases	en	first place medal	🥇
+phrases	en	video game controller	🎮
+phrases	en	musical notes	🎶
+phrases	en	movie camera	🎥
+phrases	en	artist palette	🎨
+phrases	en	direct hit	🎯
+phrases	en	crystal ball	🔮
+aliases	en	lol	😂 🤣 😆
+aliases	en	lmao	🤣 😂
+aliases	en	rofl	🤣
+aliases	en	haha	😂 😆 😄 🤣 😀 😃
+aliases	en	xd	😆 🤣 😂
+aliases	en	omg	😱 😮 🤯 😲
+aliases	en	wtf	🤯 😳 🤨 😠
+aliases	en	brb	🔙 🏃 ⏳
+aliases	en	tada	🎉 🎊
+aliases	en	congrats	🎉 🎊 👏 🥳 ㊗️
+aliases	en	celebrate	🎉 🎊 🥳
+aliases	en	yay	🎉 🥳 🙌 😃
+aliases	en	hooray	🎉 🙌 🥳
+aliases	en	woohoo	🎉 🥳 🙌
+aliases	en	ship it	🚀 🚢 🐿️
+aliases	en	lgtm	👍 ✅ 👌
+aliases	en	+1	👍
+aliases	en	-1	👎
+aliases	en	yes	👍 ✅ ✔️ 🙆
+aliases	en	no	👎 ❌ 🚫 🙅
+aliases	en	nope	👎 🙅 ❌
+aliases	en	ok	👌 🆗 👍
+aliases	en	thanks	🙏
+aliases	en	thank you	🙏
+aliases	en	sorry	🙏 😔 🙇 😅
+aliases	en	please	🙏 🥺
+aliases	en	bye	👋
+aliases	en	hello	👋
+aliases	en	hi	👋
+aliases	en	goodnight	😴 🌙 🛌 💤
+aliases	en	zzz	💤 😴
+aliases	en	love	❤️ 😍 🥰 💕 🤟
+aliases	en	bff	👯 🤝 💕 👭
+aliases	en	xoxo	😘 💋
+aliases	en	lit	🔥
+aliases	en	hot	🔥 🥵 🌶️
+aliases	en	cool	😎 🆒
+aliases	en	dead	💀 ☠️ 😵
+aliases	en	sus	🤨 🧐
+aliases	en	facepalm	🤦 🤦‍♂️ 🤦‍♀️
+aliases	en	shrug	🤷 🤷‍♂️ 🤷‍♀️
+aliases	en	idk	🤷 🤷‍♂️ 🤷‍♀️
+aliases	en	dunno	🤷 🤷‍♂️ 🤷‍♀️
+aliases	en	poop	💩
+aliases	en	crap	💩
+aliases	en	bug	🐛 🐞
+aliases	en	deploy	🚀
+aliases	en	launch	🚀
+aliases	en	wip	🚧
+aliases	en	construction	🚧 🏗️ 👷
+aliases	en	fix	🔧 🛠️
+aliases	en	docs	📝 📚 📄
+aliases	en	memo	📝
+aliases	en	sparkles	✨
+aliases	en	magic	🪄 ✨ 🔮 🎩
+aliases	en	pray	🙏
+aliases	en	namaste	🙏
+aliases	en	high five	🙏 ✋ 🖐️
+aliases	en	applause	👏
+aliases	en	bravo	👏
+aliases	en	muscle	💪
+aliases	en	strong	💪 🦾
+aliases	en	gym	🏋️ 💪 🏋️‍♂️ 🏋️‍♀️
+aliases	en	workout	🏋️ 💪 🤸
+aliases	en	jogging	🏃 🏃‍♂️ 🏃‍♀️
+aliases	en	kitty	🐱 🐈 😺
+aliases	en	puppy	🐶 🐕
+aliases	en	doggo	🐶 🐕
+aliases	en	bunny	🐰 🐇
+aliases	en	piggy	🐷 🐖
+aliases	en	java	☕
+aliases	en	latte	☕
+aliases	en	cuppa	☕ 🍵
+aliases	en	booze	🍺 🍻 🍷 🍸 🥃
+aliases	en	cheers	🍻 🥂
+aliases	en	vino	🍷
+aliases	en	champagne	🍾 🥂
+aliases	en	burger	🍔
+aliases	en	fries	🍟
+aliases	en	sushi	🍣
+aliases	en	noodles	🍜 🍝
+aliases	en	spaghetti	🍝
+aliases	en	veggie	🥦 🥗 🥕
+aliases	en	sweets	🍬 🍭 🍫
+aliases	en	car	🚗 🚘
+aliases	en	automobile	🚗 🚘
+aliases	en	airplane	✈️ 🛩️
+aliases	en	plane	✈️ 🛩️
+aliases	en	bike	🚲 🚴 🏍️
+aliases	en	cab	🚕 🚖
+aliases	en	subway	🚇 🚉
+aliases	en	house	🏠 🏡
+aliases	en	email	📧 ✉️ 📨 📩
+aliases	en	mail	📧 ✉️ 📫 📬 📨
+aliases	en	phone	📱 ☎️ 📞
+aliases	en	pc	💻 🖥️
+aliases	en	cash	💵 💰 💸
+aliases	en	dollars	💵 💲 💰
+aliases	en	rich	🤑 💰
+aliases	en	idea	💡
+aliases	en	search	🔍 🔎
+aliases	en	settings	⚙️ 🔧
+aliases	en	delete	🗑️ ❌
+aliases	en	attach	📎
+aliases	en	pin	📌 📍
+aliases	en	location	📍 📌 🗺️
+aliases	en	calendar	📅 📆 🗓️
+aliases	en	deadline	⏰ ⏳ 📅
+aliases	en	win	🏆 🥇
+aliases	en	champion	🏆 🥇
+aliases	en	football	⚽ 🏈
+aliases	en	halloween	🎃 👻
+aliases	en	xmas	🎄 🎅
+aliases	en	birthday	🎂 🎉 🥳 🎈
+aliases	en	vacation	🏖️ 🏝️ ✈️ 🌴
+aliases	en	beach	🏖️ 🏝️
+aliases	en	sad	😢 😞 😔 🙁 ☹️ 😿
+aliases	en	happy	😀 😃 😄 😊 🙂 😁
+aliases	en	mad	😠 😡 🤬
+aliases	en	scared	😨 😱 😰
+aliases	en	tired	😫 😩 🥱 😪
+aliases	en	bored	🥱 😑 😒
+aliases	en	confused	😕 🤔 😵‍💫
+aliases	en	shocked	😱 😲 😮 🤯
+aliases	en	embarrassed	😳 🫣 😅
+aliases	en	cringe	😬 🫣
+aliases	en	awkward	😬 😅
+ambiguous	en	heart	❤️ ♥️
+ambiguous	en	smile	😄 😊 🙂 😀 😃 😁
+ambiguous	en	face	😀 😃 😄 😊 🙂 😂
+ambiguous	en	star	⭐ 🌟
+ambiguous	en	fire	🔥
+ambiguous	en	water	💧 🌊 💦 🚰
+ambiguous	en	sun	☀️ 🌞
+ambiguous	en	moon	🌙 🌕 🌛
+ambiguous	en	cat	🐱 🐈
+ambiguous	en	dog	🐶 🐕
+ambiguous	en	man	👨
+ambiguous	en	woman	👩
+ambiguous	en	baby	👶
+ambiguous	en	hand	✋ 🖐️ 👋 🤚
+ambiguous	en	book	📖 📕 📚
+ambiguous	en	key	🔑 🗝️
+ambiguous	en	lock	🔒 🔐 🔏
+ambiguous	en	ring	💍
+ambiguous	en	bat	🦇 🏏
+ambiguous	en	seal	🦭
+ambiguous	en	nail	💅 🔨
+ambiguous	en	date	📅 📆
+ambiguous	en	club	♣️ 🏌️
+ambiguous	en	mouse	🐭 🐁 🖱️
+ambiguous	en	crane	🏗️ 🦢
+ambiguous	en	glasses	👓 🕶️
+ambiguous	en	cup	☕ 🏆 🥤
+ambiguous	en	pop	🍿 🎉 🍭
+ambiguous	en	pan	🍳 🥘
+ambiguous	en	ice	🧊 🍨 🍦
+ambiguous	en	up	⬆️ 👆 🆙 👍
+ambiguous	en	down	⬇️ 👇 👎
+ambiguous	en	100	💯
+ambiguous	en	24	🏪
+ambiguous	en	red	🔴 🟥 ❤️
+ambiguous	en	green	🟢 🟩 💚
+ambiguous	en	go	🟢 🚦
+ambiguous	en	stop	🛑 ✋ ⏹️
+ambiguous	en	new	🆕
+ambiguous	en	free	🆓
+ambiguous	en	soon	🔜
+ambiguous	en	top	🔝
+ambiguous	en	sos	🆘
+ambiguous	en	vs	🆚
+ambiguous	en	atm	🏧
+ambiguous	en	id	🆔 🪪
+ambiguous	en	ab	🆎
+ambiguous	en	pig	🐷 🐖
+ambiguous	en	cow	🐮 🐄
+ambiguous	en	bee	🐝
+ambiguous	en	owl	🦉
+ambiguous	en	ant	🐜
+ambiguous	en	egg	🥚 🍳
+ambiguous	en	tea	🍵 ☕ 🫖
+ambiguous	en	pie	🥧
+ambiguous	en	gun	🔫
+ambiguous	en	bow	🎀 🏹 🙇
+ambiguous	en	eye	👁️ 👀
+ambiguous	en	ear	👂
+locale-native	fr	coeur	❤️ ♥️
+locale-english	fr	heart	❤️ ♥️
+locale-english	fr	pizza	🍕
+locale-english	fr	fire	🔥
+locale-native	fr	feu	🔥
+locale-english	fr	thumbs up	👍
+locale-english	fr	rocket	🚀
+locale-native	fr	fusée	🚀
+locale-native	de	herz	❤️ ♥️
+locale-english	de	heart	❤️ ♥️
+locale-native	de	feuer	🔥
+locale-english	de	party popper	🎉
+locale-native	de	hund	🐶 🐕
+locale-english	de	dog	🐶 🐕
+locale-english	de	birthday	🎂
+locale-native	de	geburtstag	🎂 🎉 🥳
+locale-native	es	corazón	❤️ ♥️
+locale-native	es	fuego	🔥
+locale-english	es	cat	🐱 🐈
+locale-native	es	gato	🐱 🐈
+locale-english	es	coffee	☕
+locale-native	es	café	☕
+locale-english	es	rainbow	🌈
+locale-native	es	arcoíris	🌈
+locale-native	it	cuore	❤️ ♥️
+locale-english	it	laughing	😂 🤣 😆
+locale-native	it	sole	☀️ 🌞
+locale-english	it	sun	☀️ 🌞
+locale-native	pt	coração	❤️ ♥️
+locale-english	pt	clap	👏
+locale-native	ru	сердце	❤️ ♥️
+locale-english	ru	unicorn	🦄
+locale-native	ja	ハート	❤️ ♥️
+locale-english	ja	smile	😄 😊 🙂 😀 😃 😁
+locale-native	zh	火	🔥
+locale-english	zh	skull	💀
+locale-native	uk	кіт	🐱 🐈
+locale-english	nl	balloon	🎈
+locale-native	sv	hjärta	❤️ ♥️
+locale-english	pl	ghost	👻
+hebrew	he	לב	❤️ ♥️
+hebrew	he	לב אדום	❤️
+hebrew	he	לב שבור	💔
+hebrew	he	אש	🔥
+hebrew	he	צחוק	😂 🤣 😆
+hebrew	he	חיוך	🙂 😊 😀 😄
+hebrew	he	בכי	😭 😢
+hebrew	he	כועס	😠 😡
+hebrew	he	אהבה	❤️ 😍 🥰 🤟 💕
+hebrew	he	נשיקה	😘 💋
+hebrew	he	חושב	🤔
+hebrew	he	ישן	😴
+hebrew	he	חולה	🤒 😷
+hebrew	he	אגודל למעלה	👍
+hebrew	he	אגודל למטה	👎
+hebrew	he	מחיאות כפיים	👏
+hebrew	he	תודה	🙏
+hebrew	he	שלום	👋 ☮️ 🕊️
+hebrew	he	שריר	💪
+hebrew	he	עיניים	👀
+hebrew	he	חתול	🐱 🐈
+hebrew	he	כלב	🐶 🐕
+hebrew	he	סוס	🐴 🐎
+hebrew	he	פרה	🐮 🐄
+hebrew	he	אריה	🦁
+hebrew	he	פיל	🐘
+hebrew	he	קוף	🐵 🐒
+hebrew	he	דג	🐟 🐠
+hebrew	he	ציפור	🐦
+hebrew	he	דבורה	🐝
+hebrew	he	פרפר	🦋
+hebrew	he	פרח	🌸 🌼 🌺 🌷
+hebrew	he	עץ	🌳 🌲
+hebrew	he	שמש	☀️ 🌞
+hebrew	he	ירח	🌙 🌕
+hebrew	he	כוכב	⭐ 🌟
+hebrew	he	גשם	🌧️ ☔
+hebrew	he	שלג	❄️ ⛄ 🌨️
+hebrew	he	קשת בענן	🌈
+hebrew	he	פיצה	🍕
+hebrew	he	המבורגר	🍔
+hebrew	he	תפוח	🍎 🍏
+hebrew	he	בננה	🍌
+hebrew	he	אבטיח	🍉
+hebrew	he	עוגה	🎂 🍰
+hebrew	he	עוגת יום הולדת	🎂
+hebrew	he	גלידה	🍦 🍨
+hebrew	he	קפה	☕
+hebrew	he	בירה	🍺 🍻
+hebrew	he	יין	🍷
+hebrew	he	מכונית	🚗 🚘
+hebrew	he	אוטובוס	🚌 🚍
+hebrew	he	רכבת	🚆 🚂 🚄
+hebrew	he	מטוס	✈️ 🛩️
+hebrew	he	אופניים	🚲
+hebrew	he	בית	🏠 🏡
+hebrew	he	טלפון	📱 ☎️ 📞
+hebrew	he	מחשב	💻 🖥️
+hebrew	he	ספר	📖 📕 📚
+hebrew	he	מפתח	🔑 🗝️
+hebrew	he	כסף	💰 💵 💸
+hebrew	he	מתנה	🎁
+hebrew	he	בלון	🎈
+hebrew	he	כדורגל	⚽
+hebrew	he	גביע	🏆
+hebrew	he	רקטה	🚀
+hebrew	he	שעון	⏰ ⌚
+hebrew	he	דגל ישראל	🇮🇱
+rtl	he	‏לב‏	❤️ ♥️
+rtl	he	‏אש‏	🔥
+rtl	he	חָתוּל	🐱 🐈
+rtl	he	לֵב	❤️ ♥️
+rtl	en	‏heart‏	❤️ ♥️
+rtl	en	‎pizza‎	🍕
+rtl	en	‏thumbs up‏	👍
+rtl	en	⁦fire⁩	🔥
+rtl	en	⁧rocket⁩	🚀
+rtl	en	‫coffee‬	☕
+rtl	ar	قلب	❤️ ♥️
+rtl	ar	نار	🔥
+rtl	ar	قطة	🐱 🐈
+rtl	ar	كلب	🐶 🐕
+rtl	ar	ضحك	😂 🤣 😆
+rtl	ar	شمس	☀️ 🌞
+rtl	ar	قمر	🌙 🌕
+rtl	ar	وردة	🌹
+rtl	ar	قهوة	☕
+rtl	ar	بيتزا	🍕
+rtl	ar	سيارة	🚗 🚘
+rtl	ar	هدية	🎁
+rtl	ar	كتاب	📖 📕 📚
+rtl	ar	تصفيق	👏
+rtl	ar	شكرا	🙏
+rtl	ar	حب	❤️ 😍 🥰
+rtl	ar	بكاء	😭 😢
+rtl	ar	ابتسامة	🙂 😊 😄
+rtl	ar	صاروخ	🚀
+rtl	ar	مفتاح	🔑 🗝️
+custom	en	parrot	custom:party_parrot 🦜
+custom	en	party parrot	custom:party_parrot
+custom	en	parrot party	custom:party_parrot
+custom	en	partyparrot	custom:party_parrot
+custom	en	shipit	custom:shipit
+custom	en	ship it	custom:shipit
+custom	en	squirrel	custom:shipit 🐿️
+custom	en	acme	custom:acme_logo
+custom	en	acme logo	custom:acme_logo
+custom	en	logo acme	custom:acme_logo
+custom	en	company logo	custom:acme_logo
+custom	en	lgtm	custom:lgtm
+custom	en	looks good	custom:lgtm
+custom	en	blob dance	custom:blob_dance
+custom	en	dancing blob	custom:blob_dance
+custom	en	blob wave	custom:blob_wave
+custom	en	wave blob	custom:blob_wave
+custom	en	blob	custom:blob_dance custom:blob_wave
+custom	en	merged	custom:merged
+custom	en	pr merged	custom:merged
+custom	en	on call	custom:oncall
+custom	en	oncall	custom:oncall
+custom	en	pager	custom:oncall 📟
+custom	en	this is fine	custom:this_is_fine
+custom	en	fine dog	custom:this_is_fine
+custom	en	coffee parrot	custom:coffee_parrot
+custom	en	parrot coffee	custom:coffee_parrot
+custom	en	review please	custom:review
+custom	en	needs review	custom:review
+blank	en		*
+blank	en	 	*
+blank	en	   	*
+blank	en	     	*
+blank	en		*
+blank	en	  	*
+blank	en		*
+blank	en	 	*
+blank	en	　	*
+blank	en	‏	*
+blank	en	‎	*
+blank	en	​	*
+blank	en	‏‏	*
+blank	en	 ‎ 	*
+blank	en	⁦⁩	*
+blank	en	️	*
+blank	en	‍	*
+blank	en	﻿	*
+blank	en	  　  	*
+blank	en	      	*
+negative	en	qzxv	-
+negative	en	asdfgh	-
+negative	en	zzzzqq	-
+negative	en	xqjk	-
+negative	en	lkjhgf	-
+negative	en	qwxz	-
+negative	en	vbnmq	-
+negative	en	plokij	-
+negative	en	mnbvcx	-
+negative	en	wqrtz	-
+negative	en	happy zzzzz	-
+negative	en	heart qqqq	-
+negative	en	%%%%	-
+negative	en	@@@	-
+negative	en	####	-
+negative	en	)))(((	-
+negative	en	<script>	-
+negative	en	__proto__	-
+negative	en	tostring	-
+negative	en	9999999	-
+negative	en	31415926	-
+negative	en	quarterly amortization	-
+negative	en	kubernetes ingress	-
+negative	en	xylophonist quartz	-
+negative	en	blorptastic	-
+negative	en	flurbish	-
+negative	en	snorkblat	-
+negative	en	gribblewomp	-
+negative	en	zxcvbn	-
+negative	en	aaaaaaa	-
+negative	en	hhhhhhhh	-
+negative	en	pizzaxqz	-
+negative	en	::::	-
+negative	en	\\\\	-
+negative	en	~~~~	-
+negative	en	^^^^^	-
+near-miss	en	hearth	-
+near-miss	en	smell	-
+near-miss	en	flock	-
+near-miss	en	louse	-
+near-miss	en	hearse	-
+near-miss	en	moist	-
+near-miss	en	trait	-
+near-miss	en	drain	-
+near-miss	en	grain	-
+near-miss	en	claim	-
+near-miss	en	planed	-
+near-miss	en	tread	-
+near-miss	en	charm	-
+near-miss	en	cheat	-
+near-miss	en	shirk	-
+near-miss	en	sharp	-
+near-miss	en	glare	-
+near-miss	en	stamp	-
+near-miss	en	felon	-
+near-miss	en	beacon	-
+near-miss	en	bison	-
+near-miss	en	dandle	-
+near-miss	en	cable	-
+near-miss	en	fable	-
+near-miss	en	sable	-
+near-miss	en	meddle	-
+near-miss	en	turnkey	-
+near-miss	en	toner	-
+near-miss	en	mower	-
+near-miss	en	cower	-
+near-miss	en	bower	-
+near-miss	en	swap	-
+near-miss	en	swam	-
+near-miss	en	swab	-
+near-miss	en	tuck	-
+near-miss	en	muck	-
+near-miss	en	puck	-
+near-miss	en	bulk	-
+near-miss	en	pulp	-
+near-miss	en	boast	-
+near-miss	en	fluke	-
+near-miss	en	flume	-
+near-miss	en	grown	-
+near-miss	en	blown	-
+near-miss	en	crop	-
+near-miss	en	drab	-
+near-miss	en	moan	-
+near-miss	en	boon	-
+near-miss	en	loon	-
+near-miss	en	soot	-
+near-miss	en	snoop	-
+near-miss	en	cork	-
+near-miss	en	dork	-
+near-miss	en	tight	-
+near-miss	en	wight	-
+near-miss	en	rite	-
+near-miss	en	mate	-
+near-miss	en	limp	-
+near-miss	en	lump	-
+near-miss	en	ramp	-
+near-miss	en	bellow	-
+near-miss	en	fellow	-
+near-miss	en	mellow	-
+near-miss	en	willow	-
+near-miss	en	scree	-
+near-miss	en	creak	-
+near-miss	en	stream	-
+near-miss	en	groan	-
+near-miss	en	spoke	-
+near-miss	en	smote	-
+near-miss	en	snare	-
+near-miss	en	stake	-
+near-miss	en	wage	-
+near-miss	en	cane	-
+near-miss	en	pint	-
+near-miss	en	limb	-
+near-miss	en	dime	-
+near-miss	en	ripe	-
+near-miss	en	rife	-
+near-miss	en	lead	-
+near-miss	en	loaf	-
+near-miss	en	teal	-
+near-miss	en	heap	-
+near-miss	en	herd	-
+near-miss	en	bard	-
+near-miss	en	bind	-
+near-miss	en	fist	-
+near-miss	en	wool	-
+near-miss	en	ward	-
+near-miss	en	sworn	-
+near-miss	en	plumb	-
+near-miss	en	worn	-
+near-miss	en	torn	-
+near-miss	en	darn	-
+near-miss	en	tarp	-
+near-miss	en	task	-
+near-miss	en	bask	-
+near-miss	en	risk	-
+near-miss	en	ropy	-
+near-miss	en	poor	-
+near-miss	en	flog	-
+near-miss	en	sleet	-
+near-miss	en	shale	-
+near-miss	en	shelf	-
+near-miss	en	swell	-
+near-miss	en	spell	-
+near-miss	en	whole	-
+near-miss	en	eager	-
+near-miss	en	loin	-
+near-miss	en	beat	-
+near-miss	en	beam	-
+near-miss	en	veer	-
+near-miss	en	jeer	-
+near-miss	en	tend	-
+near-miss	en	test	-
+near-miss	en	rank	-
+near-miss	en	bang	-
+near-miss	en	pose	-
+near-miss	en	lurch	-
+near-miss	en	stale	-
+near-miss	en	stool	-
+near-miss	en	toil	-
+near-miss	en	coil	-
+near-miss	en	foil	-
+near-miss	en	pail	-
+near-miss	en	hail	-
+near-miss	en	rail	-
+near-miss	en	sail	-
+near-miss	en	nail	-
+near-miss	en	mail	-
+near-miss	en	tail	-
+near-miss	en	jail	-
+near-miss	en	gear	-
+near-miss	en	hear	-
+near-miss	en	sear	-
+near-miss	en	tear	-
+near-miss	en	fear	-
+near-miss	en	dear	-
+near-miss	en	near	-
+near-miss	en	pear	-
+near-miss	en	wear	-
+near-miss	en	bear	-
+near-miss	en	mole	-
+near-miss	en	pole	-
+near-miss	en	role	-
+near-miss	en	sole	-
+near-miss	en	hole	-
+near-miss	en	dole	-
+near-miss	en	vole	-
+near-miss	en	bone	-
+near-miss	en	cone	-
+near-miss	en	lone	-
+near-miss	en	tone	-
+near-miss	en	gone	-
+near-miss	en	done	-
+near-miss	en	none	-
+near-miss	en	hone	-
+near-miss	en	pone	-
+near-miss	en	pane	-
+near-miss	en	pant	-
+near-miss	en	plan	-
+near-miss	en	pawn	-
+near-miss	en	yawn	-
+near-miss	en	sane	-
+near-miss	en	lane	-
+near-miss	en	mane	-
+near-miss	en	bane	-
+near-miss	en	vane	-
+near-miss	en	sand	-
+near-miss	en	hand	-
+near-miss	en	band	-
+near-miss	en	land	-
+near-miss	en	wand	-
+near-miss	en	bend	-
+near-miss	en	fend	-
+near-miss	en	lend	-
+near-miss	en	mend	-
+near-miss	en	send	-
+near-miss	en	rend	-
+near-miss	en	vend	-
+near-miss	en	kind	-
+near-miss	en	mind	-
+near-miss	en	rind	-
+near-miss	en	wind	-
+near-miss	en	hind	-
+near-miss	en	sink	-
+near-miss	en	pink	-
+near-miss	en	link	-
+near-miss	en	rink	-
+near-miss	en	wink	-
+near-miss	en	kink	-
+near-miss	en	silk	-
+near-miss	en	milk	-
+near-miss	en	bilk	-
+near-miss	en	mill	-
+near-miss	en	pill	-
+near-miss	en	hill	-
+near-miss	en	bill	-
+near-miss	en	fill	-
+near-miss	en	will	-
+near-miss	en	till	-
+near-miss	en	kill	-
+near-miss	en	sill	-
+typos	en	choclate	🍫
+typos	en	recieve	📥 📨
+typos	en	restarant	🍴 🍽️
+typos	en	umbrela	☂️ ☔ 🌂
+typos	en	giraff	🦒
+typos	en	pinapple	🍍
+typos	en	brocoli	🥦
+typos	en	sandwhich	🥪
+typos	en	spagetti	🍝
+typos	en	champagn	🍾
+typos	en	calender	📅 📆 🗓️
+typos	en	bycicle	🚲
+typos	en	ambulence	🚑
+typos	en	helecopter	🚁
+typos	en	scisors	✂️
+typos	en	penguine	🐧
+typos	en	elefant	🐘
+typos	en	dolfin	🐬
+typos	en	squirel	🐿️
+typos	en	raindow	🌈
+typos	en	unicron	🦄
+typos	en	buterfly	🦋
+typos	en	mosquitoe	🦟
+typos	en	crocadile	🐊
+typos	en	avacado	🥑
+typos	en	bannana	🍌
+typos	en	cucmber	🥒
+typos	en	expresso	☕
+typos	en	ice creem	🍨 🍦
+typos	en	cofee	☕
+typos	en	piza	🍕
+typos	en	hart	❤️ 🦌 ♥️
+typos	en	thumbsup	👍
+typos	en	thumbsdown	👎
+typos	en	icecream	🍨 🍦
+typos	en	hotdog	🌭
+typos	en	redheart	❤️
+typos	en	brokenheart	💔
+typos	en	birthdaycake	🎂
+typos	en	policecar	🚓 🚔
+typos	en	firetruck	🚒
+typos	en	lightbulb	💡
+typos	en	rainbowflag	🏳️‍🌈
+typos	en	partypopper	🎉
+typos	en	rokcte	🚀
+typos	en	pizaa	🍕
+typos	en	choclat	🍫
+typos	en	elefont	🐘
+typos	en	unicrn	🦄
+typos	en	buterfy	🦋
+typos	en	strawbery	🍓
+typos	en	pinappel	🍍
+typos	en	congradulations	🎉 🎊 ㊗️
+typos	en	definately	✅ 👍 💯
+mixed	fr	coeur red	❤️
+mixed	fr	red coeur	❤️
+mixed	fr	pizza slice part	🍕
+mixed	fr	chat face	🐱
+mixed	fr	broken coeur	💔
+mixed	fr	feu fire	🔥
+mixed	de	herz broken	💔
+mixed	de	red herz	❤️
+mixed	de	birthday kuchen	🎂
+mixed	de	hund face	🐶
+mixed	de	rote heart	❤️
+mixed	de	police auto	🚓 🚔
+mixed	es	gato face	🐱
+mixed	es	cara happy	😀 😃 😄 😊
+mixed	es	red corazón	❤️
+mixed	es	broken corazón	💔
+mixed	es	party fiesta	🎉 🎊 🥳
+mixed	es	perro dog	🐶 🐕
+mixed	it	cuore red	❤️
+mixed	it	broken cuore	💔
+mixed	it	faccia smile	😄 😊 🙂 😀 😃
+mixed	pt	coração blue	💙
+mixed	pt	cara cat	🐱
+mixed	nl	rood heart	❤️
+mixed	nl	verjaardag cake	🎂
+mixed	ru	red сердце	❤️
+mixed	ja	red ハート	❤️
+mixed	he	לב red	❤️
+mixed	he	חתול face	🐱
+mixed	he	pizza פיצה	🍕
+mixed	he	יום הולדת party	🎂 🎉 🥳
+mixed	he	אש fire	🔥
+hebrew	he	מזל טוב	🎉 🥳 🎊
+hebrew	he	בהצלחה	🍀 🤞
+hebrew	he	לייק	👍
+hebrew	he	חחח	😂 🤣 😆
+hebrew	he	יום הולדת שמח	🎂 🎉 🥳 🎈
+hebrew	he	לילה טוב	😴 🌙 🛌 💤
+hebrew	he	בוקר טוב	☀️ 🌞 ☕ 🌅
+hebrew	he	אוהב אותך	❤️ 😍 🥰 🤟
+hebrew	he	תודה רבה	🙏
+hebrew	he	כל הכבוד	👏
+hebrew	he	אני עצוב	😢 😞 😔 🙁
+hebrew	he	חג שמח	🎉 🥳
+hebrew	he	פרצוף צוחק	😂 😄 😆 🤣
+hebrew	he	חתול שחור	🐈‍⬛
+hebrew	he	לבבות	❤️ 💕 💞 🥰 ♥️
+hebrew	he	הלב	❤️ ♥️
+hebrew	he	דמעות של שמחה	😂
+hebrew	he	כוס קפה	☕
+hebrew	he	עוגת שוקולד	🍫 🍰 🎂
+hebrew	he	שנה טובה	🍎 🍯 🎉 🎊
+hebrew	he	בתיאבון	😋 🍽️ 🍴
+hebrew	he	אין בעיה	👌 👍
+hebrew	he	סבבה	👌 👍
+hebrew	he	לב כחול	💙
+hebrew	he	לב ירוק	💚
+hebrew	he	פרצוף עצוב	😢 😞 🙁 ☹️
+hebrew	he	מדינת ישראל	🇮🇱
+hebrew	he	כדור רגל	⚽
+hebrew	he	מכונית משטרה	🚓 🚔
+hebrew	he	כבאית	🚒
+hebrew	he	שמש זורחת	🌅 🌄 ☀️
+hebrew	he	גלידה בגביע	🍦
+hebrew	he	פרח ורוד	🌸 🌷
