@@ -181,7 +181,9 @@
     "check:docs": "tsx ./scripts/checkDocsLinks.ts",
     "check:storybook-hosts": "tsx ./scripts/checkStorybookHosts.ts",
     "check:node18": "tsx ./scripts/node18-fixture/run.ts",
-    "readme:media": "tsx ./scripts/readme-media/run.ts"
+    "readme:media": "tsx ./scripts/readme-media/run.ts",
+    "demo:composer": "node demo/composer/run.mjs",
+    "test:composer": "node demo/composer/run.mjs --prepare && playwright test --config demo/composer/playwright.config.ts"
   },
   "peerDependencies": {
     "react": ">=16.8"
