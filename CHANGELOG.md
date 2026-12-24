@@ -1,3 +1,14 @@
+## [5.4.0](https://github.com/ealush/emoji-picker-react/compare/5.3.0...5.4.0) (2026-12-24)
+
+### Features
+
+* match every word of a multi-word search ([f769e92](https://github.com/ealush/emoji-picker-react/commit/f769e92c92b5b09b603dfd44f05f00bcefb790b0))
+* rank multi-word results word by word ([99d324c](https://github.com/ealush/emoji-picker-react/commit/99d324cc9a72f0caf4d8b83723ba11a2bcae371c))
+
+### Performance Improvements
+
+* ship packed emoji datasets ([baece0f](https://github.com/ealush/emoji-picker-react/commit/baece0f71a311ce6c57a12d45d5fa58f72989d62))
+
 ## [5.3.0](https://github.com/ealush/emoji-picker-react/compare/5.2.1...5.3.0) (2026-12-18)
 
 ### Features
