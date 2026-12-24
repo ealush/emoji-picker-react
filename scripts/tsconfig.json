@@ -29,6 +29,7 @@
     "./**/*.cts",
     "./**/*.mts",
     "./e2e-consumer/app/**/*.tsx",
+    "./readme-media/**/*.tsx",
     "../bench/**/*.ts",
     "../src/svg.d.ts",
     "../bench/**/*.cts",

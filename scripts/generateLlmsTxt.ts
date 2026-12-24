@@ -8,7 +8,7 @@
 // Both ship in the npm package and are copied into website/public so the
 // demo site serves them too. Run: npm run docs:llms
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 
 const root = join(__dirname, '..');
 // The index links to the branch releases are cut from; llms-full.txt inlines
@@ -112,11 +112,7 @@ const DOCS: Array<[string, string, string]> = [
     'Primitives',
     'composable parts, hooks, custom cells, grammar',
   ],
-  [
-    'docs/v5/STYLING.md',
-    'Styling',
-    'tokens, parts, cascade, structural rules',
-  ],
+  ['docs/v5/STYLING.md', 'Styling', 'tokens, parts, cascade, structural rules'],
   [
     'docs/v5/STYLING_RECIPES.md',
     'Styling recipes by library',
@@ -166,6 +162,22 @@ const WORKED_EXAMPLE = [
 ];
 
 const read = (file: string) => readFileSync(join(root, file), 'utf8').trim();
+
+// The npm package and the website ship llms-full.txt without the pictures, so
+// the documents' relative image paths become absolute. Code samples stay.
+const withAbsoluteImages = (file: string, text: string) =>
+  text
+    .split(/(^```[^]*?^```)/m)
+    .map((part) =>
+      part.startsWith('```')
+        ? part
+        : part.replace(
+            /(<img\b[^>]*?\bsrc="|!\[[^\]]*\]\()(?!https?:|data:)([^")\s]+)/g,
+            (_, before: string, path: string) =>
+              `${before}${RAW}/${posix.join(posix.dirname(file), path)}`,
+          ),
+    )
+    .join('');
 
 /**
  * Names exported by an entry source file: `export { a, b as c } from`,
@@ -293,7 +305,7 @@ for (const [file, title] of sections) {
     '',
     `<!-- ${title} -->`,
     '',
-    read(file),
+    withAbsoluteImages(file, read(file)),
   );
 }
 full.push(

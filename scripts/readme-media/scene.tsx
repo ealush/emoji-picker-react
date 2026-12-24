@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 
-import EmojiPicker from '../../dist/esm/index.mjs';
+import EmojiPicker from 'emoji-picker-react';
 
 const YELLOW = '#ffd225';
 const INK = '#1f2430';

@@ -31,15 +31,18 @@ function writePage(): string {
     minify: true,
     write: false,
     format: 'iife',
+    // The built library; for types, scripts/tsconfig.json names its source.
+    alias: { 'emoji-picker-react': join(root, 'dist/esm/index.mjs') },
     define: { 'process.env.NODE_ENV': '"production"' },
   }).outputFiles[0].text;
   const font = join(
     root,
     'website/node_modules/@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2',
   );
-  const face = existsSync(font)
-    ? `@font-face{font-family:"Rubik Variable";font-weight:300 900;src:url(data:font/woff2;base64,${readFileSync(font).toString('base64')})}`
-    : '';
+  if (!existsSync(font)) {
+    throw new Error('The font is missing: run `npm ci` in website/ first.');
+  }
+  const face = `@font-face{font-family:"Rubik Variable";font-weight:300 900;src:url(data:font/woff2;base64,${readFileSync(font).toString('base64')})}`;
   const file = join(scratch, 'index.html');
   writeFileSync(
     file,
@@ -170,10 +173,20 @@ async function open(
 
 async function main() {
   mkdirSync(out, { recursive: true });
-  const url = writePage();
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME_PATH,
-  });
+  let browser: Browser | undefined;
+  try {
+    const url = writePage();
+    browser = await chromium.launch({
+      executablePath: process.env.CHROME_PATH,
+    });
+    await record(browser, url);
+  } finally {
+    await browser?.close();
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+async function record(browser: Browser, url: string) {
   const cell = (name: string) => `[role="gridcell"][aria-label="${name}"]`;
 
   const chat = await open(browser, url, 'chat', { width: 440, height: 560 }, 2);
@@ -234,9 +247,6 @@ async function main() {
   const socialFile = join(root, 'website', 'public', 'social.png');
   await social.screenshot({ path: socialFile });
   report(socialFile);
-
-  await browser.close();
-  rmSync(scratch, { recursive: true, force: true });
 }
 
 main().catch((error) => {
