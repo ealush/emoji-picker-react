@@ -14,9 +14,9 @@ import {
   useSkinTonesDisabledConfig,
   useVariationsDisabledConfig,
 } from '../config/useConfig';
-import { matchesTerms, queryWords } from '../data-core/search';
+import { searchRank } from '../data-core/search';
 import { DataEmoji, DataEmojis, EmojiProperties } from '../dataUtils/DataTypes';
-import { emojiName, emojiNames, emojiUnified } from '../dataUtils/emojiUtils';
+import { emojiNames, emojiUnified } from '../dataUtils/emojiUtils';
 import { EmojiStyle } from '../types/exposedTypes';
 import {
   getEmojiPositionStyle,
@@ -91,7 +91,14 @@ export function useEmojiVirtualization({
     // Stable: equally good matches keep their listed order.
     return rankBy
       ? shown
-          .map((emoji) => ({ emoji, rank: searchRank(emoji, rankBy) }))
+          .map((emoji) => ({
+            emoji,
+            rank: searchRank(
+              emojiNames(emoji),
+              emoji[EmojiProperties.popularity],
+              rankBy,
+            ),
+          }))
           .sort((a, b) => a.rank - b.rank)
           .map(({ emoji }) => emoji)
       : shown;
@@ -213,43 +220,4 @@ export function useEmojiVirtualization({
     dimensions,
     emojiCount: emojisToPush.length,
   };
-}
-
-// Lower is better: the exact name, then the query as a whole word of the
-// name ("joy" in "face with tears of joy"), then names starting with it,
-// then a word starting with it, then a keyword starting with it ("love" for
-// ❤️), then the name containing it ("glove"), then any other keyword match
-// ("unhappy" for "happy"). Within each, the user's own suggestions and
-// recents come first (their `p` is 0), then more used emojis (the
-// dataset's `p`), so "heart" lists ❤️ before 💘. Search already matched
-// every emoji passed here.
-//
-// Without a match for the whole query, each of its words matched: the word
-// that matches worst decides, then all of them together. "fire truck" lists
-// 🚒 before 🧑‍🚒 (its "truck" is only the end of "firetruck"), and "happy face"
-// lists the unhappy ones last.
-function searchRank(emoji: DataEmoji, query: string): number {
-  const name = emojiName(emoji).toLowerCase();
-  const names = emojiNames(emoji).map((each) => each.toLowerCase());
-  const words = ' ' + name + ' ';
-  const tiers = (
-    matchesTerms(names, [query]) ? [query] : queryWords(query)
-  ).map((term) =>
-    [
-      name === term,
-      words.includes(' ' + term + ' '),
-      name.startsWith(term),
-      words.includes(' ' + term),
-      names.some((keyword) => keyword.startsWith(term)),
-      name.includes(term),
-      true,
-    ].indexOf(true),
-  );
-  // Tiers go up to 6, so 7 per word keeps their sum below one step of the worst.
-  return (
-    (Math.max(...tiers) * 7 * tiers.length +
-      tiers.reduce((sum, tier) => sum + tier)) *
-      1e4 +
-    (emoji[EmojiProperties.popularity] ?? 1e4)
-  );
 }
