@@ -8,6 +8,10 @@ const nextConfig = {
   // Next 15 removed `next export`; static export is now done via
   // `output: 'export'` so `next build` writes `out/` directly.
   output: 'export',
+  // Each route is a directory with an index.html, which every static host
+  // (GitHub Pages included) serves directly, and /designs/ can sit beside
+  // the thumbnails in public/designs.
+  trailingSlash: true,
 }
 
 module.exports = nextConfig

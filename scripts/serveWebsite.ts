@@ -41,6 +41,15 @@ createServer((req, res) => {
       `.${pathname.slice(base.length)}`,
       pathname.endsWith('/') ? 'index.html' : '',
     );
+    // GitHub Pages redirects a directory requested without its slash.
+    if (
+      !pathname.endsWith('/') &&
+      file.startsWith(`${root}${sep}`) &&
+      existsSync(join(file, 'index.html'))
+    ) {
+      res.writeHead(301, { Location: `${base}${pathname.slice(base.length)}/` }).end();
+      return;
+    }
     if (
       !file.startsWith(`${root}${sep}`) ||
       !existsSync(file) ||

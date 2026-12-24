@@ -3,6 +3,10 @@
    driven by useActiveEmoji(). Every interaction is still the library's. */
 /* Picker styles — the source of truth for every stack variant. */
 .w95-picker {
+  --w95-face: #c0c0c0;
+  --w95-light: #ffffff;
+  --w95-dark: #808080;
+  --w95-darker: #000000;
   --epr-bg-color: #ffffff;
   --epr-text-color: #000000;
   --epr-category-label-height: 22px;
@@ -16,6 +20,7 @@
   height: 360px;
   margin-top: 3px;
   background: var(--w95-face);
+  max-width: 380px;
 }
 .w95-picker [data-epr-part='category-nav'] > * {
   justify-content: flex-start;

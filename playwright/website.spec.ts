@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -529,3 +532,316 @@ for (const width of [320, 390, 768]) {
     ).toBeLessThanOrEqual(0);
   });
 }
+
+const designIds = readdirSync(join(__dirname, '..', 'stories', 'recipes'), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+const canonical = 'https://ealush.com/emoji-picker-react/';
+
+test.describe('design pages', () => {
+  test('every design has a directly loadable, canonical page in the sitemap', async ({
+    request,
+  }) => {
+    expect(designIds).toHaveLength(25);
+    const sitemap = await (await request.get('sitemap.xml')).text();
+    const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (match) => match[1],
+    );
+    const paths = ['', 'designs/', ...designIds.map((id) => `designs/${id}/`)];
+    expect(listed.sort()).toEqual(paths.map((path) => canonical + path).sort());
+
+    const links = new Set<string>();
+    for (const path of paths) {
+      const response = await request.get(`./${path}`);
+      expect(response.status(), path).toBe(200);
+      const html = await response.text();
+      expect(html, path).toContain(
+        `rel="canonical" href="${canonical}${path}"`,
+      );
+      // Root-relative links must stay under the base path (Next adds its own
+      // same-origin font preconnect).
+      const markup = html.replace(/<link data-next-font[^>]*>/g, '');
+      for (const [, url] of markup.matchAll(/(?:href|src)="(\/[^"#?]*)/g))
+        links.add(url);
+    }
+    for (const url of links) {
+      expect(url.startsWith('/emoji-picker-react/'), url).toBe(true);
+      expect((await request.get(url)).status(), url).toBe(200);
+    }
+    // The source and the API links are in the HTML itself, without scripts.
+    const html = await (await request.get('./designs/team-chat/')).text();
+    expect(html).toContain('PickerExample');
+    expect(html).toContain('npm install emoji-picker-react');
+    expect(html).toContain('docs/v5/PRIMITIVES.md');
+  });
+
+  test('every page renders its demo without console errors', async ({
+    page,
+  }) => {
+    test.setTimeout(180000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(`${page.url()} ${error}`));
+    page.on('console', (message) => {
+      if (message.type() === 'error')
+        errors.push(`${page.url()} ${message.text()}`);
+    });
+    // Analytics is third-party and not under test.
+    await page.route(/googletagmanager/, (route) => route.abort('aborted'));
+    for (const id of designIds) {
+      await page.goto(`./designs/${id}/`);
+      await expect(
+        page.locator('#design-stage [data-epr-part="root"]').first(),
+        id,
+      ).toBeAttached();
+      await expect(page.getByRole('radio'), id).toHaveCount(7);
+    }
+    expect(errors.filter((error) => !error.includes('ERR_ABORTED'))).toEqual(
+      [],
+    );
+  });
+
+  test('the page styles do not reach into any embedded picker', async ({
+    page,
+  }) => {
+    test.setTimeout(240000);
+    // Every element of every picker in the demo: its box relative to the
+    // picker, and the margins and padding that decide it.
+    const geometry = () =>
+      page.locator('#design-stage').evaluate((stage) =>
+        Array.from(stage.querySelectorAll('[data-epr-part="root"]')).flatMap(
+          (root) => {
+            const origin = root.getBoundingClientRect();
+            root
+              .querySelectorAll('[data-epr-part="viewport"]')
+              .forEach((viewport: Element) => (viewport.scrollTop = 0));
+            return [root, ...Array.from(root.querySelectorAll('*'))]
+              .slice(0, 250)
+              .map((element) => {
+                const box = element.getBoundingClientRect();
+                const style = getComputedStyle(element);
+                return [
+                  element.tagName,
+                  element.getAttribute('data-epr-part'),
+                  // Hidden elements have no position to compare.
+                  box.width || box.height
+                    ? [
+                        box.x - origin.x,
+                        box.y - origin.y,
+                        box.width,
+                        box.height,
+                      ].map(Math.round)
+                    : 'hidden',
+                  style.margin,
+                  style.padding,
+                ].join(' ');
+              });
+          },
+        ),
+      );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route(/googletagmanager/, (route) => route.abort());
+    const different: string[] = [];
+    for (const id of designIds) {
+      await page.goto(`./designs/${id}/`, { waitUntil: 'networkidle' });
+      await expect(
+        page.locator('#design-stage [data-epr-part="root"]').first(),
+        id,
+      ).toBeAttached();
+      await page.waitForTimeout(600);
+      const embedded = await geometry();
+      // The same live demo at the same width, outside every page element, so
+      // no page rule with an ancestor selector can match it.
+      await page.evaluate(() => {
+        const stage = document.querySelector<HTMLElement>('#design-stage')!;
+        const bare = document.createElement('div');
+        bare.style.width = `${stage.getBoundingClientRect().width}px`;
+        bare.append(stage);
+        document.body.prepend(bare);
+      });
+      await page.waitForTimeout(600);
+      const alone = await geometry();
+      expect(alone.length, id).toBeGreaterThan(1);
+      const first = alone.findIndex((line, i) => line !== embedded[i]);
+      if (first >= 0 || alone.length !== embedded.length)
+        different.push(
+          `${id}: on the page [${embedded[first]}], alone [${alone[first]}]`,
+        );
+    }
+    expect(different).toEqual([]);
+  });
+
+  test('stack selection by keyboard changes the command, files and copies', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+    await page.goto('./designs/team-chat/');
+    const css = page.getByRole('radio', { name: 'CSS', exact: true });
+    await expect(css).toBeChecked();
+    await expect(
+      page.locator('#design-stage [data-epr-part="emoji"]').first(),
+    ).toBeVisible();
+    await css.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(
+      page.getByRole('radio', { name: 'Emotion', exact: true }),
+    ).toBeChecked();
+    await expect(page).toHaveURL(/\?stack=emotion$/);
+
+    await page.getByRole('button', { name: 'Copy install command' }).click();
+    expect(await clipboard()).toBe(
+      'npm install emoji-picker-react @emotion/react @emotion/styled',
+    );
+    await page.getByRole('button', { name: 'Copy file' }).click();
+    expect(await clipboard()).toContain(
+      "import styled from '@emotion/styled';",
+    );
+    await page.getByRole('button', { name: 'Copy integration prompt' }).click();
+    const prompt = await clipboard();
+    expect(prompt).toContain('This is the Emotion implementation');
+    expect(prompt).toContain('--- emoji-picker.tsx ---');
+
+    await page.goto('./designs/team-chat/?stack=tailwind');
+    await expect(
+      page.getByRole('radio', { name: 'Tailwind', exact: true }),
+    ).toBeChecked();
+    await expect(page.getByLabel('styled-picker.tsx source')).toContainText(
+      'cssLayer="epr"',
+    );
+  });
+
+  for (const width of [320, 390])
+    test(`every picker fits a ${width}px phone and a tap picks what is under it`, async ({
+      browser,
+      baseURL,
+    }) => {
+      test.setTimeout(300000);
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width, height: 844 },
+        hasTouch: true,
+        reducedMotion: 'reduce',
+      });
+      const page = await context.newPage();
+      await page.route(/googletagmanager/, (route) => route.abort());
+      const problems: string[] = [];
+      let smallest = Infinity;
+      for (const id of designIds) {
+        await page.goto(`./designs/${id}/`, { waitUntil: 'networkidle' });
+        const stage = page.locator('#design-stage');
+        const picker = stage.locator('[data-epr-part="root"]').first();
+        const cells = picker.locator('[data-epr-unified]:visible');
+        await expect(cells.first(), id).toBeVisible();
+        await stage.scrollIntoViewIfNeeded();
+        // Wait for the layout to stop moving.
+        let last = '';
+        await expect
+          .poll(
+            async () => {
+              const now = JSON.stringify(await picker.boundingBox());
+              const same = now === last;
+              last = now;
+              return same;
+            },
+            { intervals: [300] },
+          )
+          .toBe(true);
+
+        const view = (await stage.boundingBox())!;
+        const box = (await picker.boundingBox())!;
+        if (
+          box.x < view.x - 1 ||
+          box.y < view.y - 1 ||
+          box.x + box.width > view.x + view.width + 1 ||
+          box.y + box.height > view.y + view.height + 1
+        )
+          problems.push(
+            `${id}: picker ${[box.x, box.width, box.height].map(Math.round)} outside stage ${[view.x, view.width, view.height].map(Math.round)}`,
+          );
+        const sideways = await stage.evaluate((el) => {
+          el.scrollLeft = 200;
+          const moved = el.scrollLeft;
+          el.scrollLeft = 0;
+          const root = document.documentElement;
+          return moved + Math.max(0, root.scrollWidth - root.clientWidth);
+        });
+        if (sideways) problems.push(`${id}: scrolls sideways ${sideways}px`);
+
+        const cell = cells.nth(Math.min(2, (await cells.count()) - 1));
+        const wanted = await cell.getAttribute('data-epr-unified');
+        const target = (await cell.boundingBox())!;
+        smallest = Math.min(smallest, target.width, target.height);
+        await page.evaluate(() => {
+          document.addEventListener(
+            'click',
+            (event) => {
+              (window as any).picked = (event.target as Element)
+                .closest('[data-epr-unified]')
+                ?.getAttribute('data-epr-unified');
+            },
+            true,
+          );
+        });
+        const point = [
+          target.x + target.width / 2,
+          target.y + target.height / 2,
+        ] as const;
+        if (point[0] < 0 || point[0] > width) {
+          problems.push(`${id}: the cell to tap is off screen`);
+          continue;
+        }
+        await page.touchscreen.tap(...point);
+        const picked = await page.evaluate(() => (window as any).picked);
+        if (picked !== wanted)
+          problems.push(`${id}: tapped ${wanted}, picked ${picked}`);
+      }
+      console.log(
+        `smallest cell at ${width}px: ${Math.round(smallest * 10) / 10}px`,
+      );
+      expect(problems).toEqual([]);
+      expect(smallest).toBeGreaterThanOrEqual(23.5);
+      await context.close();
+    });
+
+  test('the skin tone choices stay reachable in a scaled demo', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.route(/googletagmanager/, (route) => route.abort());
+    await page.goto('./designs/team-chat/', { waitUntil: 'networkidle' });
+    const stage = page.locator('#design-stage');
+    const tones = stage.locator('[data-epr-part="skin-tone-button"]:visible');
+    await tones.first().click();
+    await expect(tones.nth(5)).toBeVisible();
+    await tones.nth(3).click();
+    await stage.locator('input').first().fill('thumbs up');
+    await expect(
+      stage.locator('[data-epr-unified="1f44d-1f3fd"]').first(),
+    ).toBeAttached();
+  });
+
+  test('pages fit a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const path of [
+      'designs/',
+      'designs/team-chat/',
+      'designs/windows-95/',
+    ]) {
+      await page.goto(`./${path}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+        path,
+      ).toBeLessThanOrEqual(0);
+    }
+  });
+});

@@ -9,14 +9,20 @@ export type PickerExampleProps = {
   /** The picker root: EmojiPicker, or a styled() wrapper of it. */
   Root?: React.ComponentType<Omit<React.ComponentProps<typeof EmojiPicker>, 'theme'>>;
   className?: string;
+  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */
+  onEmojiClick?: React.ComponentProps<typeof EmojiPicker>['onEmojiClick'];
 };
+
+function noopEmojiClick() {}
 
 export function PickerExample({
   Root: RootComponent = EmojiPicker,
   className,
+  onEmojiClick = noopEmojiClick,
 }: PickerExampleProps) {
   return (
     <RootComponent
+      onEmojiClick={onEmojiClick}
       className={className}
       colorScheme="dark"
       reactionsDefaultOpen
