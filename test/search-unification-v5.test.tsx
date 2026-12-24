@@ -4,13 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import EmojiPicker, { EmojiStyle } from '../src';
 import { Categories } from '../src/config/categoryConfig';
-import { searchEmojis } from '../src/data-core/search';
+import { matchRecords, searchEmojis } from '../src/data-core/search';
 import { EmojiData } from '../src/types/exposedTypes';
 
 vi.mock('../src/data-core/search', async (importOriginal) => {
   const actual =
     await importOriginal<typeof import('../src/data-core/search')>();
-  return { ...actual, searchEmojis: vi.fn(actual.searchEmojis) };
+  return { ...actual, matchRecords: vi.fn(actual.matchRecords) };
 });
 
 vi.mock('../src/hooks/preloadEmoji', () => ({
@@ -19,7 +19,7 @@ vi.mock('../src/hooks/preloadEmoji', () => ({
   preloadedEmojs: new Set(),
 }));
 
-const mockSearchEmojis = searchEmojis as unknown as ReturnType<typeof vi.fn>;
+const mockMatchRecords = matchRecords as unknown as ReturnType<typeof vi.fn>;
 
 const minimalEmojiData: EmojiData = {
   categories: {
@@ -62,7 +62,7 @@ async function settle(ms = 250) {
 
 describe('v5 single search core', () => {
   beforeEach(() => {
-    mockSearchEmojis.mockClear();
+    mockMatchRecords.mockClear();
   });
 
   it('filters picker results through the shared data-core search', async () => {
@@ -73,11 +73,11 @@ describe('v5 single search core', () => {
       />,
     );
     const input = (await screen.findByRole('textbox')) as HTMLInputElement;
-    mockSearchEmojis.mockClear();
+    mockMatchRecords.mockClear();
 
     fireEvent.change(input, { target: { value: 'cat' } });
 
-    expect(mockSearchEmojis).toHaveBeenCalledWith('cat', {
+    expect(mockMatchRecords).toHaveBeenCalledWith(['cat'], {
       emojiData: minimalEmojiData,
     });
     await vi.waitFor(() => {

@@ -75,13 +75,28 @@ export function matchesTerms(
   return terms.every((term) => names.some((name) => name.includes(term)));
 }
 
-function scan(
-  core: ReturnType<typeof getPreparedCore>,
+/**
+ * The records that match every term, in dataset order. Memoized: a phrase
+ * under itself, several words behind a space (a normalized phrase never
+ * starts with one).
+ */
+export function matchRecords(
   terms: readonly string[],
-): EmojiInfo[] {
-  return smallestCandidateBucket(core, terms.join('')).filter((record) =>
-    matchesTerms(record.names, terms),
-  );
+  options?: EmojiDataOptions,
+): readonly EmojiInfo[] {
+  const core = getPreparedCore(options?.emojiData);
+  const key = (terms.length > 1 ? ' ' : '') + terms.join(' ');
+  const matches =
+    core.queryMemo.get(key) ??
+    // Single-character queries hit the prepared bucket (same membership as
+    // a full scan: joined names contain the char iff some name includes it).
+    (key.length === 1
+      ? (core.byChar.get(key) ?? EMPTY_RESULTS)
+      : smallestCandidateBucket(core, terms.join('')).filter((record) =>
+          matchesTerms(record.names, terms),
+        ));
+  memoizeQuery(core, key, matches);
+  return matches;
 }
 
 /**
@@ -120,27 +135,10 @@ export function searchEmojis(
     return EMPTY_RESULTS;
   }
 
-  const core = getPreparedCore(options?.emojiData);
-  const memoized = core.queryMemo.get(normalized);
-  if (memoized) {
-    memoizeQuery(core, normalized, memoized);
-    return Object.freeze([...memoized]) as readonly EmojiInfo[];
-  }
-
-  // Single-character queries hit the prepared bucket (same membership as
-  // a full scan: joined names contain the char iff some name includes it).
-  if (normalized.length === 1) {
-    const bucket = core.byChar.get(normalized) ?? EMPTY_RESULTS;
-    memoizeQuery(core, normalized, bucket);
-    return Object.freeze([...bucket]) as readonly EmojiInfo[];
-  }
-
-  let matches = scan(core, [normalized]);
   // "happy face" is no emoji's keyword: with no match for the phrase, take
   // the emojis that match every word of it.
-  const words = queryWords(normalized);
-  if (!matches.length && words.length > 1) matches = scan(core, words);
-
-  memoizeQuery(core, normalized, matches);
-  return Object.freeze([...matches]) as readonly EmojiInfo[];
+  const phrase = matchRecords([normalized], options);
+  return Object.freeze([
+    ...(phrase.length ? phrase : matchRecords(queryWords(normalized), options)),
+  ]) as readonly EmojiInfo[];
 }

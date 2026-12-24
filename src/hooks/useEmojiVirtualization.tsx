@@ -14,6 +14,7 @@ import {
   useSkinTonesDisabledConfig,
   useVariationsDisabledConfig,
 } from '../config/useConfig';
+import { matchesTerms, queryWords } from '../data-core/search';
 import { DataEmoji, DataEmojis, EmojiProperties } from '../dataUtils/DataTypes';
 import { emojiName, emojiNames, emojiUnified } from '../dataUtils/emojiUtils';
 import { EmojiStyle } from '../types/exposedTypes';
@@ -89,7 +90,10 @@ export function useEmojiVirtualization({
     });
     // Stable: equally good matches keep their listed order.
     return rankBy
-      ? shown.sort((a, b) => searchRank(a, rankBy) - searchRank(b, rankBy))
+      ? shown
+          .map((emoji) => ({ emoji, rank: searchRank(emoji, rankBy) }))
+          .sort((a, b) => a.rank - b.rank)
+          .map(({ emoji }) => emoji)
       : shown;
   }, [
     categoryEmojis,
@@ -219,20 +223,30 @@ export function useEmojiVirtualization({
 // recents come first (their `p` is 0), then more used emojis (the
 // dataset's `p`), so "heart" lists ❤️ before 💘. Search already matched
 // every emoji passed here.
+//
+// Without a match for the whole query, each of its words matched: the word
+// that matches worst decides, then all of them together. "fire truck" lists
+// 🚒 before 🧑‍🚒 (its "truck" is only the end of "firetruck"), and "happy face"
+// lists the unhappy ones last.
 function searchRank(emoji: DataEmoji, query: string): number {
   const name = emojiName(emoji).toLowerCase();
+  const names = emojiNames(emoji).map((each) => each.toLowerCase());
   const words = ' ' + name + ' ';
-  return (
+  const tiers = (
+    matchesTerms(names, [query]) ? [query] : queryWords(query)
+  ).map((term) =>
     [
-      name === query,
-      words.includes(' ' + query + ' '),
-      name.startsWith(query),
-      words.includes(' ' + query),
-      emojiNames(emoji).some((keyword) => keyword.startsWith(query)),
-      name.includes(query),
+      name === term,
+      words.includes(' ' + term + ' '),
+      name.startsWith(term),
+      words.includes(' ' + term),
+      names.some((keyword) => keyword.startsWith(term)),
+      name.includes(term),
       true,
-    ].indexOf(true) *
-      1e4 +
+    ].indexOf(true),
+  );
+  return (
+    (Math.max(...tiers) * 100 + tiers.reduce((sum, tier) => sum + tier)) * 1e4 +
     (emoji[EmojiProperties.popularity] ?? 1e4)
   );
 }

@@ -27,23 +27,57 @@ describe('multi-word search', () => {
     expect(found('happy zzzz')).toEqual([]);
   });
 
-  it('covers custom emojis in the picker', async () => {
+  // The dataset and the custom emojis decide together whether the phrase
+  // found anything.
+  const search = async (query: string, custom: string[]) => {
     render(
       <EmojiPicker
-        customEmojis={[
-          { id: 'parrot', names: ['Party Parrot', 'dance'], imgUrl: 'p.png' },
-        ]}
+        customEmojis={[{ id: 'mine', names: custom, imgUrl: 'mine.png' }]}
       />,
     );
-    const cells = () => screen.getAllByRole('gridcell');
     fireEvent.change(
       await screen.findByLabelText('Type to search for an emoji'),
-      { target: { value: 'dance parrot' } },
+      { target: { value: query } },
     );
-    await waitFor(() => expect(cells().length).toBeLessThan(5), {
-      timeout: 5000,
-    });
-    expect(cells()).toHaveLength(1);
-    expect(cells()[0].getAttribute('aria-label')).toMatch(/dance|parrot/i);
+    return waitFor(
+      () => {
+        const section = document.querySelector('[data-epr-category="search"]')!;
+        const cells = section.querySelectorAll('[role="gridcell"]');
+        expect(cells.length).toBeGreaterThan(0);
+        return Array.from(cells, (cell) => cell.getAttribute('aria-label'));
+      },
+      { timeout: 5000 },
+    );
+  };
+
+  it('finds a custom emoji by its words', async () => {
+    expect(
+      await search('dance parrot', ['Party Parrot', 'dance']),
+    ).toHaveLength(1);
+  });
+
+  it('finds a custom emoji by its words along with built-in ones', async () => {
+    const results = await search('happy face', ['Happy Parrot Face']);
+    expect(results).toContain('Happy Parrot Face');
+    expect(results).toContain('grinning face');
+  });
+
+  it('keeps to a custom emoji that matches the phrase', async () => {
+    expect(await search('happy face', ['My Happy Face'])).toEqual([
+      'My Happy Face',
+    ]);
+  });
+
+  it('ranks by how well each word matches', async () => {
+    expect((await search('fire truck', ['mine']))[0]).toBe('fire engine');
+  });
+
+  it('lists matches inside another word last', async () => {
+    const results = await search('happy face', ['mine']);
+    const unhappy = searchEmojis('happy face')
+      .filter(({ names }) => !names.includes('happy'))
+      .map(({ name }) => name);
+    expect(unhappy.length).toBeGreaterThan(0);
+    expect(new Set(results.slice(-unhappy.length))).toEqual(new Set(unhappy));
   });
 });
