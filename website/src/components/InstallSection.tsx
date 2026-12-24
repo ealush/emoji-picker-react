@@ -16,7 +16,7 @@ export function App() {
   return (
     <EmojiPicker
       colorScheme="auto"
-      onEmojiClick={(e) => insert(e.emoji)}
+      onEmojiClick={({ emoji }) => console.log(emoji)}
     />
   );
 }`,
@@ -25,15 +25,24 @@ export function App() {
     name: 'shadcn/ui',
     text: 'Copies a component into your project that uses your theme’s tokens.',
     install:
-      'npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-picker.json',
+      'npx shadcn@latest add popover https://ealush.com/emoji-picker-react/r/emoji-picker.json',
     code: `import { EmojiPicker } from '@/components/ui/emoji-picker';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
-<Popover>
-  <PopoverTrigger>😀</PopoverTrigger>
-  <PopoverContent className="p-0">
-    <EmojiPicker onEmojiClick={(e) => insert(e.emoji)} />
-  </PopoverContent>
-</Popover>`,
+export function EmojiButton() {
+  return (
+    <Popover>
+      <PopoverTrigger>😀</PopoverTrigger>
+      <PopoverContent className="w-auto p-0">
+        <EmojiPicker onEmojiClick={({ emoji }) => console.log(emoji)} />
+      </PopoverContent>
+    </Popover>
+  );
+}`,
   },
   {
     name: 'Your own parts',
@@ -41,14 +50,22 @@ export function App() {
     install: 'npm install emoji-picker-react',
     code: `import * as Picker from 'emoji-picker-react/primitives';
 
-<Picker.Root onEmojiClick={(e) => insert(e.emoji)}>
-  <Picker.SearchInput as={MyInput} />
-  <Picker.CategoryNav />
-  <Picker.Viewport>
-    <Picker.List />
-    <Picker.Empty>Nothing found</Picker.Empty>
-  </Picker.Viewport>
-</Picker.Root>`,
+export function MyPicker() {
+  return (
+    <Picker.Root
+      style={{ height: 400 }}
+      onEmojiClick={({ emoji }) => console.log(emoji)}
+    >
+      <Picker.SearchInput className="my-input" />
+      <Picker.CategoryNav />
+      <Picker.Viewport>
+        <Picker.Loading />
+        <Picker.List />
+        <Picker.Empty>Nothing found</Picker.Empty>
+      </Picker.Viewport>
+    </Picker.Root>
+  );
+}`,
   },
   {
     name: 'Without React',

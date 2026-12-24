@@ -6,7 +6,6 @@ import styles from '@/styles/Home.module.css';
 import { CopyButton } from './CopyButton';
 import { PRESETS } from './PickerCustomizer';
 import { Stats } from './Stats';
-import { WhenVisible } from './WhenVisible';
 import type { StatsData } from '@/lib/stats';
 
 export type Pick = { emoji: string; unified: string; names: string[] };
@@ -80,17 +79,15 @@ export function Hero({
           <Stats className={styles.stats} initialStats={initialStats} />
         </div>
         <div className={styles.heroDemo}>
-          <WhenVisible minHeight={440}>
-            <EmojiPicker
-              key={look.name}
-              width="100%"
-              height={440}
-              autoFocusSearch={false}
-              colorScheme={look.colorScheme}
-              style={look.style as React.CSSProperties}
-              onEmojiClick={(data) => onPick(toPick(data))}
-            />
-          </WhenVisible>
+          <EmojiPicker
+            key={look.name}
+            width="100%"
+            height={440}
+            autoFocusSearch={false}
+            colorScheme={look.colorScheme}
+            style={look.style as React.CSSProperties}
+            onEmojiClick={(data) => onPick(toPick(data))}
+          />
           <fieldset className={styles.looks}>
             <legend>Same picker, a few CSS variables</legend>
             {LOOKS.map((each) => (

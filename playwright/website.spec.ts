@@ -460,14 +460,50 @@ test('picking an emoji shows what onEmojiClick receives', async ({ page }) => {
   await expect(hero.locator('pre')).toContainText("'winking face'");
 });
 
-for (const scheme of ['light', 'dark'] as const) {
-  test(`the page has no WCAG A/AA violations in ${scheme} mode`, async ({
+/** Scrolls through the page, so every picker that waits for it mounts. */
+async function reachEverything(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+  });
+  for (const id of ['playground', 'reactions', 'languages'])
+    await expect(
+      page.locator(`#${id} [data-epr-part="root"]`).first(),
+    ).toBeAttached();
+}
+
+test('the first picker is in the served page', async ({ request }) => {
+  const html = await (await request.get('./')).text();
+  expect(html).toContain('data-epr-part="search-input"');
+});
+
+for (const [scheme, width] of [
+  ['light', 1280],
+  ['dark', 1280],
+  ['light', 390],
+] as const) {
+  test(`the page has no WCAG A/AA violations in ${scheme} mode at ${width}px`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width, height: 812 });
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('./');
-    for (const id of ['designs', 'playground', 'size', 'languages', 'install'])
-      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    await reachEverything(page);
+    await expect(
+      page.getByRole('link', { name: 'emoji-picker-react', exact: true }),
+    ).toHaveAttribute('href', '#top');
+    await expect(
+      page.getByRole('navigation', { name: 'Sections' }).getByRole('link'),
+    ).toHaveText([
+      'Designs',
+      'Playground',
+      'Reactions',
+      'Size',
+      'Languages',
+      'Install',
+    ]);
     // The gallery stage shows third-party looks, colours included.
     const result = await new AxeBuilder({ page })
       .exclude('#design-stage')
@@ -485,8 +521,7 @@ for (const width of [320, 390, 768]) {
   test(`the page never scrolls sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
     await page.goto('./');
-    for (const id of ['designs', 'playground', 'languages', 'install'])
-      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    await reachEverything(page);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,

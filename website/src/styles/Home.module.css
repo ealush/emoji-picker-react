@@ -560,8 +560,14 @@
 }
 
 @media (max-width: 1020px) {
+  /* Out of sight, still the link's name. */
   .navLabel {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -591,7 +597,14 @@
     gap: 4px;
     padding: 0 12px;
   }
-  .logoName,
+  .logoName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .github {
     display: none;
   }
@@ -635,5 +648,12 @@
   }
   .sizes td:last-child {
     width: auto;
+  }
+}
+
+/* Seven reactions and the plus button on the narrowest phones. */
+@media (max-width: 360px) {
+  .reactionBar > * {
+    --epr-emoji-padding: 2px;
   }
 }
