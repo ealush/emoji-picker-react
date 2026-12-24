@@ -61,7 +61,7 @@ See [PROPS.md](PROPS.md) for every prop.
 
 `emoji-picker-react/cdn` is the same full `<EmojiPicker />`, with the same props, features and exports, minus the bundled emoji dataset. It ships **about 40 kB of JavaScript instead of about 66 kB** (min+brotli, React excluded; `npm run size`), 40% less code for your bundle to download and parse.
 
-The dataset (about 28 kB brotli) is fetched from jsDelivr after the picker mounts, pinned to the version you installed, and cached by the browser apart from your app bundle. On a first visit the two downloads add up to about the same as the default entry (69 kB against 67.5 kB); the gain is a smaller app bundle, a dataset that loads only when a picker renders, and a cache that survives your app's deploys.
+The dataset (about 28 kB brotli) is fetched from jsDelivr after the picker mounts, pinned to the version you installed, and cached by the browser apart from your app bundle. On a first visit the two downloads add up to about the same as the default entry (69 kB against 67.6 kB); the gain is a smaller app bundle, a dataset that loads only when a picker renders, and a cache that survives your app's deploys.
 
 ```tsx check
 import * as React from 'react';
