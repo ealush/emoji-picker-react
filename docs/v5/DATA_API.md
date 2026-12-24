@@ -128,6 +128,6 @@ The exposed `emoji`, `name`, `names`, `unified` and `variations` data lets consu
 
 ## 5. Server and bundle use
 
-`emoji-picker-react/data` imports neither React nor ShipStyles, so it runs in Server Components, route handlers and workers, and it shares the picker's own search index and normalization.
+`emoji-picker-react/data` imports neither React nor any styling code, so it runs in Server Components, route handlers and workers, and it shares the picker's own search index and normalization.
 
 Importing it includes (and registers) the default English dataset. The main entry registers it too, while `emoji-picker-react/primitives` loads it on demand unless `emojiData` is supplied. Importing one locale dataset does not pull in the others.

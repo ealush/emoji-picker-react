@@ -1,10 +1,11 @@
 import * as React from 'react';
-import { Styles, createSheet } from 'shipstyles';
+
 
 import { ClassNames } from '../DomUtils/classNames';
 import { isJsdom } from '../DomUtils/isJsdom';
 
 import { DedupedStyle } from './DedupedStyle';
+import { Styles, createSheet } from './runtime';
 
 // No DOM root: allocating this sheet has no observable effect when its
 // consumers are unused. Keep component style construction in annotated,
@@ -12,7 +13,7 @@ import { DedupedStyle } from './DedupedStyle';
 // with its styles/icons (including darkMode argument construction).
 // A rendered part references its style handles and retains its factory.
 // Default emoji-data registration is intentionally NOT marked pure.
-export const stylesheet = /* @__PURE__ */ createSheet('epr', null);
+export const stylesheet = /* @__PURE__ */ createSheet('epr');
 
 /**
  * Library CSS is unlayered by default, like v4: library classes win over
@@ -139,10 +140,6 @@ export const commonInteractionStyles = /* @__PURE__ */ (() =>
     },
   }))();
 
-// Explicit return type: the inferred shape references shipstyles'
-// private PostConditionStyles, which declaration emit cannot name
-// (TS4058). Spelling it with the exported Styles type keeps entry
-// declaration emit clean.
 export function darkMode(
   key: string,
   value: Styles,

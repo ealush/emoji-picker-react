@@ -42,11 +42,7 @@ function sh(command: string, args: string[]) {
   }
 }
 
-const EXTERNALS = [
-  '--external:react',
-  '--external:react-dom',
-  '--external:shipstyles',
-];
+const EXTERNALS = ['--external:react', '--external:react-dom'];
 
 // The CDN entry fetches datasets from the CDN pinned to this version.
 // npm runs `prepare` (this build) again on publish, after semantic-release
@@ -108,9 +104,7 @@ async function buildEsm() {
     join(repoRoot, 'src/primitives/index.ts'),
     join(repoRoot, 'src/data.ts'),
     join(repoRoot, 'src/cdn.ts'),
-    // ShipStyles 1.0's ESM .js entry lacks module metadata for Node 18.
-    // Bundle it into shared .mjs chunks so native ESM consumers keep working.
-    ...COMMON.filter((arg) => arg !== '--external:shipstyles'),
+    ...COMMON,
     '--splitting',
     '--format=esm',
     '--platform=neutral',
@@ -184,6 +178,9 @@ async function buildDeclarations() {
     'cdn/emojiDataLocales',
     'cdn/standaloneEmoji',
     'primitives/registerBundledEmojiDataLoader',
+    // The style sheets and their runtime are internal to the bundles.
+    'Stylesheet/runtime',
+    'Stylesheet/stylesheet',
   ]) {
     rmSync(join(repoRoot, 'dist', `${helper}.d.ts`), { force: true });
   }

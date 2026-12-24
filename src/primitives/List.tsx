@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { cx } from 'shipstyles';
 
+import { cx } from '../Stylesheet/runtime';
 import { EmojiList } from '../components/body/EmojiList';
 import { ListComponentsContext } from '../components/body/listComponents';
 import { useEmojiListRef } from '../components/context/ElementRefContext';

@@ -18,6 +18,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 // Requires network access for the scratch install and for publint/attw
 // when they are not already installed.
 import { compileFixture } from '../compileFixture.js';
+
+import { assertStylingFree } from './stylingFree.js';
 import type { SpawnSyncOptions } from 'node:child_process';
 import { spawnSync } from 'node:child_process';
 import {
@@ -108,6 +110,7 @@ function main() {
   );
 
   checkEsmHasNoWrappers(scratch);
+  checkConstantsCarryNoStyles(scratch);
   const bundleDir = checkPrimitivesInitialBudget(scratch);
   const mainBundleDir = bundleDefaultConsumer(scratch);
   compileFixture(
@@ -142,6 +145,8 @@ function main() {
   }
   sh('node', [join(scratch, 'consumer-check.cjs')], { cwd: scratch });
   sh('node', [join(scratch, 'consumer-check.mjs')], { cwd: scratch });
+
+  assertStylingFree(readFileSync(join(repoRoot, 'src', 'data.ts'), 'utf8'));
 
   // Package-shape validators on the tarball itself.
   sh('npx', ['-y', 'publint', tarball], { cwd: scratch });
@@ -191,6 +196,31 @@ function checkEsmHasNoWrappers(scratch: string) {
     throw new Error(
       `ESM build wraps modules in lazy initializers: ${wrapped.join(', ')}`,
     );
+}
+
+// A value import that styles nothing must not keep the style runtime's tables.
+function checkConstantsCarryNoStyles(scratch: string) {
+  const consumer = join(scratch, 'constants.mjs');
+  const bundle = join(scratch, 'constants-bundle.mjs');
+  writeFileSync(
+    consumer,
+    `import { EmojiStyle } from 'emoji-picker-react/primitives';
+console.log(EmojiStyle.APPLE);`,
+  );
+  sh(join(repoRoot, 'node_modules', '.bin', 'esbuild'), [
+    consumer,
+    '--define:process.env.NODE_ENV="production"',
+    '--bundle',
+    '--format=esm',
+    '--minify',
+    '--external:react',
+    '--external:react-dom',
+    `--outfile=${bundle}`,
+    '--log-level=error',
+  ]);
+  if (readFileSync(bundle, 'utf8').includes('border-image'))
+    throw new Error('importing a constant retains the style runtime tables');
+  console.log('ok: importing a constant keeps no style tables');
 }
 
 function checkPrimitivesInitialBudget(scratch: string) {
@@ -260,7 +290,7 @@ export const Picker = props => <Root {...props}><Panel><SearchInput /><Viewport>
       );
   }
   console.log(
-    `ok: primitives + constants initial load ${bytes} bytes (${kb} KiB) min+gz (ShipStyles included; dataset lazy)`,
+    `ok: primitives + constants initial load ${bytes} bytes (${kb} KiB) min+gz (style runtime included; dataset lazy)`,
   );
   return out;
 }

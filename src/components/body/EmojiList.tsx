@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { cx } from 'shipstyles';
+
 
 import { ClassNames, SEARCH_RESULTS } from '../../DomUtils/classNames';
 import { getLabelHeight } from '../../DomUtils/elementPositionInRow';
+import { cx } from '../../Stylesheet/runtime';
 import { stylesheet } from '../../Stylesheet/stylesheet';
 import {
   Categories,

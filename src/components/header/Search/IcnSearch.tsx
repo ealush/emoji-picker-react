@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { cx } from 'shipstyles';
 
+import { cx } from '../../../Stylesheet/runtime';
 import { darkMode, stylesheet } from '../../../Stylesheet/stylesheet';
 import { MAGNIFIER_ICON as SVGMagnifier } from '../../icons/svgIcons';
 

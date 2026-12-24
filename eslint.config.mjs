@@ -62,6 +62,21 @@ export default tseslint.config(
       complexity: [2, { max: 10 }],
       'max-params': [1, { max: 4 }],
       'no-console': 2,
+      // The picker ships its own runtime (src/Stylesheet/runtime.ts): a
+      // value import would bundle ShipStyles back in, with a second class
+      // registry. Its types stay usable.
+      '@typescript-eslint/no-restricted-imports': [
+        2,
+        {
+          paths: [
+            {
+              name: 'shipstyles',
+              message: 'Import from src/Stylesheet/runtime instead.',
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
       'no-else-return': 1,
       'no-implicit-globals': 2,
       'no-lonely-if': 2,
