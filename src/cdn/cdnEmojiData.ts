@@ -1,3 +1,4 @@
+import { unpackDataset, type PackedDataset } from '../data/unpackDataset';
 import type {
   EmojiDataLoader,
   EmojiDataLoaderOptions,
@@ -21,15 +22,19 @@ export const CDN_TIMEOUT_MS = 15_000;
 const loaders: Partial<Record<EmojiDataLocale, EmojiDataLoader>> =
   Object.create(null);
 
-/** The jsDelivr URL of a dataset this package version ships. */
+/** The jsDelivr URL of a locale module this package version ships. */
 export function cdnEmojiDataUrl(locale: EmojiDataLocale = 'en'): string {
-  return `https://cdn.jsdelivr.net/npm/emoji-picker-react@${__EPR_VERSION__}/dist/data/emojis-${locale}.json`;
+  return `https://cdn.jsdelivr.net/npm/emoji-picker-react@${__EPR_VERSION__}/dist/data/emojis-${locale}.mjs`;
 }
 
 /**
- * Fetch a dataset as JSON. Rejects on an HTTP error, when `options.signal`
- * aborts, and after CDN_TIMEOUT_MS (the response body included), so a hung
- * request ends in the picker's error state instead of loading forever.
+ * Fetch a locale module and restore its dataset: the module holds the packed
+ * dataset as JSON on a line of its own (scripts/buildDataTwins.ts), found by
+ * its braces so a banner above it does no harm. It is parsed, never executed,
+ * so a CSP needs `connect-src` for the CDN and no `script-src`. Rejects on an
+ * HTTP error, when `options.signal` aborts, and after CDN_TIMEOUT_MS (the
+ * response body included), so a hung request ends in the picker's error state
+ * instead of loading forever.
  */
 export function fetchEmojiData(
   url: string,
@@ -53,8 +58,11 @@ export function fetchEmojiData(
           `emoji-picker-react: ${response.status} loading ${url}`,
         );
       }
-      return response.json() as Promise<EmojiData>;
+      return response.text();
     })
+    .then((text) =>
+      unpackDataset(JSON.parse(/^{.*}$/m.exec(text)![0]) as PackedDataset),
+    )
     .catch((error) => {
       throw timedOut
         ? new Error(

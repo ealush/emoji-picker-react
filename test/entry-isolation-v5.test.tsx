@@ -82,7 +82,7 @@ function primitivesPicker(
 }
 
 const PINNED_EN =
-  /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-picker-react@\d[^/]*\/dist\/data\/emojis-en\.json$/;
+  /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-picker-react@\d[^/]*\/dist\/data\/emojis-en\.mjs$/;
 
 afterEach(() => {
   vi.unstubAllGlobals();

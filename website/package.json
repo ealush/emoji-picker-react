@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource-variable/rubik": "^5.3.1",
     "emoji-picker-react": "file:..",
     "next": "16.3.8",
     "react": "^18",

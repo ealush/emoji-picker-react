@@ -176,6 +176,7 @@ async function buildDeclarations() {
     // against the package budget (npm run check:pack-size).
     'picker',
     'EmojiPickerReact',
+    'data/unpackDataset',
     'data/defaultEmojiData',
     'data/registerDefaultEmojiData',
     'cdn/cdnEmojiData',

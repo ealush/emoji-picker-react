@@ -1,35 +1,12 @@
 .designsSection {
-  padding: 80px 0;
-  background: #f8fafc;
+  border-top: 1px solid var(--border);
   overflow: hidden;
 }
 
 .designsContent {
-  max-width: 1080px;
+  max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 24px;
-  text-align: center;
-}
-
-.sectionTitle {
-  margin: 0 0 12px;
-  font-size: clamp(28px, 4vw, 40px);
-  color: #0f172a;
-}
-
-.sectionSubtitle {
-  max-width: 720px;
-  margin: 0 auto 32px;
-  color: #475569;
-  font-size: 17px;
-  line-height: 1.6;
-}
-
-.sectionSubtitle code {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: #e2e8f0;
-  font-size: 0.9em;
+  padding: 88px 24px;
 }
 
 /* Carousel: a scroll-snapping strip of thumbnails, with arrow buttons
@@ -46,10 +23,10 @@
 .arrow {
   width: 40px;
   height: 40px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--foreground);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -59,11 +36,11 @@
 }
 
 .arrow:hover {
-  border-color: #0f172a;
+  border-color: var(--foreground);
 }
 
 .arrow:focus-visible {
-  outline: 2px solid #0f172a;
+  outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }
 
@@ -89,10 +66,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 8px 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 14px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--surface);
+  color: var(--foreground);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -103,17 +80,16 @@
 }
 
 .card:hover {
-  border-color: #94a3b8;
-  transform: translateY(-2px);
+  border-color: var(--border-strong);
 }
 
 .card[aria-selected='true'] {
-  border-color: #0f172a;
-  box-shadow: 0 0 0 2px #0f172a;
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 2px var(--foreground);
 }
 
 .card:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -124,19 +100,19 @@
   object-fit: cover;
   object-position: top;
   border-radius: 8px;
-  background: #f1f5f9;
+  background: var(--surface-soft);
 }
 
 .cardTitle {
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
-  color: #0f172a;
+  color: var(--foreground);
 }
 
 .cardKind {
   font-size: 11px;
-  color: #64748b;
+  color: var(--foreground-muted);
 }
 
 .meta {
@@ -146,14 +122,14 @@
   justify-content: center;
   gap: 8px 16px;
   margin: 4px 0 20px;
-  color: #475569;
+  color: var(--foreground-muted);
   font-size: 15px;
 }
 
 .counter {
   font-variant-numeric: tabular-nums;
   font-size: 13px;
-  color: #64748b;
+  color: var(--foreground-muted);
 }
 
 .designStage {
@@ -171,33 +147,28 @@
   flex-shrink: 0;
 }
 
-/* The gallery embedded in the playground tab: full-width column without
-   the standalone section band. */
 .galleryEmbed {
+  margin-top: 32px;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0;
 }
 
-.galleryEmbed .sectionSubtitle {
-  margin-bottom: 24px;
-}
-
 .codeButton {
   align-self: center;
   padding: 8px 16px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--surface);
+  color: var(--foreground);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 
 .codeButton:hover {
-  border-color: #0f172a;
+  border-color: var(--foreground);
 }
 
 .sourcePanel {
@@ -299,8 +270,20 @@ a.actionButton {
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--code-bg);
+  color: var(--code-fg);
+}
+
+@media (max-width: 600px) {
+  .designsContent {
+    padding: 64px 16px;
+  }
+  .carousel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arrow {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

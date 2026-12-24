@@ -47,6 +47,13 @@ it('generates stable website copies from the current sources and actual exports'
     expect(outputs[0]).toContain('Composition owns presence and placement');
     expect(outputs[1]).toContain('Root renders exactly');
     expect(outputs[0]).toContain('Website examples');
+    // The package and the website carry no pictures: every link is absolute.
+    const prose = outputs[1].replace(/^```[^]*?^```/gm, '');
+    const images = [
+      ...prose.matchAll(/<img\b[^>]*?\bsrc="([^"]+)|!\[[^\]]*\]\(([^)\s]+)/g),
+    ].map((match) => match[1] ?? match[2]);
+    expect(images.length).toBeGreaterThan(0);
+    expect(images.filter((src) => !/^https?:/.test(src))).toEqual([]);
     expect(run().status).toBe(0);
     for (const [index, file] of ['llms.txt', 'llms-full.txt'].entries()) {
       expect(readFileSync(join(root, file), 'utf8')).toBe(outputs[index]);

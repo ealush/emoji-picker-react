@@ -202,39 +202,29 @@ export function useMouseDownHandlers(
     const onContextMenu = (event: Event) => {
       if (disallowClickRef.current) event.preventDefault();
     };
-    confainerRef.addEventListener('click', onClick, {
-      passive: true,
-    });
-
-    confainerRef.addEventListener('mousedown', onMouseDown, {
-      passive: true,
-    });
-    confainerRef.addEventListener('mouseup', onMouseUp, {
-      passive: true,
-    });
-    confainerRef.addEventListener('pointerdown', onPointerDown, {
-      passive: true,
-    });
-    confainerRef.addEventListener('pointermove', onPointerMove, {
-      passive: true,
-    });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerCancel, {
-      passive: true,
-    });
-    confainerRef.addEventListener('scroll', cancelPress, { passive: true });
+    const listeners: [EventTarget, string, (event: never) => void][] = [
+      [confainerRef, 'click', onClick],
+      [confainerRef, 'mousedown', onMouseDown],
+      [confainerRef, 'mouseup', onMouseUp],
+      [confainerRef, 'pointerdown', onPointerDown],
+      [confainerRef, 'pointermove', onPointerMove],
+      [window, 'pointerup', onPointerUp],
+      [window, 'pointercancel', onPointerCancel],
+      [confainerRef, 'scroll', cancelPress],
+    ];
+    listeners.forEach(([target, type, listener]) =>
+      target.addEventListener(type, listener as EventListener, {
+        passive: true,
+      }),
+    );
+    // Not passive: it prevents the default menu.
     confainerRef.addEventListener('contextmenu', onContextMenu);
 
     return () => {
       cancelPress();
-      confainerRef?.removeEventListener('click', onClick);
-      confainerRef?.removeEventListener('mousedown', onMouseDown);
-      confainerRef?.removeEventListener('mouseup', onMouseUp);
-      confainerRef.removeEventListener('pointerdown', onPointerDown);
-      confainerRef.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerCancel);
-      confainerRef.removeEventListener('scroll', cancelPress);
+      listeners.forEach(([target, type, listener]) =>
+        target.removeEventListener(type, listener as EventListener),
+      );
       confainerRef.removeEventListener('contextmenu', onContextMenu);
     };
   }, [ContainerRef, onClick, onMouseDown, onMouseUp, disallowClickRef]);

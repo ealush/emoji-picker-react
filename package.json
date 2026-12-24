@@ -159,7 +159,7 @@
     "check:pack-size": "tsx ./scripts/checkPackSize.ts",
     "compare:sizes": "tsx ./scripts/compareSizes.ts",
     "analyze": "size-limit --why",
-    "build:data:src": "tsc --project ./scripts/tsconfig.build.json && node ./scripts/dist/prepare.js",
+    "build:data:src": "tsx ./scripts/prepare.ts",
     "build:data:dist": "tsc --project tsconfig.data.json && tsx ./scripts/copyData.ts && tsx ./scripts/buildDataTwins.ts",
     "build:data": "npm run build:data:src && npm run build:data:dist",
     "storybook": "npm run build:data && storybook dev --host 0.0.0.0 -p 6006",
@@ -180,7 +180,8 @@
     "check:tooling": "tsc --project tsconfig.tooling.json --noEmit",
     "check:docs": "tsx ./scripts/checkDocsLinks.ts",
     "check:storybook-hosts": "tsx ./scripts/checkStorybookHosts.ts",
-    "check:node18": "tsx ./scripts/node18-fixture/run.ts"
+    "check:node18": "tsx ./scripts/node18-fixture/run.ts",
+    "readme:media": "tsx ./scripts/readme-media/run.ts"
   },
   "peerDependencies": {
     "react": ">=16.8"
@@ -196,15 +197,15 @@
   "size-limit": [
     {
       "path": "dist/index.js",
-      "limit": "76.2 KB"
+      "limit": "67.5 KB"
     },
     {
       "path": "dist/esm/index.mjs",
-      "limit": "75.5 KB"
+      "limit": "66.6 KB"
     },
     {
       "path": "dist/esm/primitives/index.mjs",
-      "limit": "75 KB"
+      "limit": "65.9 KB"
     },
     {
       "path": "dist/cdn/index.js",
@@ -216,7 +217,7 @@
     },
     {
       "path": "dist/esm/data.mjs",
-      "limit": "42 KB"
+      "limit": "28.7 KB"
     }
   ],
   "devDependencies": {

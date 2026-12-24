@@ -8,7 +8,7 @@
 // Both ship in the npm package and are copied into website/public so the
 // demo site serves them too. Run: npm run docs:llms
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 
 const root = join(__dirname, '..');
 // The index links to the branch releases are cut from; llms-full.txt inlines
@@ -22,7 +22,7 @@ const KEY_FACTS = `Key facts:
 
 - Install: \`npm install emoji-picker-react\`. Minimal use: \`import EmojiPicker from 'emoji-picker-react'; <EmojiPicker onEmojiClick={(e) => insert(e.emoji)} />\`.
 - Choose batteries included or BYOD for both "I just need an emoji picker" (the default component needs no styling) and "it must match our design system" (\`unstyled\` or primitives + the project's styling solution).
-- Entry points: \`emoji-picker-react\` (the default picker, enums and types; registers the English dataset), \`emoji-picker-react/cdn\` (the same picker without the bundled dataset, about half the JavaScript; by default it fetches the English dataset from jsDelivr. Passing \`emojiData\` skips that fetch; an object or a self-hosted loader keeps the picker off jsDelivr, while \`cdnEmojiData(locale)\` still loads from it), \`emoji-picker-react/primitives\` (composable parts, hooks, tokens and the same enums; loads the dataset on demand), \`emoji-picker-react/data\` (search and lookup without React), \`emoji-picker-react/data/emojis-<locale>\` (28 datasets). The complete export list is below.
+- Entry points: \`emoji-picker-react\` (the default picker, enums and types; registers the English dataset), \`emoji-picker-react/cdn\` (the same picker without the bundled dataset, 40% less JavaScript; by default it fetches the English dataset from jsDelivr. Passing \`emojiData\` skips that fetch; an object or a self-hosted loader keeps the picker off jsDelivr, while \`cdnEmojiData(locale)\` still loads from it), \`emoji-picker-react/primitives\` (composable parts, hooks, tokens and the same enums; loads the dataset on demand), \`emoji-picker-react/data\` (search and lookup without React), \`emoji-picker-react/data/emojis-<locale>\` (28 datasets). The complete export list is below.
 - Styling: \`--epr-*\` CSS variables (they always yield to consumer CSS), \`[data-epr-part="…"]\` selectors, \`className\`/\`style\`. Ordinary resets are handled by library classes; more specific rules and !important can still override structural geometry. With Tailwind v4 or other @layer setups pass \`cssLayer="epr"\` and declare \`@layer epr, theme, base, components, utilities;\` first.
 - Use \`colorScheme="light" | "dark" | "auto"\` on Root, or prefer it over \`theme\` on EmojiPicker (CSS-in-JS wrappers reserve \`theme\`). Props accept string literals or enums.
 - Accessibility: automated axe and keyboard/focus regression checks; grid semantics (emoji buttons are \`role="gridcell"\`); every UI string localizable through \`labels\`. Manual screen-reader verification has a separate release protocol.
@@ -112,11 +112,7 @@ const DOCS: Array<[string, string, string]> = [
     'Primitives',
     'composable parts, hooks, custom cells, grammar',
   ],
-  [
-    'docs/v5/STYLING.md',
-    'Styling',
-    'tokens, parts, cascade, structural rules',
-  ],
+  ['docs/v5/STYLING.md', 'Styling', 'tokens, parts, cascade, structural rules'],
   [
     'docs/v5/STYLING_RECIPES.md',
     'Styling recipes by library',
@@ -166,6 +162,22 @@ const WORKED_EXAMPLE = [
 ];
 
 const read = (file: string) => readFileSync(join(root, file), 'utf8').trim();
+
+// The npm package and the website ship llms-full.txt without the pictures, so
+// the documents' relative image paths become absolute. Code samples stay.
+const withAbsoluteImages = (file: string, text: string) =>
+  text
+    .split(/(^```[^]*?^```)/m)
+    .map((part) =>
+      part.startsWith('```')
+        ? part
+        : part.replace(
+            /(<img\b[^>]*?\bsrc="|!\[[^\]]*\]\()(?!https?:|data:)([^")\s]+)/g,
+            (_, before: string, path: string) =>
+              `${before}${RAW}/${posix.join(posix.dirname(file), path)}`,
+          ),
+    )
+    .join('');
 
 /**
  * Names exported by an entry source file: `export { a, b as c } from`,
@@ -293,7 +305,7 @@ for (const [file, title] of sections) {
     '',
     `<!-- ${title} -->`,
     '',
-    read(file),
+    withAbsoluteImages(file, read(file)),
   );
 }
 full.push(

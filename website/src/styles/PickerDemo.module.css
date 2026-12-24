@@ -1,48 +1,40 @@
 .pickerDemoWrapper {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  margin-top: 28px;
 }
 
 .tabBar {
-  display: inline-flex;
-  gap: 0.5rem;
-  padding: 0.35rem;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
 }
 
 .tabButton {
-  border: none;
+  margin-bottom: -1px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--foreground-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.4rem 1rem;
-  border-radius: 999px;
+  font: inherit;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
 .tabButton:hover {
   color: var(--foreground);
 }
 
-.tabButtonActive {
-  background: var(--surface-hover);
-  color: var(--foreground);
-  box-shadow: inset 0 0 0 1px var(--border);
+.tabButton[aria-pressed='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
 }
 
 .pickerDemo {
-  display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px;
+  align-items: start;
 }
 
 .controlsColumn {
@@ -54,8 +46,7 @@
 
 @media (max-width: 900px) {
   .pickerDemo {
-    flex-direction: column;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -65,23 +56,9 @@
   align-items: stretch;
 }
 
-.designsTab {
-  width: 100%;
-  min-width: 0;
-}
-
 .pickerWrapper {
-  background: var(--surface);
-  border-radius: 12px;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-}
-
-@media (prefers-color-scheme: dark) {
-  .pickerWrapper {
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
-  }
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .outputSection {
@@ -97,15 +74,12 @@
 }
 
 .outputLabel {
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  color: var(--foreground-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .copyOutputButton {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   color: var(--foreground-muted);
   background: transparent;
   border: none;
@@ -133,7 +107,6 @@
   padding: 0.625rem 0.75rem;
   border-radius: 8px;
   color: var(--foreground);
-  outline: none;
   resize: vertical;
   font-family: var(--font-sans);
   transition: border-color 0.15s ease;

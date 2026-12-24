@@ -10,7 +10,7 @@ One emoji-picker engine with four public entries:
 | --- | --- | --- |
 | `emoji-picker-react` | `src/index.tsx` | Batteries-included `<EmojiPicker />`, enums, types. Registers the English dataset synchronously. |
 | `emoji-picker-react/primitives` | `src/primitives/index.ts` | Composable parts (`Root`, `Search`, `SearchInput`, `CategoryNav`, `Viewport`, `List`, `Preview`, `SkinTone`, `Empty`, `Loading`, `LoadError`, `Panel`, `Reactions`), hooks and tokens. Loads the dataset on demand. |
-| `emoji-picker-react/cdn` | `src/cdn.ts` | The same `<EmojiPicker />` and exports (from `src/picker.tsx`) without the bundled dataset; by default fetches the version-pinned English JSON from jsDelivr; an explicit `emojiData` skips that fetch (`cdnEmojiData(locale)` still uses jsDelivr, an object or self-hosted loader does not). Its default is its own state (`src/cdn/cdnDefaultEmojiData.ts`), never the bundled registry, so entries never change each other's defaults (`test/entry-isolation-v5.test.tsx`). `postpack` (`scripts/package-check/verifyReleaseArtifact.ts`) fails any `npm pack` or `npm publish` of the package directory (as semantic-release publishes) whose tarball pins another version. Publishing an existing `.tgz` runs no lifecycle scripts: check it first with `npx tsx scripts/package-check/verifyReleaseArtifact.ts <file.tgz>`. |
+| `emoji-picker-react/cdn` | `src/cdn.ts` | The same `<EmojiPicker />` and exports (from `src/picker.tsx`) without the bundled dataset; by default fetches the version-pinned English dataset from jsDelivr; an explicit `emojiData` skips that fetch (`cdnEmojiData(locale)` still uses jsDelivr, an object or self-hosted loader does not). Its default is its own state (`src/cdn/cdnDefaultEmojiData.ts`), never the bundled registry, so entries never change each other's defaults (`test/entry-isolation-v5.test.tsx`). `postpack` (`scripts/package-check/verifyReleaseArtifact.ts`) fails any `npm pack` or `npm publish` of the package directory (as semantic-release publishes) whose tarball pins another version. Publishing an existing `.tgz` runs no lifecycle scripts: check it first with `npx tsx scripts/package-check/verifyReleaseArtifact.ts <file.tgz>`. |
 | `emoji-picker-react/data` | `src/data.ts` | Framework-free `searchEmojis` / `getEmojiByUnified`. No React. |
 
 The default picker is assembled from the primitives (`src/EmojiPickerReact.tsx`); there is one implementation of search, navigation, virtualization and selection. `test/primitives-architecture.test.ts` enforces this.
@@ -20,7 +20,7 @@ The default picker is assembled from the primitives (`src/EmojiPickerReact.tsx`)
 - `src/components/`, `src/hooks/`, `src/state/`, `src/DomUtils/`: the shared engine.
 - `src/primitives/`: the public composition layer; `types.ts` is the prop contract, `nativeProps.ts` the forwarding rules, `scope.tsx` the development validation.
 - `src/Stylesheet/`: ShipStyles sheets, zero-specificity tokens, cascade-layer support, once-per-document injection (`DedupedStyle.tsx`).
-- `src/data/`, `src/data-core/`: generated datasets (`src/data/emojis-*.ts|json`, do not edit) and the pure search core.
+- `src/data/`, `src/data-core/`: generated datasets (`src/data/emojis-*.ts|json`, do not edit) and the pure search core. The bundled default (`emojis.ts`) and the published ESM locale modules, which `/cdn` also downloads, are packed: `scripts/packDataset.ts` writes it, `src/data/unpackDataset.ts` restores it exactly.
 - `docs/v5/` and the root `*.md` guides: user documentation (API, primitives, styling, data, migration, agent guide and prompts). Update them in the same commit as the behavior they describe; `npm run check:contracts` type-checks their `tsx check` examples.
 - `test/` (Vitest, jsdom), `playwright/` (browser, visual, a11y), `stories/` (Storybook; `recipes/` are the 25 designs), `integration/` (real-consumer fixtures), `compat/` (type fixtures), `bench/`, `scripts/`.
 - `example/`: Vite + React 19 app covering every usage path. `website/`: the Next.js demo site; `website/src/components/designs` and `website/public/recipes` are generated.
@@ -44,7 +44,7 @@ Browser suites: `npm run test:visual` and `npx playwright test --config playwrig
 
 Repository automation is TypeScript and is checked by `npm run check:scripts`; see [scripts/README.md](scripts/README.md).
 
-Generated files are regenerated, never edited: `npm run docs:llms` (after any documentation change), `npm run icons` (after an icon change), `npm run recipes` and `npm run designs` (after a recipe change), `npm run registry` (after `registry/emoji-picker.tsx`), `npm run build:data` (after data sources). The `docs` CI job fails on drift.
+Generated files are regenerated, never edited: `npm run docs:llms` (after any documentation change), `npm run icons` (after an icon change), `npm run recipes` and `npm run designs` (after a recipe change), `npm run readme:media` (after a visual change), `npm run registry` (after `registry/emoji-picker.tsx`), `npm run build:data` (after data sources). The `docs` CI job fails on drift.
 
 ## Conventions
 

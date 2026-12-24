@@ -6,7 +6,7 @@ import {
 } from '../../config/useConfig';
 import { getPickerDataSnapshot } from '../../data-core/pickerData';
 import { normalizeQuery, withoutFe0f } from '../../data-core/prepare';
-import { searchEmojis } from '../../data-core/search';
+import { matchesTerms, matchRecords, queryWords } from '../../data-core/search';
 import {
   DataEmoji,
   DataEmojis,
@@ -101,23 +101,22 @@ export function PickerDataProvider({
       if (!normalized) {
         return dict;
       }
-      for (const info of searchEmojis(normalized, {
-        emojiData: genericEmojiData,
-      })) {
-        const emoji = data.allEmojisByUnified[info.unified];
-        if (emoji) {
-          dict[info.unified] = emoji;
+      const collect = (terms: string[]) => {
+        for (const { unified } of matchRecords(terms, {
+          emojiData: genericEmojiData,
+        })) {
+          const emoji = data.allEmojisByUnified[unified];
+          if (emoji) dict[unified] = emoji;
         }
-      }
-      for (const custom of allCustomEmojis) {
-        if (
-          emojiNames(custom).some((name) =>
-            name.toLowerCase().includes(normalized),
-          )
-        ) {
-          dict[custom[Keys.unified]] = custom;
+        for (const custom of allCustomEmojis) {
+          const names = emojiNames(custom).map((name) => name.toLowerCase());
+          if (matchesTerms(names, terms)) dict[custom[Keys.unified]] = custom;
         }
-      }
+      };
+      collect([normalized]);
+      // As in searchEmojis: every word, when the phrase finds nothing. The
+      // dataset and the custom emojis decide that together.
+      if (!Object.keys(dict).length) collect(queryWords(normalized));
       return dict;
     },
     [genericEmojiData, data.allEmojisByUnified, allCustomEmojis],

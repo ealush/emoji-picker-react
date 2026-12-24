@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import styles from '@/styles/DesignsSection.module.css';
+import home from '@/styles/Home.module.css';
 import { writeToClipboard } from '@/lib/clipboard';
 import { isV5Preview } from '@/lib/release';
 
 import { DESIGN_EXAMPLES } from './designs';
 import { GalleryStage } from './GalleryPicker';
+import { WhenVisible } from './WhenVisible';
 
 // GitHub Pages serves the site from this subpath; public assets need the
 // prefix (next.config.js basePath applies to routes, not raw fetches).
@@ -171,9 +173,6 @@ function RecipeSource({ id }: { id: string }) {
  * CSS Modules, Emotion, styled-components, MUI, Tailwind and shadcn/ui.
  * The selector is a thumbnail carousel: scroll, page with the arrows, or
  * use the arrow keys on a focused card.
- *
- * Rendered inside the playground's Designs tab; the section wrapper below
- * keeps the standalone `#designs` anchor available.
  */
 export function DesignsGallery() {
   const [showSource, setShowSource] = useState(false);
@@ -226,91 +225,83 @@ export function DesignsGallery() {
 
   return (
     <div className={styles.galleryEmbed}>
-      <p className={styles.sectionSubtitle}>
-        The same picker, composed and styled for real product surfaces. Theme
-        it with <code>--epr-*</code> variables, or go <code>unstyled</code>{' '}
-        and compose the parts yourself — every custom design example below
-        is available in plain CSS, CSS Modules, Emotion, styled-components,
-        MUI, Tailwind and shadcn/ui.
-      </p>
-
       <div className={styles.carousel}>
-          <button
-            type="button"
-            className={styles.arrow}
-            aria-label="Scroll designs left"
-            onClick={() => page(-1)}
-          >
-            ‹
-          </button>
-          <div
-            ref={trackRef}
-            className={styles.track}
-            role="tablist"
-            aria-label="Custom design examples"
-            onKeyDown={onKeyDown}
-          >
-            {DESIGN_EXAMPLES.map((design, i) => (
-              <button
-                key={design.id}
-                id={`design-tab-${design.id}`}
-                ref={(node) => {
-                  cardRefs.current[i] = node;
-                }}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-controls="design-stage"
-                tabIndex={i === index ? 0 : -1}
-                className={styles.card}
-                onClick={() => select(i)}
-              >
-                <img
-                  className={styles.thumb}
-                  src={`${BASE}/designs/${design.id}.png`}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className={styles.cardTitle}>{design.title}</span>
-                <span className={styles.cardKind}>{design.kind}</span>
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className={styles.arrow}
-            aria-label="Scroll designs right"
-            onClick={() => page(1)}
-          >
-            ›
-          </button>
-        </div>
-
-        <p className={styles.meta}>
-          <span className={styles.counter}>
-            {index + 1} / {DESIGN_EXAMPLES.length}
-          </span>
-          <span>{example.description}</span>
-        </p>
-        <GalleryStage
-          key={`stage-${example.id}`}
-          className={styles.designStage}
-          labelledBy={`design-tab-${example.id}`}
-        >
-          <Example className={example.rootClass} />
-        </GalleryStage>
         <button
           type="button"
-          className={styles.codeButton}
-          aria-expanded={showSource}
-          onClick={() => setShowSource((value) => !value)}
+          className={styles.arrow}
+          aria-label="Scroll designs left"
+          onClick={() => page(-1)}
         >
-          {showSource ? 'Hide source' : 'Get the code'}
+          ‹
         </button>
-        {showSource && (
-          <RecipeSource key={`source-${example.id}`} id={example.id} />
-        )}
+        <div
+          ref={trackRef}
+          className={styles.track}
+          role="tablist"
+          aria-label="Custom design examples"
+          onKeyDown={onKeyDown}
+        >
+          {DESIGN_EXAMPLES.map((design, i) => (
+            <button
+              key={design.id}
+              id={`design-tab-${design.id}`}
+              ref={(node) => {
+                cardRefs.current[i] = node;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-controls="design-stage"
+              tabIndex={i === index ? 0 : -1}
+              className={styles.card}
+              onClick={() => select(i)}
+            >
+              <img
+                className={styles.thumb}
+                src={`${BASE}/designs/${design.id}.png`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span className={styles.cardTitle}>{design.title}</span>
+              <span className={styles.cardKind}>{design.kind}</span>
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={styles.arrow}
+          aria-label="Scroll designs right"
+          onClick={() => page(1)}
+        >
+          ›
+        </button>
+      </div>
+
+      <p className={styles.meta}>
+        <span className={styles.counter}>
+          {index + 1} / {DESIGN_EXAMPLES.length}
+        </span>
+        <span>{example.description}</span>
+      </p>
+      <GalleryStage
+        key={`stage-${example.id}`}
+        className={styles.designStage}
+        labelledBy={`design-tab-${example.id}`}
+      >
+        <Example className={example.rootClass} />
+      </GalleryStage>
+      <button
+        type="button"
+        className={styles.codeButton}
+        aria-expanded={showSource}
+        onClick={() => setShowSource((value) => !value)}
+      >
+        {showSource ? 'Hide source' : 'Get the code'}
+      </button>
+      {showSource && (
+        <RecipeSource key={`source-${example.id}`} id={example.id} />
+      )}
     </div>
   );
 }
@@ -323,10 +314,17 @@ export function DesignsSection() {
       aria-labelledby="designs-title"
     >
       <div className={styles.designsContent}>
-        <h2 id="designs-title" className={styles.sectionTitle}>
-          Bring your own style system
+        <h2 id="designs-title" className={home.sectionTitle}>
+          Dress it for any app
         </h2>
-        <DesignsGallery />
+        <p className={home.sectionText}>
+          Twenty-five complete designs, all running on the same picker. Take the
+          code for the one you like in plain CSS, Tailwind, shadcn/ui, CSS
+          Modules, Emotion, styled-components or MUI.
+        </p>
+        <WhenVisible minHeight={760}>
+          <DesignsGallery />
+        </WhenVisible>
       </div>
     </section>
   );

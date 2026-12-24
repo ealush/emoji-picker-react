@@ -5,9 +5,9 @@ export interface StatsData {
 }
 
 export const DEFAULT_STATS: StatsData = {
-  downloads: "2.2M/mo",
+  downloads: "2.2M",
   stars: "1.4k",
-  version: "4.x",
+  version: "5.x",
 };
 
 export async function fetchNpmData(): Promise<{

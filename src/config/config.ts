@@ -146,7 +146,7 @@ function mergePreviewConfig(
 
 // A prop forwarded as undefined means "not provided": it must not replace
 // the default (#630). Applies to nested config objects too.
-function defined<T extends object>(value: T | undefined): Partial<T> {
+export function defined<T extends object>(value: T | undefined): Partial<T> {
   return Object.fromEntries(
     Object.entries(value ?? {}).filter(([, entry]) => entry !== undefined),
   ) as Partial<T>;
@@ -272,8 +272,9 @@ export function basePickerConfig(): PickerConfigInternal {
     open: true,
     allowExpandReactions: true,
     hiddenEmojis: [],
-    emojiData: undefined,
     categoryIcons: {},
+    // Not redundant: these keys are the props the picker recognizes.
+    emojiData: undefined,
     nonce: undefined,
     searchValue: undefined,
     defaultSearchValue: undefined,

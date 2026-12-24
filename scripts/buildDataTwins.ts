@@ -4,8 +4,10 @@ import process from 'node:process';
 // Each locale ships its dataset once as JSON (dist/data/emojis-*.json,
 // copied by copyData.ts) and once as an ES module, with a one-line
 // CommonJS twin between them:
-// - .mjs: the JSON text as a compact module literal, for importers (Node
-//         ESM cannot import JSON portably across Node 18 and bundlers);
+// - .mjs: the packed dataset with its decoder inlined, for importers (Node
+//         ESM cannot import JSON portably across Node 18 and bundlers). It
+//         is a third of the JSON's size and has no imports. `/cdn`
+//         downloads the same file and reads its dataset line;
 // - .js:  `exports.default = require("./emojis-*.json")`, for require()
 //         consumers (Node, webpack, Jest and Metro load JSON natively;
 //         `canonical.default ?? canonical` access resolves the dataset).
@@ -25,7 +27,10 @@ import {
 } from 'node:fs';
 import { basename, join } from 'node:path';
 
+import { buildSync } from 'esbuild';
+
 import { bundleDeclarations } from './bundleDeclarations.js';
+import { packDataset } from './packDataset';
 
 const repoRoot = join(__dirname, '..');
 
@@ -38,6 +43,25 @@ function commonJsTwin(json: string): string {
     '',
   ].join('\n');
 }
+
+/** The decoder as one expression, for modules without imports. */
+function decoder(): string {
+  const { text } = buildSync({
+    entryPoints: [join(repoRoot, 'src', 'data', 'unpackDataset.ts')],
+    bundle: true,
+    write: false,
+    minify: true,
+    format: 'iife',
+    globalName: 'decoder',
+    target: 'es2020',
+  }).outputFiles[0];
+  return text.trim();
+}
+
+// The dataset is alone on its line as plain JSON: `/cdn` fetches this file and
+// parses that line (src/cdn/cdnEmojiData.ts).
+const esmTwin = (packed: string, unpack: string) =>
+  `const packed =\n${packed}\n;${unpack}\nexport default /* @__PURE__ */ decoder.unpackDataset(packed);\n`;
 
 async function main() {
   const dataDir = join(repoRoot, 'dist', 'data');
@@ -53,19 +77,18 @@ async function main() {
     );
   }
 
+  const unpack = decoder();
   for (const file of locales) {
     const esm = join(dataDir, file);
     const json = esm.replace(/\.js$/, '.json');
     if (!existsSync(json)) {
       throw new Error(`${basename(json)} missing; run build:data:dist first.`);
     }
-    // Valid JSON text is a valid ES2020 expression; parsing first fails
-    // the build on a corrupt dataset and normalizes to the compact form.
-    const dataset = JSON.stringify(JSON.parse(readFileSync(json, 'utf8')));
-    writeFileSync(
-      esm.replace(/\.js$/, '.mjs'),
-      `const data = ${dataset};\nexport default data;\n`,
+    // Packing fails the build on a corrupt dataset or an inexact round trip.
+    const packed = JSON.stringify(
+      packDataset(JSON.parse(readFileSync(json, 'utf8'))),
     );
+    writeFileSync(esm.replace(/\.js$/, '.mjs'), esmTwin(packed, unpack));
     writeFileSync(esm, commonJsTwin(basename(json)));
     // ESM-typed declarations twin: bundle the .d.ts self-contained
     // first (inlining the extensionless relative type import, which is

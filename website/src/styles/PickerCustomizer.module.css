@@ -4,8 +4,6 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-  text-align: left;
 }
 
 .header {
@@ -28,7 +26,7 @@
 .hint {
   margin: 0.25rem 0 0;
   max-width: 60ch;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   line-height: 1.5;
   color: var(--foreground-muted);
 }
@@ -54,10 +52,8 @@
 
 .presetsLabel {
   margin-right: 0.25rem;
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--foreground-muted);
 }
 
@@ -71,7 +67,7 @@
   background: var(--surface);
   color: var(--foreground);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -142,17 +138,13 @@
   align-items: baseline;
   justify-content: space-between;
   margin: 0 0 0.5rem;
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--foreground-muted);
 }
 
 .groupCount {
   font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--foreground-muted);
 }
 
@@ -179,7 +171,7 @@
 
 .label {
   grid-area: label;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   font-weight: 500;
   color: var(--foreground);
 }
@@ -187,7 +179,7 @@
 .token {
   grid-area: token;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.85rem;
   color: var(--foreground-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -249,7 +241,7 @@
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
@@ -269,7 +261,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--foreground-muted);
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   line-height: 1;
   cursor: pointer;
   visibility: hidden;
@@ -308,7 +300,7 @@
 }
 
 .previewTitle {
-  font-size: 0.75rem;
+  font-size: 0.87rem;
   font-weight: 600;
   color: var(--foreground);
 }
@@ -328,7 +320,7 @@
   background: transparent;
   color: var(--foreground);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -380,7 +372,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--foreground);
 }
@@ -392,7 +384,7 @@
   background: transparent;
   color: var(--foreground-muted);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -412,7 +404,7 @@
   background: var(--surface-soft);
   color: var(--foreground);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
@@ -431,7 +423,7 @@
 .copyStatus {
   min-height: 1.25em;
   color: var(--foreground);
-  font-size: 0.75rem;
+  font-size: 0.87rem;
 }
 
 @media (max-width: 540px) {

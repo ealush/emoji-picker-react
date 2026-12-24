@@ -4,12 +4,21 @@
 import { act } from '@testing-library/react';
 import { vi } from 'vitest';
 
+import type { OutputData } from '../../scripts/constants';
+import { packDataset } from '../../scripts/packDataset';
 import type { EmojiData } from '../../src/types/exposedTypes';
 
 export async function dataset(locale: string): Promise<EmojiData> {
   return (await import(`../../src/data/emojis-${locale}.ts`))
     .default as EmojiData;
 }
+
+/**
+ * What jsDelivr serves for a locale: the published ESM module, with the
+ * packed dataset on a line of its own (scripts/buildDataTwins.ts).
+ */
+export const localeModule = (data: unknown) =>
+  `const packed =\n${JSON.stringify(packDataset(data as OutputData))}\n;`;
 
 export function fakeCdn() {
   const urls: string[] = [];
@@ -28,9 +37,9 @@ export function fakeCdn() {
         );
       });
     }
-    return new Response(JSON.stringify(await dataset('es')), {
+    return new Response(localeModule(await dataset('es')), {
       status: 200,
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/javascript' },
     });
   });
   vi.stubGlobal('fetch', fetch);

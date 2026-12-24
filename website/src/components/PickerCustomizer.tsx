@@ -185,7 +185,7 @@ type Preset = {
 
 // Starting points: each sets a handful of variables. Everything else stays
 // at its default, so the generated CSS stays as short as the design needs.
-const PRESETS: Preset[] = [
+export const PRESETS: Preset[] = [
   { name: "Default", swatches: ["#ffffff", "#007aeb", "#e5f0fa"], values: {} },
   {
     name: "Indigo",

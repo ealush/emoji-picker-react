@@ -383,11 +383,11 @@ test('primitives composition selects through the shared engine', async ({
 });
 
 // The CDN entry's dataset request, answered from the installed tarball's
-// own JSON: deterministic and offline, and it proves which URL the CDN entry asks for.
+// own locale module: deterministic and offline, and it proves which URL the CDN entry asks for.
 function installedDataset(): string {
   return join(
     e2eConsumerDir(),
-    'node_modules/emoji-picker-react/dist/data/emojis-en.json',
+    'node_modules/emoji-picker-react/dist/data/emojis-en.mjs',
   );
 }
 
@@ -401,7 +401,7 @@ test('CDN entry fetches the installed version of its dataset from jsDelivr', asy
 }) => {
   const seen = await watch(page);
   const version = await installedVersion(page);
-  const url = `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json`;
+  const url = `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.mjs`;
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route('https://cdn.jsdelivr.net/**', async (route) => {
@@ -648,7 +648,7 @@ for (const page of ['mixed-primitives-first', 'mixed-cdn-first'] as const) {
 
     await browser.waitForLoadState('networkidle');
     expect(seen.foreign, 'only the /cdn picker’s request').toEqual([
-      `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json`,
+      `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.mjs`,
     ]);
     expect(seen.violations, 'CSP violations').toEqual([]);
   });
