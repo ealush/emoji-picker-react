@@ -19,6 +19,13 @@ import {
   useIsMouseDisallowed,
 } from './useDisallowMouseMove';
 
+// Simulated events are all at 0: NaN, equal to nothing, counts them as moved.
+// WebKit under Playwright has client positions only.
+function position({ screenX, screenY, clientX, clientY }: MouseEvent) {
+  const all = [screenX, screenY, clientX, clientY];
+  return all.some(Boolean) ? all.join() : NaN;
+}
+
 // Tracks the hovered/focused emoji. Hover also moves focus to the hovered
 // emoji so arrow keys continue from it, unless focus is in a text field.
 export function useEmojiPreviewEvents(
@@ -28,6 +35,9 @@ export function useEmojiPreviewEvents(
   const PickerMainRef = usePickerMainRef();
   const isMouseDisallowed = useIsMouseDisallowed();
   const allowMouseMove = useAllowMouseMove();
+  // Where the pointer last moved. A mouseover there is the layout changing
+  // under a resting pointer, not a hover. A ref: the effect resubscribes.
+  const pointer = React.useRef(NaN as string | number);
 
   useEffect(() => {
     const bodyRef = BodyRef.current;
@@ -93,11 +103,12 @@ export function useEmojiPreviewEvents(
     }
 
     function onMouseMove(e: MouseEvent) {
-      if (!eventBelongsToPicker(e, bodyRef) || !isMouseDisallowed()) {
-        return;
+      if (!eventBelongsToPicker(e, bodyRef)) return;
+      if (isMouseDisallowed()) {
+        allowMouseMove();
+        onMouseOver(e);
       }
-      allowMouseMove();
-      onMouseOver(e);
+      pointer.current = position(e);
     }
 
     function onMouseOver(e: MouseEvent) {
@@ -132,7 +143,11 @@ export function useEmojiPreviewEvents(
       // Partially visible buttons are never focused: focusing would make
       // the browser scroll them into view, yanking the scroll position
       // while the user is browsing (see also PR #509).
-      if (!isFocusTaken() && !isPartiallyBelowFold(button, bodyRef)) {
+      if (
+        pointer.current !== position(e) &&
+        !isFocusTaken() &&
+        !isPartiallyBelowFold(button, bodyRef)
+      ) {
         focusElement(button, () => !isFocusTaken());
       }
     }
