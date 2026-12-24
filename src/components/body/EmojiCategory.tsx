@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cx } from 'shipstyles/core';
 
 import { ClassNames } from '../../DomUtils/classNames';
+import { currentCell } from '../../DomUtils/selectors';
 import {
   commonInteractionStyles,
   commonStyles,
@@ -11,6 +12,7 @@ import {
   categoryIdFromCategoryConfig,
   categoryNameFromCategoryConfig,
 } from '../../config/categoryConfig';
+import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import { useDefaultAppearance } from '../../primitives/appearance';
 import { CategoryConfig } from '../../types/exposedTypes';
 
@@ -18,12 +20,14 @@ import { useListComponents } from './listComponents';
 
 type Props = Readonly<{
   categoryConfig: CategoryConfig;
-  children?: React.ReactNode;
+  children: React.ReactNode;
   hidden?: boolean;
   hiddenOnSearch?: boolean;
   height?: number;
   emojisPerRow?: number;
   emojiCount?: number;
+  /** Grid rows above this category, so rows keep their place in the grid. */
+  rowOffset?: number;
 }>;
 
 export function EmojiCategory({
@@ -34,12 +38,35 @@ export function EmojiCategory({
   height,
   emojisPerRow,
   emojiCount,
+  rowOffset = 0,
 }: Props) {
   const appearance = useDefaultAppearance();
   const categoryName = categoryNameFromCategoryConfig(categoryConfig);
   const categoryId = categoryIdFromCategoryConfig(categoryConfig);
   const { CategoryHeader } = useListComponents();
-  const hasCells = React.Children.count(children) > 0;
+  // One role="row" per visual row, as the grid pattern expects; unmeasured
+  // cells share the first one.
+  const rows: React.ReactElement<{
+    index: number;
+    style?: { top?: number };
+  }>[][] = [];
+  (children as (typeof rows)[number]).forEach((cell) => {
+    const row = (cell.props.index / emojisPerRow!) | 0;
+    (rows[row] = rows[row] || []).push(cell);
+  });
+
+  // A cell that changes visual row (new column count, reordered recents)
+  // remounts under its new row; keep keyboard focus on the same emoji. Only
+  // while focus is still on <body>, where removing the cell left it: never
+  // take it back from wherever it has moved since this render.
+  const ref = React.useRef<HTMLDivElement>(null);
+  const focused = ref.current?.querySelector<HTMLElement>(':focus');
+  useIsomorphicLayoutEffect(() => {
+    // The element's own document: the picker may be rendered into a frame.
+    const owner = ref.current!.ownerDocument;
+    if (focused?.isConnected === false && owner.activeElement === owner.body)
+      currentCell(ref.current, focused)?.focus({ preventScroll: true });
+  });
 
   return (
     <li
@@ -76,18 +103,40 @@ export function EmojiCategory({
       <div
         className={cx(styles.categoryContent)}
         style={{ height }}
-        // A row must own cells: while virtualization renders none, the
-        // container is presentational.
-        role={hasCells ? 'row' : 'none'}
+        ref={ref}
         data-epr-part="category-content"
         data-epr-emojis-per-row={emojisPerRow}
         data-epr-emoji-count={emojiCount}
       >
-        {children}
+        {rows.map((row, index) => (
+          // A row without a label is named from all of its cells, which
+          // VoiceOver then reads on focus moves (issue #624). A word joiner
+          // names it silently: the category name here could repeat on every
+          // move, and browsers ignore a blank label.
+          <div
+            key={index}
+            role="row"
+            aria-rowindex={rowOffset + index + 1}
+            aria-label={'\u2060'}
+            style={{ ...rowStyle, marginTop: row[0].props.style?.top }}
+          >
+            {row}
+          </div>
+        ))}
       </div>
     </li>
   );
 }
+
+// A box over its visual row, so assistive technology and host styles see the
+// row where it is. It stays static (inline, so a host rule cannot position
+// it): cells keep the content box as their containing block and coordinates.
+const rowStyle: React.CSSProperties = {
+  gridArea: '1 / 1 / 2 / -1',
+  alignSelf: 'start',
+  position: 'static',
+  height: 'var(--epr-emoji-fullsize)',
+};
 
 const styles = /* @__PURE__ */ (() =>
   stylesheet.create({

@@ -133,14 +133,18 @@ export function EmojiList({
   const viewportHeight = BodyRef.current?.clientHeight ?? 0;
 
   let topOffset = 0;
+  let rowOffset = 0;
   // A section's offset is real once every section above it is measured.
   let positioned = true;
   // role="grid" makes screen readers switch out of virtual-cursor mode so
   // arrow keys reach the picker's keyboard handler. Each category is one
-  // rowgroup: visual rows shift under virtualization, so the category is
-  // the only stable row unit. Emoji buttons are gridcells; as native
-  // buttons they still activate with Enter and Space.
+  // rowgroup of its visual rows; emoji buttons are gridcells and, as native
+  // buttons, still activate with Enter and Space.
+  // Virtualization keeps only some rows mounted, so each row states its
+  // place (aria-rowindex) and the total is declared unknown (-1): sections
+  // below may not be measured. Cells only render once those above are.
   // https://github.com/ealush/emoji-picker-react/issues/508
+  // https://github.com/ealush/emoji-picker-react/issues/624
   // The list markup is kept for a backwards-compatible DOM structure;
   // the grid role override is intentional.
   return (
@@ -150,6 +154,7 @@ export function EmojiList({
       ref={mergedRef}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
       role="grid"
+      aria-rowcount={-1}
       data-epr-part="list"
     >
       <MeasureEmoji />
@@ -160,9 +165,11 @@ export function EmojiList({
         const isPositioned = positioned;
         positioned = positioned && categoryId in categoryHeights;
         const categoryHeight = categoryHeights[categoryId];
+        const currentRow = rowOffset;
         if (categoryHeight) {
           topOffset += categoryHeight + labelHeight;
         }
+        rowOffset += rowsIn(categoryHeight, emojiSize);
         // Measured offsets already place a section in view. Waiting for the
         // observer, which reports after paint, pops sections in one by one.
         const inView =
@@ -177,6 +184,7 @@ export function EmojiList({
             categoryConfig={categoryConfig}
             rankBy={rankBy}
             topOffset={currentOffset}
+            rowOffset={currentRow}
             isCategoryVisible={
               index === 0 || inView || visibleCategories.includes(categoryId)
             }
@@ -209,6 +217,11 @@ export function EmojiList({
 
 const NONE: DataEmojis = [];
 
+// A section's height is its rows; unmeasured and empty ones count none.
+function rowsIn(height = 0, emojiSize: number | null): number {
+  return Math.round(height / (emojiSize || 40));
+}
+
 function emojisOf(
   getEmojisByCategory: ReturnType<typeof useGetEmojisByCategory>,
   config: CategoryConfig,
@@ -223,6 +236,7 @@ const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
   categoryEmojis,
   categoryConfig,
   topOffset,
+  rowOffset,
   onHeightReady,
   scrollTop,
   isCategoryVisible,
@@ -234,6 +248,7 @@ const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
   categoryConfig: CategoryConfig;
   rankBy: string;
   topOffset: number;
+  rowOffset: number;
   onHeightReady: (categoryId: string, height: number) => void;
   scrollTop: number;
   isCategoryVisible: boolean;
@@ -270,6 +285,7 @@ const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
       height={dimensions?.categoryHeight}
       emojisPerRow={dimensions?.emojisPerRow}
       emojiCount={emojiCount}
+      rowOffset={rowOffset}
       // Indicates that there are no visible emojis
       // Hence, the category should be hidden
       hidden={!emojis.length && virtualizedCounter === 0}

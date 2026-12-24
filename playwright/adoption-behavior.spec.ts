@@ -1822,3 +1822,100 @@ test('an added native-only emoji shows only if the font draws it', async ({
   await expect(page.locator('[data-epr-category="search"]')).toBeVisible();
   await expect(cell('1fac8')).toHaveCount(0);
 });
+
+// https://github.com/ealush/emoji-picker-react/issues/624
+test('grid rows are silent visual rows and focus follows a reflow', async ({
+  page,
+}) => {
+  await page.goto(story('picker-emoji-styles--emoji-image-apple'));
+  const cell = page.locator('.epr-body [role="gridcell"]').nth(23);
+  await cell.focus();
+  const name = await cell.getAttribute('aria-label');
+  const rows = () =>
+    page.evaluate(() => {
+      const row = document.activeElement!.closest('[role="row"]')!;
+      const tops = Array.from(row.children, (child) =>
+        Math.round(child.getBoundingClientRect().top),
+      );
+      return {
+        label: row.getAttribute('aria-label'),
+        lines: new Set(tops).size,
+        cells: tops.length,
+      };
+    });
+  const before = await rows();
+  expect(before).toMatchObject({ label: '\u2060', lines: 1 });
+
+  await page
+    .locator('[data-epr-part="root"]')
+    .evaluate((root) => ((root as HTMLElement).style.width = '260px'));
+  await expect
+    .poll(async () => (await rows()).cells)
+    .toBeLessThan(before.cells);
+  expect((await rows()).lines).toBe(1);
+  await expect(page.locator(':focus')).toHaveAttribute('aria-label', name!);
+});
+
+// A host reset that positions every element must not move the grid's rows,
+// and each row's box is the visual row it stands for.
+test('grid rows stay in place under host position rules', async ({ page }) => {
+  await page.goto(story('picker-emoji-styles--emoji-image-apple'));
+  await page.locator('.epr-body [role="gridcell"]').first().waitFor();
+  const measure = () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll('.epr-body [role="row"]'), (row) => {
+        const box = row.getBoundingClientRect();
+        const cells = Array.from(row.children, (each) =>
+          each.getBoundingClientRect(),
+        );
+        return {
+          left: Math.round(cells[0].left),
+          boxFits:
+            Math.abs(box.top - cells[0].top) < 1 &&
+            Math.abs(box.height - cells[0].height) < 1 &&
+            box.right >= cells[cells.length - 1].right - 1,
+        };
+      }),
+    );
+  const before = await measure();
+  expect(before.every((row) => row.boxFits)).toBe(true);
+  await page.addStyleTag({
+    content: '*, [role="row"] { position: relative }',
+  });
+  const after = await measure();
+  expect(new Set(after.map((row) => row.left)).size).toBe(1);
+});
+
+// A narrowed picker moves cells to other rows; the highlight goes with them.
+test('keepSearchFocus: the highlight survives a resize', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.clear());
+  await page.goto(story('picker-behavior--keep-search-focus'));
+  const search = page.getByRole('combobox', {
+    name: 'Type to search for an emoji',
+  });
+  await search.focus();
+  await search.fill('face');
+  await page.waitForTimeout(300);
+  for (let step = 0; step < 7; step += 1) {
+    await search.press(step ? 'ArrowRight' : 'ArrowDown');
+  }
+  const highlighted = page.locator('[data-epr-highlighted]');
+  const name = await highlighted.getAttribute('aria-label');
+  const row = () =>
+    highlighted.evaluate(
+      (cell) =>
+        // Null for the instant a replaced cell is still the one resolved.
+        cell.parentElement?.getAttribute('aria-rowindex') ?? null,
+    );
+  const before = await row();
+
+  await page
+    .locator('[data-epr-part="root"]')
+    .evaluate((root) => ((root as HTMLElement).style.width = '290px'));
+  await expect.poll(async () => (await row()) ?? before).not.toBe(before);
+  await expect(highlighted).toHaveAttribute('aria-label', name!);
+  await expect(search).toHaveAttribute(
+    'aria-activedescendant',
+    (await highlighted.getAttribute('id'))!,
+  );
+});

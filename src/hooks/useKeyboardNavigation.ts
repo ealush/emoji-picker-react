@@ -17,6 +17,7 @@ import {
 } from '../DomUtils/keyboardNavigation';
 import { useScrollTo } from '../DomUtils/scrollTo';
 import {
+  currentCell,
   allUnifiedFromEmojiElement,
   buttonFromTarget,
   firstVisibleEmoji,
@@ -641,6 +642,7 @@ function useSearchHighlight(enabled: boolean, registry: NavigationRegistry) {
             getRegionInDirection,
             idRef,
             focusFirstEmoji,
+            currentCell,
           );
       },
       // A failed load leaves the default navigation; a remount retries.

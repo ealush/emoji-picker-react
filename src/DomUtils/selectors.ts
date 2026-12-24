@@ -226,3 +226,16 @@ export function closestCategoryContent(element: NullableElement) {
   }
   return element.closest(`.${ClassNames.categoryContent}`) as HTMLElement;
 }
+
+// A cell that moved to another visual row was remounted: the node now showing
+// its emoji, looked up in the category the old one belonged to.
+export function currentCell(
+  category: Element | null,
+  cell: HTMLElement,
+): HTMLElement | undefined {
+  return cell.isConnected
+    ? cell
+    : Array.from(category?.querySelectorAll('button') ?? []).find(
+        (each) => each.dataset.eprUnified === cell.dataset.eprUnified,
+      );
+}
