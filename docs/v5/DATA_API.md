@@ -102,6 +102,7 @@ No other data helpers are part of v5.
 - empty normalized query returns `[]`;
 - preserves stable dataset order among matches by default;
 - with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, suggested emojis, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
+- with `order: 'relevance'` and any `emojiData`, a query that matches nothing in it matches English names instead, as the default picker does, and returns that dataset's records, ranked by the English usage numbers (`p`), so a dataset with other `p` values can be ordered differently in the picker. The default order searches only the dataset given;
 - returns canonical/base EmojiInfo records;
 - when `emojiData` is provided, names/search operate on that dataset;
 - returns a fresh frozen result array whose `EmojiInfo` entries are the shared deeply frozen records.

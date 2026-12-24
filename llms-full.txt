@@ -1490,6 +1490,8 @@ function App() {
 }
 ```
 
+Search uses the dataset's language. In the default entry, a query that matches nothing in it also tries English names; this applies to any `emojiData`, including one whose names you changed. `/primitives`, and `/cdn` with a dataset object, do not.
+
 To defer the additional locale to a separate chunk, pass a loader instead. The default entry still eagerly registers English; the picker shows its loading state until the selected locale resolves:
 
 ```tsx check
@@ -1826,6 +1828,8 @@ While a search is active, the results are one list ranked by relevance, under th
 7. a keyword contains the query (`happy` → 😭 "unhappy").
 
 When nothing matches a query of several words as a phrase, the results match every word of it, custom emojis included. Each word is ranked as above; the word that matches worst decides, then all of them together. So `fire truck` lists 🚒 before 🧑‍🚒 (whose keyword is "firetruck"), and `happy face` lists the unhappy faces last.
+
+In the default entry, a picker given any `emojiData` (localized, or with names you changed) falls back to English names when nothing in its own language (custom emojis included) matches, and shows those emojis with their localized names. To search only your dataset's names, use `/primitives`, or `/cdn` with a dataset object; their pickers do not fall back.
 
 Among equally good matches, more used emojis come first, so `heart` lists ❤️ before 💘 and 😍. The bundled datasets mark the 100 most used emojis with `p`: 1 for the top 10, 2 for the next 20, 3 for the rest. Usage comes from a snapshot of [emojitracker](https://emojitracker.com/) by Emojipedia, without flags and holiday emojis, whose use follows the news and the calendar. Emojis without `p` come after ranked ones; to rank emojis in your own dataset, set `p` the same way. The user's own suggestions and recents come before both: among equally good matches they lead, in their suggested order. Remaining ties keep the configured category order, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. `searchEmojis` from `emoji-picker-react/data` keeps dataset order unless given `order: 'relevance'`, which lists matches as above.
 
@@ -3456,6 +3460,7 @@ No other data helpers are part of v5.
 - empty normalized query returns `[]`;
 - preserves stable dataset order among matches by default;
 - with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, suggested emojis, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
+- with `order: 'relevance'` and any `emojiData`, a query that matches nothing in it matches English names instead, as the default picker does, and returns that dataset's records, ranked by the English usage numbers (`p`), so a dataset with other `p` values can be ordered differently in the picker. The default order searches only the dataset given;
 - returns canonical/base EmojiInfo records;
 - when `emojiData` is provided, names/search operate on that dataset;
 - returns a fresh frozen result array whose `EmojiInfo` entries are the shared deeply frozen records.
