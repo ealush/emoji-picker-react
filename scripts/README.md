@@ -61,3 +61,8 @@ Every test is recorded to `test-results/e2e`; CI uploads the recordings as the
 frimousse in a scratch directory, bundles the smallest working picker for each
 with esbuild and prints the Markdown size table used in
 `docs/v5/MIGRATING_FROM_EMOJI_MART.md`. Build first; it needs network access.
+
+`npm run readme:media` records the README's animations and theme picture and
+the website's link preview from the built library. It needs ffmpeg and a
+Chromium: Playwright's, or the one `CHROME_PATH` names. Run it, after
+`npm run build`, whenever the picker's look changes.
