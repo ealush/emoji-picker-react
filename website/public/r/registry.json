@@ -17,6 +17,24 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "emoji-reactions",
+      "type": "registry:ui",
+      "title": "Emoji reactions",
+      "description": "A compact reaction bar that expands into the full emoji picker.",
+      "dependencies": [
+        "emoji-picker-react@^5.0.0"
+      ],
+      "files": [
+        {
+          "path": "registry/emoji-reactions.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "published": false
+      }
     }
   ]
 }
