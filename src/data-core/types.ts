@@ -34,3 +34,12 @@ export type EmojiDataOptions = Readonly<{
    */
   emojiData?: EmojiData;
 }>;
+
+export type SearchOptions = EmojiDataOptions &
+  Readonly<{
+    /**
+     * `'dataset'` (default) keeps the dataset's order. `'relevance'` lists
+     * the best match first, in the picker's own order.
+     */
+    order?: 'dataset' | 'relevance';
+  }>;
