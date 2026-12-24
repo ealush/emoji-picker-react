@@ -107,6 +107,74 @@
   font-size: 1.15rem;
 }
 
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  border: 0;
+}
+
+.starts legend {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.start {
+  display: grid;
+  flex: 1 1 140px;
+  max-width: 220px;
+  padding: 10px 14px;
+  border: 2px solid var(--on-yellow);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.start:has(input:checked) {
+  background: var(--on-yellow);
+  color: #ffffff;
+}
+
+.start:has(input:focus-visible) {
+  outline: 3px solid var(--on-yellow);
+  outline-offset: 2px;
+}
+
+.start input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.headlessSource {
+  margin-top: 16px;
+}
+
+.headlessSource summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.headlessSource pre {
+  max-height: 260px;
+  overflow: auto;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-size: 0.75rem;
+}
+
+.pathLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
 .command {
   display: flex;
   align-items: stretch;

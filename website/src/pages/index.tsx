@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import Head from 'next/head';
 import { useState } from 'react';
 
-import { DesignsSection } from '../components/DesignsSection';
+import { DesignsShowcase } from '../components/DesignsShowcase';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { FIRST_PICK, Hero, type Pick } from '../components/Hero';
@@ -42,9 +45,11 @@ const structuredData = (version: string) =>
 
 interface HomeProps {
   initialStats: StatsData;
+  /** The file the headless demo renders, shown beside it. */
+  headlessSource: string;
 }
 
-export default function Home({ initialStats }: HomeProps) {
+export default function Home({ initialStats, headlessSource }: HomeProps) {
   const [picked, setPicked] = useState<Pick>(FIRST_PICK);
 
   return (
@@ -93,8 +98,13 @@ export default function Home({ initialStats }: HomeProps) {
 
       <Header picked={picked.emoji} />
       <main>
-        <Hero picked={picked} onPick={setPicked} initialStats={initialStats} />
-        <DesignsSection />
+        <Hero
+          picked={picked}
+          onPick={setPicked}
+          initialStats={initialStats}
+          headlessSource={headlessSource}
+        />
+        <DesignsShowcase />
         <section id="playground" className={styles.section}>
           <div className={styles.sectionContent}>
             <h2 className={styles.sectionTitle}>Try every option</h2>
@@ -120,6 +130,13 @@ export async function getStaticProps() {
   // is intentionally no `revalidate` here. Stats are baked in at build time;
   // the site rebuilds daily via the Website workflow when the picker moves.
   // `next export` was removed in Next 15; `next build` writes `out/` directly.
+  const headlessSource = ['HeadlessExample.tsx', 'headless.module.css']
+    .map(
+      (file) =>
+        `/* ${file} */\n` +
+        readFileSync(join(process.cwd(), 'src/components/hero', file), 'utf8'),
+    )
+    .join('\n');
   try {
     const [npmData, stars] = await Promise.all([
       fetchNpmData(),
@@ -133,12 +150,14 @@ export async function getStaticProps() {
           stars,
           version: npmData.version,
         },
+        headlessSource,
       },
     };
   } catch {
     return {
       props: {
         initialStats: DEFAULT_STATS,
+        headlessSource,
       },
     };
   }

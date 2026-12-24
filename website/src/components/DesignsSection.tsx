@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 
 import styles from '@/styles/DesignsSection.module.css';
-import home from '@/styles/Home.module.css';
 import { writeToClipboard } from '@/lib/clipboard';
 import { implementationPrompt, type SourceFile } from '@/lib/prompt';
 import { BASE, designPath } from '@/lib/site';
@@ -11,7 +10,6 @@ import { BASE, designPath } from '@/lib/site';
 import { DESIGNS } from './designs/catalog';
 import { Demo } from './designs/demos';
 import { GalleryStage } from './GalleryPicker';
-import { WhenVisible } from './WhenVisible';
 
 function scrollBehavior(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -291,34 +289,5 @@ export function DesignsGallery() {
         <RecipeSource key={`source-${example.id}`} id={example.id} />
       )}
     </div>
-  );
-}
-
-export function DesignsSection() {
-  return (
-    <section
-      id="designs"
-      className={styles.designsSection}
-      aria-labelledby="designs-title"
-    >
-      <div className={styles.designsContent}>
-        <h2 id="designs-title" className={home.sectionTitle}>
-          Dress it for any app
-        </h2>
-        <p className={home.sectionText}>
-          Twenty-five complete designs, all running on the same picker. Take the
-          code for the one you like in plain CSS, Tailwind, shadcn/ui, CSS
-          Modules, Emotion, styled-components or MUI.
-        </p>
-        <WhenVisible minHeight={760}>
-          <DesignsGallery />
-        </WhenVisible>
-        <p className={home.sectionText}>
-          <a href={`${BASE}/designs/`}>
-            All {DESIGNS.length} designs, each with its own page
-          </a>
-        </p>
-      </div>
-    </section>
   );
 }

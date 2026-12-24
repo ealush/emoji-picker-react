@@ -453,6 +453,21 @@ test('every section link has a target and marks the section in view', async ({
   await expect(page.locator('footer')).toContainText(version);
 });
 
+for (const width of [320, 390, 768, 1440])
+  test(`the design gallery arrives without moving the page at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./', { waitUntil: 'networkidle' });
+    const space = page.locator('#designs h2 ~ div').first();
+    const height = async () => (await space.boundingBox())!.height;
+    const reserved = await height();
+    await space.scrollIntoViewIfNeeded();
+    await expect(space.getByRole('tab').first()).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(Math.abs((await height()) - reserved)).toBeLessThanOrEqual(30);
+  });
+
 test('picking an emoji shows what onEmojiClick receives', async ({ page }) => {
   await page.goto('./');
   const hero = page.locator('#top');
@@ -843,5 +858,50 @@ test.describe('design pages', () => {
         path,
       ).toBeLessThanOrEqual(0);
     }
+  });
+});
+
+test.describe('homepage paths', () => {
+  for (const [width, height] of [
+    [1440, 1000],
+    [390, 844],
+  ])
+    test(`ready-made and headless are both above the fold at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('./');
+      for (const name of [/^Ready-made/, /^Headless/]) {
+        const box = await page
+          .locator('label')
+          .filter({ has: page.getByRole('radio', { name }) })
+          .boundingBox();
+        expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+      }
+    });
+
+  test('the headless demo loads on demand, by keyboard, and picks', async ({
+    page,
+  }) => {
+    const scripts: string[] = [];
+    page.on('request', (request) => {
+      if (request.resourceType() === 'script') scripts.push(request.url());
+    });
+    await page.goto('./', { waitUntil: 'networkidle' });
+    const hero = page.locator('#top');
+    await expect(page.getByRole('radio', { name: /Composer/ })).toHaveCount(0);
+    const before = scripts.length;
+    await hero.getByRole('radio', { name: /^Ready-made/ }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(hero.getByRole('radio', { name: /^Headless/ })).toBeChecked();
+    await hero
+      .getByRole('gridcell', { name: 'winking face', exact: true })
+      .click();
+    await expect(hero.locator('pre').last()).toContainText("unified: '1f609'");
+    expect(scripts.length).toBeGreaterThan(before);
+    await hero.getByText('The code of this picker').click();
+    await expect(hero.getByLabel('Headless picker source')).toContainText(
+      'export default function HeadlessExample',
+    );
   });
 });
