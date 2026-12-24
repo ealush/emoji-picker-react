@@ -580,9 +580,9 @@ with custom image emoji, recents, category navigation and reactions built in.
 | Compact reactions bar with expansion | Built in | App-owned | App-owned | App-owned |
 | Standalone emoji search API | Framework-free `/data` entry | `SearchIndex` | Metadata lookup only | Browser `Database` API |
 | Persistent dataset cache | Remote cache policy is app-owned | Remote cache policy is app-owned | Built-in localStorage cache | Built-in IndexedDB cache |
-| JavaScript, min+brotli | 67.5 kB with bundled data; 41 kB with `/cdn` | 24 kB | 8 kB, unstyled | 12 kB |
+| JavaScript, min+brotli | 67.6 kB with bundled data; 41 kB with `/cdn` | 24 kB | 8 kB, unstyled | 12 kB |
 | Default data download, brotli | None (bundled), or 28 kB with `/cdn`, version-pinned | 58 kB, `@latest` | 68 kB, `@latest` | 55 kB |
-| First visit, JavaScript + data | 67.5 kB | 81.6 kB | 76.4 kB, plus your CSS | 67.5 kB |
+| First visit, JavaScript + data | 67.6 kB | 81.6 kB | 76.4 kB, plus your CSS | 67.5 kB |
 
 “App-owned” means the application implements the feature. Custom renderers and
 data resolvers can extend the supplied behavior. Bundled data in
@@ -1014,7 +1014,7 @@ Native-glyph detection is heuristic in every picker; see v5's
 ## Download size
 
 **Measured December 24, 2026.** Counting JavaScript plus data, a first visit to
-emoji-picker-react's default entry downloads 67.5 kB, with no request to a third
+emoji-picker-react's default entry downloads 67.6 kB, with no request to a third
 party: level with emoji-picker-element, less than Frimousse and Emoji Mart. The
 other three ship less JavaScript and then fetch a dataset; emoji-picker-react's
 own is the smallest of the four. Frimousse's figure also leaves out the CSS an
@@ -1022,7 +1022,7 @@ unstyled picker needs.
 
 | Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
 | --- | --- | --- | --- | --- |
-| emoji-picker-react v5, main entry | 67.5 kB | None: English is bundled | — | 67.5 kB |
+| emoji-picker-react v5, main entry | 67.6 kB | None: English is bundled | — | 67.6 kB |
 | emoji-picker-react v5, `/cdn` entry | 41.1 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.mjs` on jsDelivr | 27.9 kB | 69.0 kB |
 | [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.1 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.6 kB |
 | [Frimousse][frimousse-readme] 0.4.0 | 8.3 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.4 kB, plus your CSS |
@@ -2284,7 +2284,7 @@ const loadFrench = () => import('emoji-picker-react/data/emojis-fr');
 ```
 
 - The default `emoji-picker-react` entry bundles the English dataset and is always synchronous.
-- The `emoji-picker-react/cdn` entry is the same picker, with the same exports, without the dataset in its module graph: about 40 kB of JavaScript min+brotli against about 66 kB for the default entry (`npm run size`), 40% less. The dataset itself is about 28 kB brotli (81 kB raw), so a first visit downloads about the same in total (69 kB against 67.5 kB); what changes is that the app bundle is smaller, the data loads only when a picker renders, and the browser caches it apart from the app. See the [download size comparison](./COMPARISON.md#download-size).
+- The `emoji-picker-react/cdn` entry is the same picker, with the same exports, without the dataset in its module graph: about 40 kB of JavaScript min+brotli against about 66 kB for the default entry (`npm run size`), 40% less. The dataset itself is about 28 kB brotli (81 kB raw), so a first visit downloads about the same in total (69 kB against 67.6 kB); what changes is that the app bundle is smaller, the data loads only when a picker renders, and the browser caches it apart from the app. See the [download size comparison](./COMPARISON.md#download-size).
   - **Default.** Without `emojiData` a `/cdn` picker fetches `https://cdn.jsdelivr.net/npm/emoji-picker-react@<installed version>/dist/data/emojis-en.mjs`, reads the dataset from it as JSON (the file is never executed, so `script-src` does not apply), and validates it like any loader result. Every `/cdn` picker on the page shares that one request, and later ones render synchronously from its result. Unmounting one picker never cancels a request another is waiting on.
   - **Failures.** An HTTP error, a network error or no response within 15 seconds shows `LoadError`; retry requests again.
   - **Other entries are unaffected.** The default is chosen per entry, not registered globally: importing `/cdn` changes nothing for pickers from the main entry or `/primitives`, and importing them changes nothing for `/cdn` pickers, in any import or render order. An explicit `emojiData` always wins.

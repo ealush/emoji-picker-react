@@ -18,9 +18,9 @@ export const SIZES: {
   },
   {
     name: 'emoji-picker-react',
-    js: 67.5,
+    js: 67.6,
     data: 0,
-    total: 67.5,
+    total: 67.6,
     note: 'Data included, no request',
     own: true,
   },

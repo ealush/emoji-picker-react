@@ -56,7 +56,7 @@ Native-glyph detection is heuristic in every picker; see v5's
 ## Download size
 
 **Measured December 24, 2026.** Counting JavaScript plus data, a first visit to
-emoji-picker-react's default entry downloads 67.5 kB, with no request to a third
+emoji-picker-react's default entry downloads 67.6 kB, with no request to a third
 party: level with emoji-picker-element, less than Frimousse and Emoji Mart. The
 other three ship less JavaScript and then fetch a dataset; emoji-picker-react's
 own is the smallest of the four. Frimousse's figure also leaves out the CSS an
@@ -64,7 +64,7 @@ unstyled picker needs.
 
 | Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
 | --- | --- | --- | --- | --- |
-| emoji-picker-react v5, main entry | 67.5 kB | None: English is bundled | — | 67.5 kB |
+| emoji-picker-react v5, main entry | 67.6 kB | None: English is bundled | — | 67.6 kB |
 | emoji-picker-react v5, `/cdn` entry | 41.1 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.mjs` on jsDelivr | 27.9 kB | 69.0 kB |
 | [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.1 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.6 kB |
 | [Frimousse][frimousse-readme] 0.4.0 | 8.3 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.4 kB, plus your CSS |
