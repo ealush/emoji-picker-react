@@ -1,16 +1,51 @@
 # Emoji Picker React
 
-**Batteries included. Or BYOD — bring your own design.**
-
-One emoji-picker engine, with two ways to build your UI: use the complete picker, or bring your own design, design language and design library.
-
-> **Batteries included:** `npm install emoji-picker-react` (or `npx shadcn@latest add` the [registry component](#quick-start)), render `<EmojiPicker />`, done — a complete, accessible, themed picker with search, categories, skin tones, recents and keyboard navigation. No CSS import, no configuration, no design work.
->
-> **BYOD (bring your own design):** pass `unstyled`, or compose your own layout from `emoji-picker-react/primitives`, and style it with whatever your app already uses — Tailwind, shadcn/ui, CSS Modules, Emotion, styled-components, MUI or plain CSS. Accessibility, keyboard navigation and virtualization stay built in.
+An emoji picker for React 16.8 and later. Use the finished component, or build your own from the same engine: search, keyboard navigation, virtualization, skin tones, recents and localization work either way.
 
 [![npm downloads](https://img.shields.io/npm/dm/emoji-picker-react.svg)](https://www.npmjs.com/package/emoji-picker-react)
 
-**[Live demo](https://ealush.com/emoji-picker-react)** · **[Quick start](#quick-start)** · **[Props](PROPS.md)** · **[Compare pickers](#compare-emoji-pickers)** · **[BYOD](#byod-bring-your-own-design)** · **[Common tasks](#common-tasks)** · **[For AI assistants](#for-ai-assistants)** · **[Report a bug](https://github.com/ealush/emoji-picker-react/issues)** · **[Sponsor](https://github.com/sponsors/ealush)**
+**[Live demo](https://ealush.com/emoji-picker-react)** · **[Ready-made](#ready-made)** · **[Headless](#headless-your-own-ui)** · **[Props](PROPS.md)** · **[Compare pickers](#compare-emoji-pickers)** · **[BYOD](#byod-bring-your-own-design)** · **[Common tasks](#common-tasks)** · **[For AI assistants](#for-ai-assistants)** · **[Report a bug](https://github.com/ealush/emoji-picker-react/issues)** · **[Sponsor](https://github.com/sponsors/ealush)**
+
+```bash
+npm install emoji-picker-react
+```
+
+## Ready-made
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+
+export function App() {
+  return <EmojiPicker onEmojiClick={(data) => console.log(data.emoji)} />;
+}
+```
+
+A complete, themed picker. No stylesheet to import.
+
+## Headless: your own UI
+
+```tsx check
+import * as React from 'react';
+import * as Picker from 'emoji-picker-react/primitives';
+
+export function EmojiMenu({ insert }: { insert: (emoji: string) => void }) {
+  return (
+    <Picker.Root style={{ height: 400 }} onEmojiClick={(e) => insert(e.emoji)}>
+      <Picker.Search />
+      <Picker.CategoryNav />
+      <Picker.Viewport>
+        <Picker.List />
+        <Picker.Empty />
+        <Picker.Loading />
+        <Picker.LoadError />
+      </Picker.Viewport>
+    </Picker.Root>
+  );
+}
+```
+
+You lay out the parts and style them with your own CSS or styling library. Add `appearance="default"` to `Root` to start from the built-in look. Give `Root` a height so the list can scroll.
 
 <table>
 <tr>
@@ -25,9 +60,13 @@ One emoji-picker engine, with two ways to build your UI: use the complete picker
 
 ## Quick start
 
-```bash
-npm install emoji-picker-react
+Both paths above come from that one install. `onEmojiClick` receives an `EmojiClickData` object (`emoji`, `unified`, `names`, `imageUrl`, `activeSkinTone`, …) and the event.
+
+```jsx
+<EmojiPicker colorScheme="dark" width={320} height={400} previewConfig={{ showPreview: false }} />
 ```
+
+See [PROPS.md](PROPS.md) for every prop.
 
 Using shadcn/ui? Add the registry component instead. It installs the package and renders with your theme tokens (`bg-popover`, `bg-accent`, `border-input`), so light, dark and custom themes follow automatically:
 
@@ -38,24 +77,6 @@ npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-picker.json
 Then `import { EmojiPicker } from '@/components/ui/emoji-picker'` and wrap it in your Popover ([setup and focus behavior](docs/v5/ADOPTION.md#shadcn-registry)).
 
 Requires **React 16.8 or later** and **Node 18 or later** in your build toolchain. (Contributors to this repository use Node 24; see [CONTRIBUTING.md](CONTRIBUTING.md).)
-
-```jsx
-import EmojiPicker from 'emoji-picker-react';
-
-function App() {
-  return (
-    <EmojiPicker onEmojiClick={(emojiData) => console.log(emojiData.emoji)} />
-  );
-}
-```
-
-That is the whole setup. `onEmojiClick` receives an `EmojiClickData` object (`emoji`, `unified`, `names`, `imageUrl`, `activeSkinTone`, …) and the event.
-
-```jsx
-<EmojiPicker colorScheme="dark" width={320} height={400} previewConfig={{ showPreview: false }} />
-```
-
-See [PROPS.md](PROPS.md) for every prop.
 
 ### Without the bundled dataset: `emoji-picker-react/cdn`
 
@@ -419,7 +440,7 @@ searchEmojis('sourire', { emojiData: fr }); // locale dataset
 getEmojiByUnified('1f600'); // { unified: '1f600', emoji: '😀', name: 'grinning face', names, variations, addedIn }
 ```
 
-Both work without React (including in Server Components) and return immutable records. Results follow dataset order and skip picker-only filters such as `hiddenEmojis`, `emojiVersion` and custom emojis. See the [data API contract](docs/v5/DATA_API.md).
+Both work without React (including in Server Components) and return immutable records. Results follow dataset order and skip picker-only filters such as `hiddenEmojis`, `emojiVersion` and custom emojis. In 5.5.0 and later, `searchEmojis(query, { order: 'relevance' })` from `emoji-picker-react/data` lists matches in the picker's order instead. See the [data API contract](docs/v5/DATA_API.md).
 
 ## Internationalization
 
