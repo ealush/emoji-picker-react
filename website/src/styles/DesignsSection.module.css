@@ -296,3 +296,27 @@ a.actionButton {
     transform: none;
   }
 }
+
+/* The lazy gallery's height at each width, so that nothing below it moves
+   when it arrives and section links land where they point. */
+.gallerySpace {
+  min-height: 1100px;
+}
+
+@media (min-width: 350px) {
+  .gallerySpace {
+    min-height: 1076px;
+  }
+}
+
+@media (min-width: 700px) {
+  .gallerySpace {
+    min-height: 1023px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .gallerySpace {
+    min-height: 991px;
+  }
+}

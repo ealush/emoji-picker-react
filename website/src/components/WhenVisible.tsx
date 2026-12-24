@@ -9,10 +9,14 @@ export function WhenVisible({
   children,
   className,
   minHeight,
+  rootMargin = '300px',
 }: {
   children: React.ReactNode;
   className?: string;
-  minHeight: number;
+  /** Omit when `className` reserves the height. */
+  minHeight?: number;
+  /** How far ahead of the screen to mount. */
+  rootMargin?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -24,11 +28,11 @@ export function WhenVisible({
     }
     const observer = new IntersectionObserver(
       (entries) => entries.some((e) => e.isIntersecting) && setVisible(true),
-      { rootMargin: '300px' },
+      { rootMargin },
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [visible]);
+  }, [visible, rootMargin]);
   return (
     <div ref={ref} className={className} style={{ minHeight }}>
       {visible && children}
