@@ -21,6 +21,36 @@ names in `emojibase-data`. Read the counts from the builder's output.
 - The package ships no Hebrew or Arabic dataset. Those queries run against
   English, and separately against names from CLDR that an app passes itself.
 
+## Run it
+
+```sh
+npx tsx test/search-quality/evaluate.ts
+```
+
+This scores the development split only. Add `--held-out` once, for a finished
+change; the file's header lists the other options.
+
+## How each engine is run
+
+All run in Node, unrendered. Latency is not comparable.
+
+- `epr-picker`: `searchEmojis` with `order: 'relevance'`, held equal to the
+  rendered picker by tests; a mirror of the picker for custom emojis.
+- `emoji-mart` 5.6.0 with `@emoji-mart/data` 1.2.1: its `SearchIndex.search`.
+  English only. `set: 'twitter'`, because Node cannot detect glyphs and the
+  native set would drop every country flag. Each custom name is split into one
+  keyword per word.
+- `emoji-picker-element` 1.30.2: its `Database.getEmojiBySearchQuery`, not its
+  picker element, with `emoji-picker-element-data` 1.9.0 (emojibase, one file
+  per locale, English when a locale is absent). Files are served by a stubbed
+  `fetch` into `fake-indexeddb`. Custom names are passed as shortcodes. The
+  query is trimmed, and a blank one counts as the full list.
+- `frimousse (filter restated)`: **not the library itself.** Frimousse 0.4.0
+  exposes no search function, so its component's filter is restated here (label
+  match 10, each matching tag 1) over this repository's `emojibase-data`,
+  without the component group. No custom emojis. Treat every number beside it
+  as indicative.
+
 ## Versions
 
 - 2: after an independent audit of version 1. Corrected expectations for
