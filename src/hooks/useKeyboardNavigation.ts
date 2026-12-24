@@ -107,11 +107,30 @@ export function useKeyboardNavigation() {
   // A controlled parent may not have accepted what the input shows yet.
   const [displayed] = useSearchDisplayState();
   const pendingPick = useRef<string | null>(null);
+  // Whether the pending first result is selected (Enter) or only focused
+  // (ArrowDown).
+  const pendingClick = useRef(false);
   const pickEmoji = (emoji: HTMLElement | null) => {
     pendingPick.current = null;
-    if (!keepSearchFocus) focusElement(emoji);
-    emoji?.click();
+    // A held ArrowDown only reaches here with keepSearchFocus when its
+    // highlight engine failed to load: then it navigates as without it.
+    if (!keepSearchFocus || !pendingClick.current) {
+      // The focus lands a frame later: not if the user has moved or typed on.
+      const input = SearchInputRef.current!;
+      const root = input.getRootNode() as Document;
+      const typed = input.value;
+      focusElement(
+        emoji,
+        () => root.activeElement === input && input.value === typed,
+      );
+    }
+    if (pendingClick.current) emoji?.click();
   };
+  // Whether the grid shows the results of what the input shows.
+  const settled = () =>
+    [searchValue, displayed].every(
+      (value) => normalizeQuery(value) === searchTerm,
+    );
   const selectFirstResult = () => {
     const query = pendingPick.current;
     const generation = registry.currentGeneration();
@@ -200,6 +219,14 @@ export function useKeyboardNavigation() {
   // the input (the tones, when they sit in Search). Up/Down leave for the
   // part above or below it.
   const leaveSearch = (event: KeyboardEvent, key: string) => {
+    // The grid still shows an earlier query: its cells are about to be
+    // replaced, and focus on one would fall to <body>. Wait for the results.
+    if (event.key === 'ArrowDown' && !settled()) {
+      event.preventDefault();
+      pendingPick.current = displayed;
+      pendingClick.current = false;
+      return;
+    }
     const sideways = key === 'ArrowLeft' || key === 'ArrowRight';
     if (sideways && !caretAtEdge(SearchInputRef.current, key === 'ArrowRight'))
       return;
@@ -225,11 +252,8 @@ export function useKeyboardNavigation() {
   // highlighted one, without moving focus.
   const selectFromSearch = () => {
     // Remember fast Enter while the input is ahead of the debounced grid.
-    if (
-      ![searchValue, displayed].every(
-        (value) => normalizeQuery(value) === searchTerm,
-      )
-    ) {
+    pendingClick.current = true;
+    if (!settled()) {
       pendingPick.current = displayed;
       return;
     }
