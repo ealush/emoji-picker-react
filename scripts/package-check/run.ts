@@ -19,6 +19,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 // when they are not already installed.
 import { compileFixture } from '../compileFixture.js';
 
+import { checkCapabilities } from './capabilities.js';
 import { assertStylingFree } from './stylingFree.js';
 import type { SpawnSyncOptions } from 'node:child_process';
 import { spawnSync } from 'node:child_process';
@@ -146,6 +147,7 @@ function main() {
   sh('node', [join(scratch, 'consumer-check.cjs')], { cwd: scratch });
   sh('node', [join(scratch, 'consumer-check.mjs')], { cwd: scratch });
 
+  checkCapabilities(scratch);
   assertStylingFree(readFileSync(join(repoRoot, 'src', 'data.ts'), 'utf8'));
 
   // Package-shape validators on the tarball itself.
