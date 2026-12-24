@@ -10,7 +10,7 @@ import {
 } from '../scripts/package-check/verifyReleaseArtifact';
 
 const pin = (version: string) =>
-  `fetch("https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json")`;
+  `fetch("https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.mjs")`;
 
 let root: string | undefined;
 function pkg(files: Record<string, string>, version = '1.2.3') {

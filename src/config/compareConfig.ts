@@ -58,11 +58,6 @@ const KEY_COMPARATORS: Record<string, ValueComparator> = {
       prev as UserCategoryConfig | undefined,
       next as UserCategoryConfig | undefined,
     ),
-  suggestedEmojis: (prev, next) =>
-    suggestedEmojisEqual(
-      prev as string[] | undefined,
-      next as string[] | undefined,
-    ),
   emojiData: identityOnly,
   style: identityOnly,
 };
@@ -119,24 +114,6 @@ function shallowObjectEqual(
 }
 
 /**
- * Element-wise equality for caller-defined suggestions. Compared by value
- * (not identity) so inline literals with equal contents don't rebuild the
- * merged configuration on every parent render.
- */
-function suggestedEmojisEqual(
-  prev: string[] | undefined,
-  next: string[] | undefined,
-): boolean {
-  if (prev === next) {
-    return true;
-  }
-  if (!prev || !next || prev.length !== next.length) {
-    return false;
-  }
-  return prev.every((entry, index) => entry === next[index]);
-}
-
-/**
  * Structural content equality for custom emojis. Length alone misses
  * regroups and swaps, which would leave merged categories, search, and
  * sections stale. Fields are compared element-wise (never serialized
@@ -152,8 +129,7 @@ function customEmojisEqual(prev: CustomEmoji[], next: CustomEmoji[]): boolean {
       emoji.id === other.id &&
       (emoji.group ?? '') === (other.group ?? '') &&
       emoji.imgUrl === other.imgUrl &&
-      emoji.names.length === other.names.length &&
-      emoji.names.every((name, nameIndex) => name === other.names[nameIndex])
+      shallowArrayEqual(emoji.names, other.names)
     );
   });
 }

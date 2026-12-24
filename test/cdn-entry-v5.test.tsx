@@ -14,6 +14,8 @@ import EmojiPicker, {
 } from '../src/cdn';
 import { CDN_TIMEOUT_MS, fetchEmojiData } from '../src/cdn/cdnEmojiData';
 
+import { localeModule } from './support/fakeCdn';
+
 const grinning = (container: HTMLElement) =>
   container.querySelector('button[data-epr-unified="1f600"]');
 const part = (container: HTMLElement, name: string) =>
@@ -23,13 +25,8 @@ async function english() {
   return (await import('../src/data/emojis-en')).default;
 }
 
-function respond(body: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { 'content-type': 'application/json' },
-    }),
-  );
+function respond(body: string, status = 200) {
+  return Promise.resolve(new Response(body, { status }));
 }
 
 const { version } = JSON.parse(
@@ -57,7 +54,7 @@ describe('emoji-picker-react/cdn', () => {
 
   it('fetches the English dataset from the CDN when emojiData is omitted', async () => {
     const data = await english();
-    const fetch = vi.fn(() => respond(data));
+    const fetch = vi.fn(() => respond(localeModule(data)));
     vi.stubGlobal('fetch', fetch);
     expect(getRegisteredDefaultEmojiData()).toBeNull();
     expect(emojiByUnified('1f600')).toBeUndefined();
@@ -71,7 +68,7 @@ describe('emoji-picker-react/cdn', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(String((fetch.mock.calls[0] as unknown[])[0])).toMatch(
       new RegExp(
-        `^https://cdn\\.jsdelivr\\.net/npm/emoji-picker-react@${version.replace(/\./g, '\\.')}/dist/data/emojis-en\\.json$`,
+        `^https://cdn\\.jsdelivr\\.net/npm/emoji-picker-react@${version.replace(/\./g, '\\.')}/dist/data/emojis-en\\.mjs$`,
       ),
     );
     // The fetched dataset stays the CDN entry's own: it never becomes the
@@ -90,8 +87,8 @@ describe('emoji-picker-react/cdn', () => {
     const data = await english();
     const fetch = vi
       .fn()
-      .mockImplementationOnce(() => respond({}, 503))
-      .mockImplementation(() => respond(data));
+      .mockImplementationOnce(() => respond('', 503))
+      .mockImplementation(() => respond(localeModule(data)));
     vi.stubGlobal('fetch', fetch);
 
     const { container } = render(
@@ -111,7 +108,7 @@ describe('emoji-picker-react/cdn', () => {
   it('rejects a fetched payload that is not a dataset', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => respond({ hello: 'world' })),
+      vi.fn(() => respond('<!doctype html>\n{"hello":"world"}')),
     );
     const { container } = render(
       <EmojiPicker
@@ -129,11 +126,11 @@ describe('emoji-picker-react/cdn', () => {
     expect(cdnEmojiData('fr')).toBe(cdnEmojiData('fr'));
     expect(cdnEmojiData('fr')).not.toBe(cdnEmojiData('de'));
 
-    const fetch = vi.fn(() => respond({}));
+    const fetch = vi.fn(() => respond(''));
     vi.stubGlobal('fetch', fetch);
     await cdnEmojiData('fr')({}).catch(() => undefined);
     expect(String((fetch.mock.calls[0] as unknown[])[0])).toMatch(
-      /\/dist\/data\/emojis-fr\.json$/,
+      /\/dist\/data\/emojis-fr\.mjs$/,
     );
   });
 
@@ -168,7 +165,7 @@ describe('emoji-picker-react/cdn', () => {
     // After the /cdn default loaded too.
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => respond(await english())),
+      vi.fn(async () => respond(localeModule(await english()))),
     );
     const { cdnDefaultEmojiData } =
       await import('../src/cdn/cdnDefaultEmojiData');
@@ -184,7 +181,7 @@ describe('emoji-picker-react/cdn', () => {
     vi.resetModules();
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => respond(await english())),
+      vi.fn(async () => respond(localeModule(await english()))),
     );
     const { cdnDefaultEmojiData } =
       await import('../src/cdn/cdnDefaultEmojiData');

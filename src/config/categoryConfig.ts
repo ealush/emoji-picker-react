@@ -10,18 +10,20 @@ import { CustomEmoji } from './customEmojiConfig';
 
 export { Categories };
 
-const categoriesOrdered: Categories[] = [
-  Categories.SUGGESTED,
-  Categories.CUSTOM,
-  Categories.SMILEYS_PEOPLE,
-  Categories.ANIMALS_NATURE,
-  Categories.FOOD_DRINK,
-  Categories.TRAVEL_PLACES,
-  Categories.ACTIVITIES,
-  Categories.OBJECTS,
-  Categories.SYMBOLS,
-  Categories.FLAGS,
-];
+// In display order.
+const CATEGORY_NAMES: Record<Categories, string> = {
+  [Categories.SUGGESTED]: 'Frequently Used',
+  [Categories.CUSTOM]: 'Custom Emojis',
+  [Categories.SMILEYS_PEOPLE]: 'Smileys & People',
+  [Categories.ANIMALS_NATURE]: 'Animals & Nature',
+  [Categories.FOOD_DRINK]: 'Food & Drink',
+  [Categories.TRAVEL_PLACES]: 'Travel & Places',
+  [Categories.ACTIVITIES]: 'Activities',
+  [Categories.OBJECTS]: 'Objects',
+  [Categories.SYMBOLS]: 'Symbols',
+  [Categories.FLAGS]: 'Flags',
+};
+const categoriesOrdered = Object.keys(CATEGORY_NAMES) as Categories[];
 
 export const SuggestedRecent: CategoryConfig = {
   name: 'Recently Used',
@@ -77,48 +79,12 @@ export function customGroupFromCategoryConfig(
   return undefined;
 }
 
-const configByCategory: Record<Categories, CategoryConfig> = {
-  [Categories.SUGGESTED]: {
-    category: Categories.SUGGESTED,
-    name: 'Frequently Used',
-  },
-  [Categories.CUSTOM]: {
-    category: Categories.CUSTOM,
-    name: 'Custom Emojis',
-  },
-  [Categories.SMILEYS_PEOPLE]: {
-    category: Categories.SMILEYS_PEOPLE,
-    name: 'Smileys & People',
-  },
-  [Categories.ANIMALS_NATURE]: {
-    category: Categories.ANIMALS_NATURE,
-    name: 'Animals & Nature',
-  },
-  [Categories.FOOD_DRINK]: {
-    category: Categories.FOOD_DRINK,
-    name: 'Food & Drink',
-  },
-  [Categories.TRAVEL_PLACES]: {
-    category: Categories.TRAVEL_PLACES,
-    name: 'Travel & Places',
-  },
-  [Categories.ACTIVITIES]: {
-    category: Categories.ACTIVITIES,
-    name: 'Activities',
-  },
-  [Categories.OBJECTS]: {
-    category: Categories.OBJECTS,
-    name: 'Objects',
-  },
-  [Categories.SYMBOLS]: {
-    category: Categories.SYMBOLS,
-    name: 'Symbols',
-  },
-  [Categories.FLAGS]: {
-    category: Categories.FLAGS,
-    name: 'Flags',
-  },
-};
+const configByCategory = Object.fromEntries(
+  Object.entries(CATEGORY_NAMES).map(([category, name]) => [
+    category,
+    { category, name },
+  ]),
+) as Record<Categories, CategoryConfig>;
 
 export function baseCategoriesConfig(
   modifiers?: Record<Categories, CategoryConfig>,
@@ -184,13 +150,13 @@ export function mergeCategoriesConfig(
   const customInPlay =
     !userCategoriesConfig?.length ||
     userCategoriesConfig.some(
-      entry =>
+      (entry) =>
         entry === Categories.CUSTOM ||
         (typeof entry !== 'string' && entry.category === Categories.CUSTOM),
     );
   const listedGroups = new Set(
     explicit
-      .map(entry => customGroupFromCategoryConfig(entry))
+      .map((entry) => customGroupFromCategoryConfig(entry))
       .filter((group): group is string => !!group),
   );
   const appended: CategoriesConfig = !customInPlay
@@ -198,12 +164,12 @@ export function mergeCategoriesConfig(
     : Array.from(
         new Set(
           customEmojis
-            .map(emoji => emoji.group)
+            .map((emoji) => emoji.group)
             .filter((group): group is string => !!group),
         ),
       )
-        .filter(group => !listedGroups.has(group))
-        .map(group => ({
+        .filter((group) => !listedGroups.has(group))
+        .map((group) => ({
           category: Categories.CUSTOM,
           name: group,
           group,
@@ -212,7 +178,7 @@ export function mergeCategoriesConfig(
   // Collapse duplicate entries (same identity twice renders the same
   // section twice under one React key); first occurrence wins.
   const seen = new Set<string>();
-  return explicit.concat(appended).filter(entry => {
+  return explicit.concat(appended).filter((entry) => {
     const id = categoryIdFromCategoryConfig(entry);
     if (seen.has(id)) {
       return false;

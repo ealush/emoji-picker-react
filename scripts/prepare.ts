@@ -14,7 +14,7 @@
  *    e. Rank emojis by usage (`p`, see popularity.ts).
  *    f. Write the output to `src/data/emojis-<lang>.ts`.
  * 3. For English ('en'), also update `src/data/emojis.ts` as the default export
- *    (with compact skin-tone variations, see compactVariations.ts).
+ *    (packed, see packDataset.ts).
  */
 
 import { join } from 'path';
@@ -106,7 +106,7 @@ import {
   internalCategoryNames,
   keys,
 } from './constants';
-import { compactVariations } from './compactVariations';
+import { packDataset } from './packDataset';
 import { orderNames } from './emojiNames';
 import { assignPopularity, UsageRanking } from './popularity';
 
@@ -394,10 +394,10 @@ export default data;`;
   // If English, write the default file for backward compatibility or main entry
   if (lang === 'en') {
     writeJSONSync('./src/data/emojis.json', data, 'utf8');
-    // Rule-shaped variation lists are stored compactly and restored on load.
+    // Stored packed and restored on load (see packDataset.ts).
     writeFileSync(
       './src/data/emojis.ts',
-      `import { expandVariations } from './expandVariations';\nexport default expandVariations(${JSON.stringify(compactVariations(data))});`,
+      `import { unpackDataset } from './unpackDataset';\nexport default unpackDataset(${JSON.stringify(packDataset(data))});`,
       'utf8',
     );
   }

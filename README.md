@@ -50,11 +50,11 @@ That is the whole setup. `onEmojiClick` receives an `EmojiClickData` object (`em
 
 See [PROPS.md](PROPS.md) for every prop.
 
-### About half the JavaScript: `emoji-picker-react/cdn`
+### Without the bundled dataset: `emoji-picker-react/cdn`
 
-`emoji-picker-react/cdn` is the same full `<EmojiPicker />`, with the same props, features and exports, minus the bundled emoji dataset. It ships **about 40 kB of JavaScript instead of about 75 kB** (min+brotli, React excluded; `npm run size`), 47% less code for your bundle to download and parse.
+`emoji-picker-react/cdn` is the same full `<EmojiPicker />`, with the same props, features and exports, minus the bundled emoji dataset. It ships **about 40 kB of JavaScript instead of about 66 kB** (min+brotli, React excluded; `npm run size`), 40% less code for your bundle to download and parse.
 
-The dataset (about 38 kB brotli) is fetched from jsDelivr after the picker mounts, pinned to the version you installed, and cached by the browser apart from your app bundle. On a first visit the two downloads add up to about the same as the default entry; the gain is a smaller app bundle, a dataset that loads only when a picker renders, and a cache that survives your app's deploys.
+The dataset (about 28 kB brotli) is fetched from jsDelivr after the picker mounts, pinned to the version you installed, and cached by the browser apart from your app bundle. On a first visit the two downloads add up to about the same as the default entry (69 kB against 67.5 kB); the gain is a smaller app bundle, a dataset that loads only when a picker renders, and a cache that survives your app's deploys.
 
 ```tsx check
 import * as React from 'react';
@@ -80,7 +80,7 @@ The picker shows its loading state until the dataset arrives, and a retry button
 
 ## Offline, CSP-safe, no CDN
 
-- **No third-party requests.** Emoji data for 28 languages ships in the package and native emoji are the default, so the picker never contacts a CDN. (The opt-in [`/cdn`](#about-half-the-javascript-emoji-picker-reactcdn) entry fetches its dataset from jsDelivr, unless you pass `emojiData` as an object or a self-hosted loader; `cdnEmojiData(locale)` also loads from jsDelivr.) A dataset the primitives entry defers is a chunk your bundler serves from your own origin. Image styles (Apple, Google, Facebook, Twitter) load from jsDelivr unless [`getEmojiUrl`](PROPS.md) points at your own host.
+- **No third-party requests.** Emoji data for 28 languages ships in the package and native emoji are the default, so the picker never contacts a CDN. (The opt-in [`/cdn`](#without-the-bundled-dataset-emoji-picker-reactcdn) entry fetches its dataset from jsDelivr, unless you pass `emojiData` as an object or a self-hosted loader; `cdnEmojiData(locale)` also loads from jsDelivr.) A dataset the primitives entry defers is a chunk your bundler serves from your own origin. Image styles (Apple, Google, Facebook, Twitter) load from jsDelivr unless [`getEmojiUrl`](PROPS.md) points at your own host.
 - **Strict Content Security Policy.** Styles are injected once per document; pass your policy's [`nonce`](CUSTOMIZATION.md) and nothing needs `'unsafe-inline'`.
 - **Coming from emoji-mart?** No `@emoji-mart/data` to bundle by hand, React 19 support and a `nonce`: see [Migrating from emoji-mart](docs/v5/MIGRATING_FROM_EMOJI_MART.md).
 - **Tested as installed.** Every pull request installs the packed tarball into fresh Vite, CommonJS and shadcn/ui apps, serves them under a strict CSP, and fails on any third-party request or CSP violation ([`playwright/packed-consumer.spec.ts`](playwright/packed-consumer.spec.ts)).
@@ -117,8 +117,9 @@ with custom image emoji, recents, category navigation and reactions built in.
 | Compact reactions bar with expansion | Built in | App-owned | App-owned | App-owned |
 | Standalone emoji search API | Framework-free `/data` entry | `SearchIndex` | Metadata lookup only | Browser `Database` API |
 | Persistent dataset cache | Remote cache policy is app-owned | Remote cache policy is app-owned | Built-in localStorage cache | Built-in IndexedDB cache |
-| JavaScript, min+brotli | 76 kB with bundled data; 41 kB with `/cdn` | 24 kB | 8 kB, unstyled | 12 kB |
-| Default data download, brotli | None (bundled), or 38 kB with `/cdn`, version-pinned | 58 kB, `@latest` | 68 kB, `@latest` | 55 kB |
+| JavaScript, min+brotli | 67.5 kB with bundled data; 41 kB with `/cdn` | 24 kB | 8 kB, unstyled | 12 kB |
+| Default data download, brotli | None (bundled), or 28 kB with `/cdn`, version-pinned | 58 kB, `@latest` | 68 kB, `@latest` | 55 kB |
+| First visit, JavaScript + data | 67.5 kB | 81.6 kB | 76.4 kB, plus your CSS | 67.5 kB |
 
 “App-owned” means the application implements the feature. Custom renderers and
 data resolvers can extend the supplied behavior. Bundled data in

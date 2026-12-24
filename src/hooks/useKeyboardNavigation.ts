@@ -353,16 +353,11 @@ export function useKeyboardNavigation() {
         });
       return;
     }
-    switch (key) {
-      case ' ':
-        // With no menu to open, Space is the button's own: it selects.
-        if (variationsDisabled) break;
-        event.preventDefault();
-        setVariationPicker(event.target as HTMLElement);
-        break;
-      default:
-        onType(event);
-        break;
+    // With no menu to open, Space is the button's own: it selects.
+    if (key !== ' ') onType(event);
+    else if (!variationsDisabled) {
+      event.preventDefault();
+      setVariationPicker(event.target as HTMLElement);
     }
   };
   const [composing] = useSearchComposingState();

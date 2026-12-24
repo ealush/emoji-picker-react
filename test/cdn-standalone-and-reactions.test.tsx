@@ -40,7 +40,7 @@ describe('standalone <Emoji /> from /cdn', () => {
     expect(image(view.container)).toBeNull();
     await vi.waitFor(() => expect(cdn.urls).toHaveLength(1));
     expect(cdn.urls[0]).toMatch(
-      /emoji-picker-react@[^/]+\/dist\/data\/emojis-en\.json$/,
+      /emoji-picker-react@[^/]+\/dist\/data\/emojis-en\.mjs$/,
     );
 
     await cdn.release();

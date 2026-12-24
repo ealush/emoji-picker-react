@@ -317,17 +317,21 @@ check('CDN entry ships no dataset and fetches its own version', async () => {
   globalThis.fetch = ((url: string) => {
     requested.push(String(url));
     return Promise.resolve(
-      new Response(read('dist/data/emojis-en.json'), { status: 200 }),
+      new Response(read('dist/data/emojis-en.mjs'), { status: 200 }),
     );
   }) as typeof fetch;
   try {
     const data = (await cdn.cdnEmojiData('en')({})) as EmojiData;
-    assert.ok(data.emojis && data.categories, 'fetched dataset shape');
+    assert.deepStrictEqual(
+      data,
+      JSON.parse(read('dist/data/emojis-en.json')),
+      'the fetched module restores the published JSON',
+    );
   } finally {
     globalThis.fetch = realFetch;
   }
   assert.deepStrictEqual(requested, [
-    `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.json`,
+    `https://cdn.jsdelivr.net/npm/emoji-picker-react@${version}/dist/data/emojis-en.mjs`,
   ]);
 });
 

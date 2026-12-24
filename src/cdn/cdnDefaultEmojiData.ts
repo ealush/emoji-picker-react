@@ -1,4 +1,4 @@
-// The `/cdn` picker's default dataset: this version's English JSON from
+// The `/cdn` picker's default dataset: this version's English dataset from
 // jsDelivr. Its state is its own. It never reads or writes the bundled
 // registry (src/data/defaultEmojiData.ts), so importing `/cdn` changes
 // nothing for pickers from other entries, and theirs nothing for it.

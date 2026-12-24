@@ -21,6 +21,7 @@ import {
   PickerDimensions,
   PickerLabels,
   PreviewConfig,
+  defined,
 } from './config';
 import { CustomEmoji } from './customEmojiConfig';
 import { useMutableConfig } from './mutableConfig';
@@ -46,25 +47,15 @@ export function useLabels(): PickerLabels {
     const legacyPlaceholder = [searchPlaceHolder, searchPlaceholder].find(
       (p) => p !== undefined && p !== DEFAULT_SEARCH_PLACEHOLDER,
     );
-    const resolved: PickerLabels = { ...DEFAULT_LABELS };
-    if (legacyPlaceholder !== undefined) {
-      resolved.searchPlaceholder = legacyPlaceholder;
-    }
-    if (searchLabel !== undefined) {
-      resolved.searchLabel = searchLabel;
-    }
-    if (searchClearButtonLabel !== undefined) {
-      resolved.searchClear = searchClearButtonLabel;
-    }
-    if (labels) {
-      for (const key of Object.keys(labels) as Array<keyof PickerLabels>) {
-        const value = labels[key];
-        if (value !== undefined) {
-          resolved[key] = value;
-        }
-      }
-    }
-    return resolved;
+    return {
+      ...DEFAULT_LABELS,
+      ...defined({
+        searchPlaceholder: legacyPlaceholder,
+        searchLabel,
+        searchClear: searchClearButtonLabel,
+      }),
+      ...defined(labels),
+    };
   }, [
     labels,
     searchPlaceHolder,
@@ -153,28 +144,12 @@ export function useOnEmojiClickConfig(
   const { current } = useMutableConfig();
   const [, setReactionsOpen] = useReactionsModeState();
 
-  if (mouseEventSource === MOUSE_EVENT_SOURCE.REACTIONS) {
-    return (...args) => {
-      const onReactionClick = current.onReactionClick;
-      if (onReactionClick) {
-        return onReactionClick(...args, {
-          collapseToReactions: () => {
-            setReactionsOpen(true);
-          },
-        });
-      }
-      const onEmojiClick = current.onEmojiClick || noop;
-      return onEmojiClick(...args, {
-        collapseToReactions: () => {
-          setReactionsOpen(true);
-        },
-      });
-    };
-  }
-
   return (...args) => {
-    const onEmojiClick = current.onEmojiClick || noop;
-    return onEmojiClick(...args, {
+    const handler =
+      (mouseEventSource === MOUSE_EVENT_SOURCE.REACTIONS &&
+        current.onReactionClick) ||
+      current.onEmojiClick;
+    handler?.(...args, {
       collapseToReactions: () => {
         setReactionsOpen(true);
       },
@@ -289,8 +264,6 @@ export function useSuggestedEmojisConfig(): string[] | undefined {
   return suggestedEmojis;
 }
 
-function noop() {}
-
 function getDimension(dimensionConfig: PickerDimensions): PickerDimensions {
   return typeof dimensionConfig === 'number'
     ? `${dimensionConfig}px`
@@ -301,14 +274,8 @@ export function formatSearchResultsLabel(
   labels: PickerLabels,
   searchResultsCount: number,
 ): string {
-  const hasResults = searchResultsCount > 0;
-  const isPlural = searchResultsCount > 1;
-
-  if (hasResults) {
-    return isPlural
-      ? labels.searchResultsMany.replace('%n', searchResultsCount.toString())
-      : labels.searchResultsOne;
-  }
-
-  return labels.searchResultsNone;
+  if (!searchResultsCount) return labels.searchResultsNone;
+  return searchResultsCount > 1
+    ? labels.searchResultsMany.replace('%n', `${searchResultsCount}`)
+    : labels.searchResultsOne;
 }

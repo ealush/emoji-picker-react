@@ -37,7 +37,7 @@ The table compares capabilities, not identical prop names or component trees.
 | Custom image emoji and named groups | Built in: `customEmojis` | Built in: `custom` categories | Custom data/cell rendering; no built-in image-emoji API | Built in: `customEmoji` categories |
 | Native and vendor image sets | Native, Apple, Google, Facebook, Twitter; URL override | Native, Apple, Google, Facebook, Twitter; spritesheet override | Native; other rendering through custom cells | Native/custom font; custom image emoji |
 | Compact reactions bar that expands to the picker | Built in; also composable with `Reactions` / `Panel` | App-owned | App-owned | App-owned |
-| Bundled or self-hosted data | Bundled by default; `/cdn` fetches version-pinned data from jsDelivr for about half the JavaScript; object input or async loader | Default CDN fetch when `data` is omitted; separate data package, object input or async loader | Default CDN; alternate URL or sync/async resolver | Fetch from configurable `dataSource` |
+| Bundled or self-hosted data | Bundled by default; `/cdn` fetches version-pinned data from jsDelivr for 40% less JavaScript; object input or async loader | Default CDN fetch when `data` is omitted; separate data package, object input or async loader | Default CDN; alternate URL or sync/async resolver | Fetch from configurable `dataSource` |
 | Custom loading and empty states | `Loading`, `Empty` | App-owned loading UI; configurable no-results appearance | `Loading`, `Empty` | Built-in loading/error messages via `i18n` |
 | Recoverable data-error UI | `LoadError`, retry hook, abortable loader | App-owned | App-owned | Built-in error message; no documented retry control |
 | Persistent emoji-dataset cache | Bundled data works offline; remote cache policy is app-owned | Bundled data works offline; remote cache policy is app-owned | Built-in localStorage cache/revalidation; `createEmojiDataCache` for custom data | Built-in IndexedDB cache/revalidation; IndexedDB required |
@@ -54,22 +54,25 @@ Native-glyph detection is heuristic in every picker; see v5's
 
 ## Download size
 
-**Measured December 16, 2026.** emoji-picker-react's `/cdn` entry ships about
-half the JavaScript of its default entry, and the smallest default dataset of
-the four libraries. On a first visit, JavaScript plus data comes to 67–82 kB for
-every setup except Frimousse, whose figure leaves out the CSS an unstyled picker
-needs.
+**Measured December 24, 2026.** Counting JavaScript plus data, a first visit to
+emoji-picker-react's default entry downloads 67.5 kB, with no request to a third
+party: level with emoji-picker-element, less than Frimousse and Emoji Mart. The
+other three ship less JavaScript and then fetch a dataset; emoji-picker-react's
+own is the smallest of the four. Frimousse's figure also leaves out the CSS an
+unstyled picker needs.
 
 | Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
 | --- | --- | --- | --- | --- |
-| emoji-picker-react v5, main entry | 76.5 kB | None: English is bundled | — | 76.5 kB |
-| emoji-picker-react v5, `/cdn` entry | 40.8 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.json` on jsDelivr | 38.4 kB | 79.1 kB |
+| emoji-picker-react v5, main entry | 67.5 kB | None: English is bundled | — | 67.5 kB |
+| emoji-picker-react v5, `/cdn` entry | 41.1 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.mjs` on jsDelivr | 27.9 kB | 69.0 kB |
 | [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.1 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.6 kB |
-| [Frimousse][frimousse-readme] 0.4.0 | 8.4 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.4 kB, plus your CSS |
+| [Frimousse][frimousse-readme] 0.4.0 | 8.3 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.4 kB, plus your CSS |
 | [emoji-picker-element][element-readme] 1.29.1 | 12.5 kB | `emoji-picker-element-data@^1/en/emojibase/data.json` on jsDelivr | 55.1 kB | 67.5 kB |
 
 What the figures include:
 
+- **Features.** The totals compare each library's default picker, not equal
+  feature sets; see the capability table above.
 - **Styles.** emoji-picker-react, Emoji Mart and emoji-picker-element include
   their styles in the JavaScript. Frimousse is unstyled, so an application adds
   its own CSS, which is not counted.

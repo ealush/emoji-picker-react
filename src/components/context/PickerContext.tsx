@@ -61,26 +61,13 @@ type ReactState<T> = [T, React.Dispatch<React.SetStateAction<T>>];
 // Memoize a state tuple on its state value alone. Setters from useState are
 // stable; debounced setters close over stable setState + timer ref, so any
 // captured instance behaves identically.
-function useSliceValue<T>(tuple: ReactState<T>): ReactState<T> {
+function useSliceValue<State, Set>(tuple: [State, Set]): [State, Set] {
   const [state, setState] = tuple;
-  // setState from useState is stable; the value intentionally re-memoizes on
-  // state changes only.
+  // Both setters used here (useState's and the debounced one: stable setState
+  // + timer ref) are stable; the value intentionally re-memoizes on state
+  // changes only.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return React.useMemo(() => [state, setState] as ReactState<T>, [state]);
-}
-
-function useDebouncedSliceValue<T>(
-  tuple: [T, (value: T) => Promise<T>],
-): [T, (value: T) => Promise<T>] {
-  const [state, setState] = tuple;
-  // The debounced setter is functionally stable (stable setState + timer
-  // ref), so capturing it alongside the state value is safe.
-
-  return React.useMemo(
-    () => [state, setState] as [T, (value: T) => Promise<T>],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state],
-  );
+  return React.useMemo(() => [state, setState], [state]);
 }
 
 export interface PickerServices {
@@ -414,8 +401,8 @@ export function PickerContextProvider({ children }: Props) {
     [],
   );
 
-  const searchTerm = useDebouncedSliceValue(useDebouncedState('', 100));
-  const suggestedUpdateState = useDebouncedSliceValue(
+  const searchTerm = useSliceValue(useDebouncedState('', 100));
+  const suggestedUpdateState = useSliceValue(
     useDebouncedState(Date.now(), 200),
   );
   const searchValue = React.useMemo(
