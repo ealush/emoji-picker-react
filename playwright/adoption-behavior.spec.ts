@@ -1502,3 +1502,133 @@ for (const id of [
     );
   });
 }
+
+// Every rendered cell used to be a Tab stop: hundreds of presses to get out.
+for (const id of [
+  'picker-emoji-styles--emoji-image-apple',
+  'picker-columns--primitive-columns',
+]) {
+  test(`the grid is one Tab stop: ${id}`, async ({ page }) => {
+    await page.goto(story(id));
+    await page.locator('.epr-body [role="gridcell"]').first().waitFor();
+    await page.locator('[data-epr-part="root"]').evaluate((root) => {
+      const button = document.createElement('button');
+      button.id = 'after';
+      button.textContent = 'after';
+      root.after(button);
+    });
+    const after = page.locator('#after');
+    const inGrid = () =>
+      page.evaluate(
+        () => document.activeElement?.getAttribute('role') === 'gridcell',
+      );
+    const focusedName = () =>
+      page.evaluate(() => document.activeElement!.getAttribute('aria-label'));
+    // The focused cell is inside the scroller's box.
+    const inView = () =>
+      page.evaluate(() => {
+        const cell = document.activeElement!.getBoundingClientRect();
+        const body = document
+          .querySelector('.epr-body')!
+          .getBoundingClientRect();
+        return cell.top >= body.top - 1 && cell.bottom <= body.bottom + 1;
+      });
+    const enterFromAfter = async () => {
+      await after.focus();
+      await page.keyboard.press('Shift+Tab');
+    };
+
+    // In: the first visible cell. Out: one press.
+    await enterFromAfter();
+    expect(await inGrid()).toBe(true);
+    await page.keyboard.press('Tab');
+    await expect(after).toBeFocused();
+
+    // Back to the cell last focused.
+    await enterFromAfter();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(100);
+    const last = await focusedName();
+    await page.keyboard.press('Tab');
+    await expect(after).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    expect(await focusedName()).toBe(last);
+    // And backwards out of the grid without bouncing.
+    await page.keyboard.press('Shift+Tab');
+    expect(await inGrid()).toBe(false);
+    await expect(page.locator('body')).not.toBeFocused();
+
+    // Scrolled far away: the remembered cell is unmounted.
+    await page.locator('.epr-body').evaluate((body) => (body.scrollTop = 5000));
+    await page.waitForTimeout(300);
+    await enterFromAfter();
+    expect(await inGrid()).toBe(true);
+    expect(await inView()).toBe(true);
+    expect(await focusedName()).not.toBe(last);
+    await page.keyboard.press('Tab');
+    await expect(after).toBeFocused();
+
+    // Searching replaces the cells.
+    await page.locator('[data-epr-part="search-input"]').fill('rocket');
+    // The results' own cell: "rocket" also sits in its category.
+    await expect(
+      page.locator(
+        '[data-epr-category="search"] [role="gridcell"][aria-label="rocket"]',
+      ),
+    ).toBeVisible();
+    await enterFromAfter();
+    expect(await inGrid()).toBe(true);
+    await page.keyboard.press('Tab');
+    await expect(after).toBeFocused();
+
+    // Exactly one visible cell holds the stop, whatever replaced the cells.
+    const oneStop = () =>
+      expect
+        .poll(() =>
+          page
+            .locator('.epr-body [role="gridcell"]')
+            .evaluateAll(
+              (cells) =>
+                cells.filter(
+                  (cell) =>
+                    (cell as HTMLElement).tabIndex === 0 &&
+                    cell.checkVisibility(),
+                ).length,
+            ),
+        )
+        .toBe(1);
+    await page.locator('[data-epr-part="search-input"]').fill('');
+    await oneStop();
+    const tab = page.getByRole('tab', { name: 'Animals & Nature' });
+    if (await tab.count()) {
+      await tab.click();
+      await page.waitForTimeout(600);
+      await oneStop();
+    }
+    const tones = page.getByLabel('Skin tone NEUTRAL');
+    if (await tones.count()) {
+      await tones.click();
+      await page.getByLabel('Skin tone DARK', { exact: true }).click();
+      await oneStop();
+    }
+    // Narrower columns remount cells into other rows; the stop follows the
+    // emoji, not the node.
+    // From the top, so the emoji changes rows but stays mounted.
+    await page.locator('.epr-body').evaluate((body) => (body.scrollTop = 0));
+    await page.waitForTimeout(300);
+    await page.locator('.epr-body [role="gridcell"]').first().focus();
+    for (let i = 0; i < 6; i += 1) await page.keyboard.press('ArrowRight');
+    const moved = await focusedName();
+    await page.keyboard.press('Tab');
+    await page
+      .locator('[data-epr-part="root"]')
+      .evaluate((root) => ((root as HTMLElement).style.width = '260px'));
+    await page.waitForTimeout(300);
+    await oneStop();
+    await enterFromAfter();
+    expect(await focusedName()).toBe(moved);
+    await page.keyboard.press('Tab');
+    await expect(after).toBeFocused();
+  });
+}
