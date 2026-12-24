@@ -1,7 +1,10 @@
 // Pure v5 data operations shared by the picker and `emoji-picker-react/data`.
 // No React / ShipStyles imports allowed in this module graph.
 
-import { defaultEmojiDataOrEmpty } from '../data/defaultEmojiData';
+import {
+  defaultEmojiDataOrEmpty,
+  getRegisteredDefaultEmojiData,
+} from '../data/defaultEmojiData';
 
 import {
   getPreparedCore,
@@ -152,6 +155,15 @@ export function searchRank(
   );
 }
 
+/** The matches of the phrase, or else of every word of it. */
+export function matchQuery(
+  normalized: string,
+  options?: EmojiDataOptions,
+): readonly EmojiInfo[] {
+  const phrase = matchRecords([normalized], options);
+  return phrase.length ? phrase : matchRecords(queryWords(normalized), options);
+}
+
 /**
  * Lookup by base or variation unified code.
  * Trims/lowercases input, returns the canonical base record or undefined.
@@ -221,11 +233,20 @@ export function searchEmojis(
 
   // "happy face" is no emoji's keyword: with no match for the phrase, take
   // the emojis that match every word of it.
-  let found = matchRecords([normalized], options);
-  if (!found.length) found = matchRecords(queryWords(normalized), options);
+  let found = matchQuery(normalized, options);
 
   if (options?.order === 'relevance') {
-    found = ranked(found, normalized, options.emojiData);
+    // As the default picker: English words when nothing else matches, with
+    // the active dataset's records.
+    const english = !found.length && getRegisteredDefaultEmojiData();
+    if (english) {
+      const matches = matchQuery(normalized, { emojiData: english });
+      found = ranked(matches, normalized, english).flatMap(
+        ({ unified }) => getEmojiByUnified(unified, options) ?? [],
+      );
+    } else {
+      found = ranked(found, normalized, options.emojiData);
+    }
   }
   return Object.freeze([...found]);
 }

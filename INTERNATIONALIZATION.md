@@ -12,6 +12,8 @@ function App() {
 }
 ```
 
+Search uses the dataset's language. In the default entry, a query that matches nothing in it also tries English names; this applies to any `emojiData`, including one whose names you changed. `/primitives`, and `/cdn` with a dataset object, do not.
+
 To defer the additional locale to a separate chunk, pass a loader instead. The default entry still eagerly registers English; the picker shows its loading state until the selected locale resolves:
 
 ```tsx check

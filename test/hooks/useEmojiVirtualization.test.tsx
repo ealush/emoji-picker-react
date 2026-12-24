@@ -24,9 +24,12 @@ vi.mock('../../src/components/context/ElementRefContext', () => ({
 }));
 
 const requestNativeProbe = vi.fn();
+// Stable, as the context's ref is.
+const filterRef = { current: {} };
 vi.mock('../../src/components/context/PickerContext', () => ({
   useActiveSkinToneState: vi.fn(() => ['neutral']),
   useRequestNativeProbe: () => requestNativeProbe,
+  useFilterRef: () => filterRef,
 }));
 
 vi.mock('../../src/config/useConfig', () => ({

@@ -5,6 +5,7 @@ import { useBodyRef } from '../components/context/ElementRefContext';
 import {
   useActiveSkinToneState,
   useRequestNativeProbe,
+  useFilterRef,
 } from '../components/context/PickerContext';
 import { ClickableEmoji } from '../components/emoji/Emoji';
 import {
@@ -16,7 +17,7 @@ import {
 } from '../config/useConfig';
 import { searchRank } from '../data-core/search';
 import { DataEmoji, DataEmojis } from '../dataUtils/DataTypes';
-import { emojiUnified } from '../dataUtils/emojiUtils';
+import { emojiCanonicalUnified, emojiUnified } from '../dataUtils/emojiUtils';
 import { EmojiStyle } from '../types/exposedTypes';
 import {
   getEmojiPositionStyle,
@@ -53,6 +54,7 @@ export function useEmojiVirtualization({
   rankBy?: string;
 }) {
   const isEmojiHidden = useIsEmojiHidden();
+  const filterRef = useFilterRef();
   const lazyLoadEmojis = useLazyLoadEmojisConfig();
   const emojiStyle = useEmojiStyleConfig();
   const [activeSkinTone] = useActiveSkinToneState();
@@ -93,7 +95,18 @@ export function useEmojiVirtualization({
       ? shown
           .map((emoji) => ({
             emoji,
-            rank: searchRank(emoji, rankBy),
+            rank: searchRank(
+              {
+                // The names it matched by: English ones after a fallback.
+                // Entries are keyed by canonical ID, not the recent's tone.
+                n: (
+                  filterRef.current[rankBy]?.[emojiCanonicalUnified(emoji)] ??
+                  emoji
+                ).n,
+                p: emoji.p,
+              },
+              rankBy,
+            ),
           }))
           .sort((a, b) => a.rank - b.rank)
           .map(({ emoji }) => emoji)
@@ -104,6 +117,7 @@ export function useEmojiVirtualization({
     isEmojiHidden,
     isEmojiDisallowed,
     rankBy,
+    filterRef,
   ]);
 
   const dimensions = useCategoryHeight(

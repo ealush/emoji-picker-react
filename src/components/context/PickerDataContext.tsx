@@ -43,6 +43,19 @@ export interface PickerDataContextValue {
   queryFilterDict: (query: string) => FilterDict;
 }
 
+/**
+ * Fills an empty match dictionary from another language. Only the default
+ * entry provides it, with the English dataset it already bundles.
+ */
+export const SearchFallbackContext = /* @__PURE__ */ React.createContext<
+  | ((
+      query: string,
+      dict: FilterDict,
+      byUnified: Record<string, DataEmoji>,
+    ) => void)
+  | undefined
+>(undefined);
+
 const PickerDataContext =
   /* @__PURE__ */ React.createContext<PickerDataContextValue>({
     emojiData: {} as EmojiData,
@@ -60,6 +73,7 @@ export function PickerDataProvider({
   children: React.ReactNode;
 }) {
   const { customEmojis, emojiData: genericEmojiData } = usePickerConfig();
+  const fallback = React.useContext(SearchFallbackContext);
 
   useDataIdentityStabilityWarning(genericEmojiData, customEmojis);
 
@@ -117,9 +131,10 @@ export function PickerDataProvider({
       // As in searchEmojis: every word, when the phrase finds nothing. The
       // dataset and the custom emojis decide that together.
       if (!Object.keys(dict).length) collect(queryWords(normalized));
+      fallback?.(normalized, dict, data.allEmojisByUnified);
       return dict;
     },
-    [genericEmojiData, data.allEmojisByUnified, allCustomEmojis],
+    [genericEmojiData, data.allEmojisByUnified, allCustomEmojis, fallback],
   );
 
   // Stable value identity: provider rerenders must not rerender data
