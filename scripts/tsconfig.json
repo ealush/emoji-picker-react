@@ -35,5 +35,5 @@
     "../bench/**/*.cts",
     "../bench/**/*.mts"
   ],
-  "exclude": ["dist", "tsconfig.types.json", "../bench/.tmp"]
+  "exclude": ["agent-eval/template", "agent-eval/reference", "dist", "tsconfig.types.json", "../bench/.tmp"]
 }
