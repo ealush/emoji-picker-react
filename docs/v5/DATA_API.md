@@ -93,6 +93,7 @@ No other data helpers are part of v5.
 ### searchEmojis
 
 - trims and case-folds the query using the same normalization/search index used by picker search;
+- a query of several words that no name contains as a phrase matches the emojis whose names contain every word, in any order ("happy face", "heart red");
 - empty normalized query returns `[]`;
 - preserves stable dataset order among matches (the picker ranks its visible results by relevance; see [result order](./API.md#result-order));
 - returns canonical/base EmojiInfo records;

@@ -544,6 +544,7 @@ The picker shows its loading state until the dataset arrives, and a retry button
 
 - **Batteries included** — one component, sensible defaults, light/dark/auto themes, no stylesheet to import.
 - **BYOD** — `unstyled` drops the chrome and composable primitives let you build any layout, styled with plain CSS, CSS Modules, Tailwind, shadcn/ui, Emotion, styled-components or MUI. See [25 designs](#design-examples) built this way.
+- **Search that takes several words** — "happy face" and "heart red" find what they describe, in any order.
 - **Accessible** — full keyboard navigation, ARIA grid semantics, localizable labels, right-to-left layouts, reduced-motion support and automated axe checks.
 - **Reactions mode** — a compact reactions bar that expands to the full picker.
 - **Localized** — 28 emoji datasets; translate search, categories, previews, reactions, skin tones, loading errors and retry controls, including accessible announcements.
@@ -978,6 +979,7 @@ The table compares capabilities, not identical prop names or component trees.
 | Controlled search from application state | `searchValue` / `onSearchChange`; search actions hook | No documented controlled-search prop | Controlled Search `value` / `onChange` | No documented controlled-search prop |
 | Hovered/focused emoji preview | `Preview` or `useActiveEmoji()` | Built-in preview with position options | `ActiveEmoji` or `useActiveEmoji()` | App-owned preview |
 | Skin tones and custom tone controls | `SkinTone`, controlled state, `useSkinTone()` | Built-in selector and `skin` option | `SkinToneSelector`, `SkinTone`, `useSkinTone()` | Built-in selector, change event and database preference API |
+| Multi-word search ("happy face") | Matches every word, in any order | Matches every word | Matches the whole phrase only | Not audited |
 | Localized emoji search and UI | 28 packaged datasets; `labels` and category/preview configuration | `locale`, `i18n` and supplied data | 28 default locales; native props, custom content and data resolver | `locale`, `i18n` and localized `dataSource` |
 | Hide unsupported native glyphs | Version/flag probes plus checks of visible sequences and variants | Native version/flag detection | Default resolver detects version/flag support | Native support detection, including ZWJ checks |
 | Category navigation controls | `CategoryNav`, custom buttons, navigation hook | Built-in navigation and icon options | App-owned; no built-in category navigation API | Built-in category tabs |
@@ -3437,6 +3439,7 @@ No other data helpers are part of v5.
 ### searchEmojis
 
 - trims and case-folds the query using the same normalization/search index used by picker search;
+- a query of several words that no name contains as a phrase matches the emojis whose names contain every word, in any order ("happy face", "heart red");
 - empty normalized query returns `[]`;
 - preserves stable dataset order among matches (the picker ranks its visible results by relevance; see [result order](./API.md#result-order));
 - returns canonical/base EmojiInfo records;

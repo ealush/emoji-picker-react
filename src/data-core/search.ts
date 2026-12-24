@@ -63,6 +63,27 @@ function smallestCandidateBucket(
   return smallest;
 }
 
+export function queryWords(normalized: string): string[] {
+  return normalized.split(/\s+/);
+}
+
+/** Whether each term is part of one of the (lowercase) names. */
+export function matchesTerms(
+  names: readonly string[],
+  terms: readonly string[],
+): boolean {
+  return terms.every((term) => names.some((name) => name.includes(term)));
+}
+
+function scan(
+  core: ReturnType<typeof getPreparedCore>,
+  terms: readonly string[],
+): EmojiInfo[] {
+  return smallestCandidateBucket(core, terms.join('')).filter((record) =>
+    matchesTerms(record.names, terms),
+  );
+}
+
 /**
  * Lookup by base or variation unified code.
  * Trims/lowercases input, returns the canonical base record or undefined.
@@ -114,16 +135,11 @@ export function searchEmojis(
     return Object.freeze([...bucket]) as readonly EmojiInfo[];
   }
 
-  const matches: EmojiInfo[] = [];
-  for (const record of smallestCandidateBucket(core, normalized)) {
-    const names = record.names;
-    for (let i = 0; i < names.length; i += 1) {
-      if (names[i].includes(normalized)) {
-        matches.push(record);
-        break;
-      }
-    }
-  }
+  let matches = scan(core, [normalized]);
+  // "happy face" is no emoji's keyword: with no match for the phrase, take
+  // the emojis that match every word of it.
+  const words = queryWords(normalized);
+  if (!matches.length && words.length > 1) matches = scan(core, words);
 
   memoizeQuery(core, normalized, matches);
   return Object.freeze([...matches]) as readonly EmojiInfo[];
