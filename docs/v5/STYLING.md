@@ -210,7 +210,7 @@ Library CSS is unlayered by default, and token declarations are wrapped in `:whe
 - any consumer selector that sets an `--epr-*` token — plain CSS, CSS Modules, Emotion, styled-components, MUI `styled`/`sx`, Tailwind arbitrary properties — wins regardless of load order;
 - because the structural rules are unlayered, global application resets (`* { margin: 0; padding: 0 }`, `button { all: unset }`, …) cannot break the picker's layout — unlayered rules beat any layered reset, and the picker's selectors out-specify bare element resets;
 - part overrides (`[data-epr-part="…"]` under your root class) win by ordinary specificity;
-- layered frameworks can opt the picker into a layer with `cssLayer="epr"` and declare it first, e.g. Tailwind v4: `@layer epr, theme, base, components, utilities;` before importing Tailwind, so utilities override it. In that mode an unlayered global reset in the app would also override the picker, so keep resets in Tailwind's `base` layer;
+- layered frameworks can opt the picker into a layer with `cssLayer="epr"` and declare the layer order before any layered CSS: after the layer holding your reset, before the layers that should override the picker. For Tailwind v4 that is `@layer theme, base, epr, components, utilities;` before importing Tailwind: preflight sits in `base`, so an `epr` declared ahead of it loses the search box's padding and background and the picker's border. Without a layered reset, `@layer epr, app;` is enough. In this mode a reset outside any `@layer` (`input { padding: 0 }`) overrides the picker whatever the order, so keep resets in a layer;
 - under jsdom, which ignores `@layer` rules, the CSS is always emitted unlayered so test environments keep computed styles.
 
 Rules:

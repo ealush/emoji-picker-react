@@ -125,8 +125,8 @@ export const MUI = () => <Shell Root={MuiRoot} />;
 
 /**
  * Tailwind v4: arbitrary properties for tokens, arbitrary variants for
- * parts. cssLayer="epr" puts the picker's CSS in a cascade layer declared
- * before Tailwind's (`@layer epr, theme, base, components, utilities;`),
+ * parts. cssLayer="epr" puts the picker's CSS in a cascade layer between
+ * Tailwind's reset and utilities (`@layer theme, base, epr, components, utilities;`),
  * so utilities override it.
  */
 const LayeredRoot = (props: React.ComponentProps<typeof RecipePicker>) => (

@@ -24,8 +24,9 @@ export const stylesheet = /* @__PURE__ */ createSheet('epr');
  * overrides them.
  *
  * `cssLayer` opts into a named cascade layer for layered frameworks
- * (Tailwind v4 utilities cannot beat unlayered CSS): declare it first,
- * e.g. `@layer epr, theme, base, components, utilities;`.
+ * (Tailwind v4 utilities cannot beat unlayered CSS): declare its place after
+ * the reset and before the utilities, e.g.
+ * `@layer theme, base, epr, components, utilities;`.
  */
 const TOKEN_RULE = /^([^{}@][^{}]*?)\s*\{((?:\s*--[\w-]+\s*:[^;{}]*;?)+)\s*\}$/;
 const CSS_LAYER_NAME =

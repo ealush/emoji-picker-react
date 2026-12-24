@@ -1,0 +1,10 @@
+/*
+ * The documented setup with Tailwind's preflight, which a real app has: the
+ * picker's layer goes after the reset in `base` and before the utilities.
+ */
+@layer theme, base, epr, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './TailwindPreflight.stories.tsx';

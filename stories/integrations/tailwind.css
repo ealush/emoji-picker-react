@@ -1,5 +1,5 @@
-/* Declare the picker's layer first so Tailwind utilities override it. */
-@layer epr, theme, base, components, utilities;
+/* After `base` (preflight's layer), before the utilities that override it. */
+@layer theme, base, epr, components, utilities;
 
 /* Theme + utilities only (no preflight), scanning just these stories. */
 @import 'tailwindcss/theme.css' layer(theme);
