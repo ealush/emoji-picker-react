@@ -11,17 +11,19 @@ export function GalleryStage({
   children,
   className,
   labelledBy,
+  role = 'tabpanel',
 }: {
   children: React.ReactNode;
   className: string;
   labelledBy: string;
+  role?: 'tabpanel' | 'region';
 }) {
   const interacted = useRef(false);
   return (
     <Interaction.Provider value={interacted}>
       <div
         id="design-stage"
-        role="tabpanel"
+        role={role}
         aria-labelledby={labelledBy}
         className={className}
         onPointerDownCapture={() => {

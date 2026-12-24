@@ -1,0 +1,140 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 14px 24px;
+  font-weight: 500;
+}
+
+.header nav {
+  display: flex;
+  gap: 20px;
+}
+
+.main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+}
+
+/* Prose is styled by class only. A tag selector under .main would also match
+   the headings and lists inside the embedded picker. */
+.title {
+  line-height: 1.2;
+}
+
+.heading {
+  margin: 40px 0 12px;
+}
+
+.subheading {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+}
+
+.links {
+  padding-left: 20px;
+}
+
+.kind,
+.note {
+  color: var(--foreground-muted);
+  font-size: 0.9rem;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sourceSection {
+  min-width: 0;
+}
+
+.stacks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  margin-bottom: 8px;
+}
+
+.stacks legend {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.command code {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 48px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+}
+
+.grid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius);
+}
+
+.grid span {
+  color: var(--foreground-muted);
+  font-size: 0.85rem;
+}

@@ -57,6 +57,7 @@ const EmotionRoot = styledEmotion(Picker.Root)`
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   background: var(--epr-bg-color);
+  max-width: 396px;
 
   & [data-epr-part='search'] > * {
     padding: 10px 10px 4px;
@@ -101,6 +102,7 @@ const StyledComponentsRoot = styledComponents(Picker.Root)`
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   background: var(--epr-bg-color);
+  max-width: 396px;
 
   & [data-epr-part='search'] > * {
     padding: 10px 10px 4px;
@@ -145,6 +147,7 @@ const MuiRoot = styledMui(Picker.Root)({
   border: "1px solid #e2e8f0",
   borderRadius: "10px",
   background: "var(--epr-bg-color)",
+  maxWidth: "396px",
   "& [data-epr-part='search'] > *": {
     padding: "10px 10px 4px",
   },
@@ -195,6 +198,7 @@ const tailwind = [
   '[border:1px_solid_#e2e8f0]',
   '[border-radius:10px]',
   '[background:var(--epr-bg-color)]',
+  '[max-width:396px]',
   '[&_[data-epr-part=search]_>_*]:[padding:10px_10px_4px]',
   '[&_[data-epr-part=category-label]]:[font-size:12px]',
   '[&_[data-epr-part=category-label]]:[font-weight:600]',
@@ -243,6 +247,7 @@ const shadcn = [
   '[border:1px_solid_#e2e8f0]',
   '[border-radius:10px]',
   '[background:var(--epr-bg-color)]',
+  '[max-width:396px]',
   '[&_[data-epr-part=search]_>_*]:[padding:10px_10px_4px]',
   '[&_[data-epr-part=category-label]]:[font-size:12px]',
   '[&_[data-epr-part=category-label]]:[font-weight:600]',

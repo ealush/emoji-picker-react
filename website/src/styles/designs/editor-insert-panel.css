@@ -37,7 +37,7 @@
   position: relative;
   padding: 28px 48px;
 }
-.editor-page h1 {
+.editor-page .editor-heading {
   margin: 0 0 12px;
   font-size: 24px;
 }

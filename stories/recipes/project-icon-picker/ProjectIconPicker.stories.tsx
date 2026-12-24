@@ -60,6 +60,7 @@ const EmotionRoot = styledEmotion(Picker.Root)`
   border-radius: 10px;
   background: #ffffff;
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  max-width: 560px;
 
   & .project-toolbar {
     display: flex;
@@ -127,6 +128,7 @@ const StyledComponentsRoot = styledComponents(Picker.Root)`
   border-radius: 10px;
   background: #ffffff;
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  max-width: 560px;
 
   & .project-toolbar {
     display: flex;
@@ -194,6 +196,7 @@ const MuiRoot = styledMui(Picker.Root)({
   borderRadius: "10px",
   background: "#ffffff",
   fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  maxWidth: "560px",
   "& .project-toolbar": {
     display: "flex",
     alignItems: "center",
@@ -263,6 +266,7 @@ const tailwind = [
   '[border-radius:10px]',
   '[background:#ffffff]',
   "[font-family:ui-sans-serif,_system-ui,_-apple-system,_'Segoe_UI',_Roboto,_'Helvetica_Neue',_Arial,_sans-serif]",
+  '[max-width:560px]',
   '[&_.project-toolbar]:[display:flex]',
   '[&_.project-toolbar]:[align-items:center]',
   '[&_.project-toolbar]:[border-bottom:1px_solid_#f3f4f6]',
@@ -322,6 +326,7 @@ const shadcn = [
   '[border-radius:10px]',
   '[background:#ffffff]',
   "[font-family:ui-sans-serif,_system-ui,_-apple-system,_'Segoe_UI',_Roboto,_'Helvetica_Neue',_Arial,_sans-serif]",
+  '[max-width:560px]',
   '[&_.project-toolbar]:[display:flex]',
   '[&_.project-toolbar]:[align-items:center]',
   '[&_.project-toolbar]:[border-bottom:1px_solid_#f3f4f6]',
