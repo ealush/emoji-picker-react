@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emoji-reactions",
+  "type": "registry:ui",
+  "title": "Emoji reactions",
+  "description": "A compact reaction bar that expands into the full emoji picker.",
+  "dependencies": [
+    "emoji-picker-react@^5.0.0"
+  ],
+  "files": [
+    {
+      "path": "registry/emoji-reactions.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\n\nimport * as React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nexport type EmojiReactionsProps = Omit<\n  Picker.RootProps,\n  'children' | 'onEmojiClick' | 'onReactionClick'\n> & {\n  /** A reaction from the bar, or a pick from the expanded picker. */\n  onEmojiSelect: (emoji: Picker.EmojiClickData) => void;\n};\n\nconst button =\n  'inline-flex size-9 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring';\n\nconst components: Picker.PickerComponents = {\n  Emoji: ({ emoji, className, ...props }) => (\n    <button\n      {...props}\n      className={[className, button, emoji.isActive && 'bg-accent']\n        .filter(Boolean)\n        .join(' ')}\n    />\n  ),\n};\n\n/**\n * A compact reaction bar whose plus button expands into the full picker.\n * Set `reactions` to choose the bar's emoji, `allowExpandReactions={false}`\n * for a fixed set.\n */\nexport const EmojiReactions = React.forwardRef<\n  HTMLElement,\n  EmojiReactionsProps\n>(function EmojiReactions(\n  { onEmojiSelect, onReactionsModeChange, className, style, ...props },\n  ref,\n) {\n  const [compact, setCompact] = React.useState(\n    props.reactionsDefaultOpen ?? true,\n  );\n  return (\n    <Picker.Root\n      components={components}\n      reactionsDefaultOpen\n      {...props}\n      ref={ref}\n      onEmojiClick={onEmojiSelect}\n      onReactionClick={onEmojiSelect}\n      onReactionsModeChange={(open) => {\n        setCompact(open);\n        onReactionsModeChange?.(open);\n      }}\n      className={[\n        'max-w-full border border-border bg-popover text-popover-foreground shadow-md',\n        '[&_[data-epr-part=reactions]]:m-0 [&_[data-epr-part=reactions]]:flex [&_[data-epr-part=reactions]]:h-full [&_[data-epr-part=reactions]]:list-none [&_[data-epr-part=reactions]]:items-center [&_[data-epr-part=reactions]]:justify-between [&_[data-epr-part=reactions]]:px-2',\n        compact\n          ? 'h-12 w-fit min-w-[280px] rounded-full'\n          : 'h-[368px] w-[324px] rounded-lg',\n        className,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      style={\n        {\n          '--epr-bg-color': 'var(--popover)',\n          '--epr-text-color': 'var(--muted-foreground)',\n          '--epr-hover-bg-color': 'var(--accent)',\n          '--epr-highlight-color': 'var(--ring)',\n          '--epr-picker-border-color': 'var(--border)',\n          '--epr-emoji-size': '24px',\n          ...style,\n        } as React.CSSProperties\n      }\n    >\n      <Picker.Reactions />\n      <Picker.Panel className=\"min-h-0 gap-2\">\n        <div className=\"px-2 pt-2\">\n          <Picker.SearchInput className=\"h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring\" />\n        </div>\n        <Picker.Viewport className=\"min-h-0\">\n          <Picker.List />\n          <Picker.Empty className=\"p-6 text-center text-sm text-muted-foreground\" />\n          <Picker.Loading className=\"p-6 text-center text-sm text-muted-foreground\" />\n          <Picker.LoadError className=\"p-6 text-center text-sm\" />\n        </Picker.Viewport>\n      </Picker.Panel>\n    </Picker.Root>\n  );\n});\n"
+    }
+  ],
+  "meta": {
+    "published": false
+  }
+}
