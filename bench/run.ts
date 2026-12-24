@@ -110,7 +110,6 @@ function bundleProbe(probe: string, checkoutDir: string) {
       '--external:react',
       '--external:react-dom',
       '--external:jsdom',
-      '--external:shipstyles',
       // v4 sources import icons as SVG files (rollup-plugin-svg data URIs).
       '--loader:.svg=dataurl',
       `--alias:@c=${join(checkoutDir, 'src')}`,

@@ -2,7 +2,7 @@
 //
 // Additive to the existing top-level `emojiByUnified` export. Presents a
 // normalized, documented shape and shares the pure data core with the picker.
-// Must not import React or ShipStyles (enforced by npm run check:package).
+// Must not import React or styling code (enforced by npm run check:package).
 
 import './data/registerDefaultEmojiData';
 

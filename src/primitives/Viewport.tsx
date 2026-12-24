@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { cx } from 'shipstyles';
 
 import { ClassNames } from '../DomUtils/classNames';
+import { cx } from '../Stylesheet/runtime';
 import { stylesheet } from '../Stylesheet/stylesheet';
 import { EmojiVariationPicker } from '../components/body/EmojiVariationPicker';
 import { useBodyRef } from '../components/context/ElementRefContext';

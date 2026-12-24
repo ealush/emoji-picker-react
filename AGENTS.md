@@ -19,7 +19,7 @@ The default picker is assembled from the primitives (`src/EmojiPickerReact.tsx`)
 
 - `src/components/`, `src/hooks/`, `src/state/`, `src/DomUtils/`: the shared engine.
 - `src/primitives/`: the public composition layer; `types.ts` is the prop contract, `nativeProps.ts` the forwarding rules, `scope.tsx` the development validation.
-- `src/Stylesheet/`: ShipStyles sheets, zero-specificity tokens, cascade-layer support, once-per-document injection (`DedupedStyle.tsx`).
+- `src/Stylesheet/`: style sheets and the small runtime behind them (`runtime.ts`), zero-specificity tokens, cascade-layer support, once-per-document injection (`DedupedStyle.tsx`).
 - `src/data/`, `src/data-core/`: generated datasets (`src/data/emojis-*.ts|json`, do not edit) and the pure search core. The bundled default (`emojis.ts`) and the published ESM locale modules, which `/cdn` also downloads, are packed: `scripts/packDataset.ts` writes it, `src/data/unpackDataset.ts` restores it exactly.
 - `docs/v5/` and the root `*.md` guides: user documentation (API, primitives, styling, data, migration, agent guide and prompts). Update them in the same commit as the behavior they describe; `npm run check:contracts` type-checks their `tsx check` examples.
 - `test/` (Vitest, jsdom), `playwright/` (browser, visual, a11y), `stories/` (Storybook; `recipes/` are the 25 designs), `integration/` (real-consumer fixtures), `compat/` (type fixtures), `bench/`, `scripts/`.
@@ -29,7 +29,7 @@ The default picker is assembled from the primitives (`src/EmojiPickerReact.tsx`)
 
 - **React 16.8 floor.** `src` may only use React APIs available in 16.8 (`scripts/checkReactApiFloor.ts`); no `useId`, `useSyncExternalStore`, `use`, `<Activity>`.
 - **No default appearance in primitives.** Nothing under `src/primitives/` imports `components/main/defaultAppearance` or `EmojiPickerReact`; the packed primitives bundle is scanned for it.
-- **Data entry is framework-free.** `src/data.ts` and `src/data-core/` never import React or ShipStyles.
+- **Data entry is framework-free.** `src/data.ts` and `src/data-core/` never import React or styling code.
 - **Reserved attributes.** The library owns `role` and every `data-epr-*` attribute on managed elements; consumer props with those names are filtered.
 - **Size and performance budgets.** `size-limit` caps every entry; `npm run check:pack-size` caps the published package (each dataset ships once as JSON and once as an ES module; no raw `.ts` sources); `npm run check:perf` compares against `bench/baseline.json`. Do not raise a budget to make a change fit.
 - **Visual baselines are evidence.** Never bulk-update screenshots: review each actual/expected/diff image and update only the ones a deliberate change explains.

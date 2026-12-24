@@ -225,7 +225,13 @@ check('data entry imports no framework', () => {
       !/from\s+['"]react['"]|require\(['"]react['"]\)/.test(content),
       `${file} imports react`,
     );
-    assert.ok(!/shipstyles/.test(content), `${file} imports shipstyles`);
+    // The published ESM keeps esbuild's module path comments, which name
+    // the in-repo style runtime; the CommonJS bundle is minified and is
+    // covered by the module graph check (stylingFree.ts).
+    assert.ok(
+      !/shipstyles|src\/Stylesheet\//.test(content),
+      `${file} bundles styling code`,
+    );
   }
 });
 

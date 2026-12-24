@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { cx } from 'shipstyles';
 
+import { cx } from '../Stylesheet/runtime';
 import { stylesheet } from '../Stylesheet/stylesheet';
 import { useSkinTonePickerRef } from '../components/context/ElementRefContext';
 import {

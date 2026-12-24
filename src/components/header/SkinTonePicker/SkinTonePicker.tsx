@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { cx } from 'shipstyles';
+
 
 import { ClassNames } from '../../../DomUtils/classNames';
 import { isRtl } from '../../../DomUtils/isRtl';
+import { cx } from '../../../Stylesheet/runtime';
 import { stylesheet } from '../../../Stylesheet/stylesheet';
 import {
   useOnSkinToneChangeConfig,
@@ -75,10 +76,10 @@ export function SkinTonePicker({
       style={
         vertical
           ? { flexBasis: expandedSize, height: expandedSize }
-          // SkinTone wraps this flex item in a layout host. An explicit
-          // width lets that host reserve the fan's full horizontal span,
-          // so a neighboring Search input shrinks instead of overlapping.
-          : { flexBasis: expandedSize, width: expandedSize }
+          : // SkinTone wraps this flex item in a layout host. An explicit
+            // width lets that host reserve the fan's full horizontal span,
+            // so a neighboring Search input shrinks instead of overlapping.
+            { flexBasis: expandedSize, width: expandedSize }
       }
     >
       <div

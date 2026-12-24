@@ -557,7 +557,7 @@ The picker shows its loading state until the dataset arrives, and a retry button
 - **Localized** — 28 emoji datasets; translate search, categories, previews, reactions, skin tones, loading errors and retry controls, including accessible announcements.
 - **Emoji styles** — native (default), Apple, Google, Facebook, Twitter; native mode filters detected unsupported OS glyphs, including individual sequences and skin tones. See [detection limits](docs/v5/API.md#5c-native-emoji-support-detection).
 - **Custom emojis** — image-based emojis, optionally in their own named groups.
-- **Lean when you want** — the primitives entry loads the dataset on demand (a 35.125 KiB min+gz startup budget including ShipStyles; see the consumer gate); a framework-free data API for search and lookup.
+- **Lean when you want** — the primitives entry loads the dataset on demand (a 35.125 KiB min+gz startup budget including its style runtime; see the consumer gate); a framework-free data API for search and lookup.
 - **Modern React** — React 16.8 through 19, SSR, React Server Components (`"use client"` entries), TypeScript types included; ships ES2020 for every browser since 2020 and any modern bundler.
 
 > **Upgrading from v4?** Most code works unchanged; the default emoji style is now native, and markup, styling and package boundaries have changed. See [Migrating from v4](docs/v5/MIGRATION.md). The APIs on this page need `emoji-picker-react@5` or later.
@@ -1701,7 +1701,7 @@ All 25 designs share a source generator. Their seven styling-stack variants rema
 
 Import runtime constants from `/primitives`. Runtime imports from the main or `/data` entry register the synchronous default dataset, so those mixed graphs intentionally have a larger initial payload.
 
-The configured minimal consumer, bundled from an installed package tarball, must stay within **35.125 KiB initial gzip including ShipStyles**, with the dataset deferred. Unused parts, icons and styles can be removed by the consumer bundler; the default picker retains its complete composition. The complete-runtime regression cap is **35.125 KiB**: down from 41 KiB after the original 40.5 KiB adoption candidate to 34 KiB, then raised to 35 KiB in 5.1.3 to keep layered stylesheets mounted (closing a `cssLayer` picker no longer re-lays out the page), and to 35.125 KiB in 5.3.0 for the styled load-error state. Earlier gates that excluded ShipStyles are not comparable. Reducing the runtime toward 25 KiB remains profiling work. Account for initial JavaScript and dataset traffic separately.
+The configured minimal consumer, bundled from an installed package tarball, must stay within **35.125 KiB initial gzip including the style runtime**, with the dataset deferred. Unused parts, icons and styles can be removed by the consumer bundler; the default picker retains its complete composition. The complete-runtime regression cap is **35.125 KiB**: down from 41 KiB after the original 40.5 KiB adoption candidate to 34 KiB, then raised to 35 KiB in 5.1.3 to keep layered stylesheets mounted (closing a `cssLayer` picker no longer re-lays out the page), and to 35.125 KiB in 5.3.0 for the styled load-error state. Earlier gates that excluded the style runtime are not comparable. Reducing the runtime toward 25 KiB remains profiling work. Account for initial JavaScript and dataset traffic separately.
 
 <!-- source: docs/v5/API.md -->
 
@@ -2291,7 +2291,7 @@ const loadFrench = () => import('emoji-picker-react/data/emojis-fr');
   - **Server rendering** without `emojiData` renders the loading state.
   - **`<Emoji />`** from `/cdn` inside a picker (in a custom cell, for example) renders from that picker's dataset and never requests anything. Standalone, outside any picker, it renders from the same default request: it starts it (or joins a picker's) and renders once the dataset arrives. It renders nothing until then, on the server, and if the request fails, and requests again on its next mount. If the app also imports the main entry or `/data`, it renders from the bundled dataset without a request.
   - **The global `emojiByUnified`** (the legacy lookup outside any picker) answers from the bundled dataset once it is registered: at import when the app also imports the main entry or `/data`, after the first lazy load when it uses `/primitives`. In a `/cdn`-only app it returns `undefined` until the default English request has loaded, then answers from it. Datasets passed as `emojiData`, including `cdnEmojiData(locale)` loaders, never fill it; look emojis up in the dataset you passed. (`getEmojiByUnified` from `/data` would work too, but importing `/data` bundles the English dataset that `/cdn` leaves out.)
-- The `emoji-picker-react/primitives` entry does **not** load the dataset up front. A Root without `emojiData` loads the bundled English dataset on demand (its own chunk in ESM builds; the configured minimal consumer currently measures about 35 KiB min+gz up front including ShipStyles), rendering `<Loading>` meanwhile. Pass an object for server rendering.
+- The `emoji-picker-react/primitives` entry does **not** load the dataset up front. A Root without `emojiData` loads the bundled English dataset on demand (its own chunk in ESM builds; the configured minimal consumer currently measures about 35 KiB min+gz up front including the style runtime), rendering `<Loading>` meanwhile. Pass an object for server rendering.
 - ESM entries share their implementation chunks, so using the default picker and primitives together ships the implementation once.
 
 Hoist loaders (module scope or `useCallback`): a new function identity loads again. Loaders receive `{ signal?: AbortSignal }`; source changes, retries and unmount abort the previous attempt. Zero-argument import loaders remain valid. Rejection and synchronous throws become recoverable state, not an empty successful result. The default picker displays localized error/retry UI. Primitive consumers compose `<LoadError />` next to List/Loading or read `useEmojiDataState()` (`{ loading, error, retry }`). A custom `LoadError` child can be a function receiving `{ error, retry }`.
@@ -3482,7 +3482,7 @@ The exposed `emoji`, `name`, `names`, `unified` and `variations` data lets consu
 
 ## 5. Server and bundle use
 
-`emoji-picker-react/data` imports neither React nor ShipStyles, so it runs in Server Components, route handlers and workers, and it shares the picker's own search index and normalization.
+`emoji-picker-react/data` imports neither React nor any styling code, so it runs in Server Components, route handlers and workers, and it shares the picker's own search index and normalization.
 
 Importing it includes (and registers) the default English dataset. The main entry registers it too, while `emoji-picker-react/primitives` loads it on demand unless `emojiData` is supplied. Importing one locale dataset does not pull in the others.
 

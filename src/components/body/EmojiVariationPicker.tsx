@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useEffect } from 'react';
-import { cx } from 'shipstyles';
+
 
 import { ClassNames } from '../../DomUtils/classNames';
 import { focusElement } from '../../DomUtils/focusElement';
@@ -13,6 +13,7 @@ import {
   emojiTruOffsetLeft,
   VisibleEmojiSelector,
 } from '../../DomUtils/selectors';
+import { cx } from '../../Stylesheet/runtime';
 import { darkMode, stylesheet } from '../../Stylesheet/stylesheet';
 import { PickerLabels, SKIN_TONE_LABEL_KEYS } from '../../config/config';
 import {

@@ -45,7 +45,7 @@ const CASES: Case[] = [
     name: 'emoji-picker-react `<EmojiPicker />`',
     source: `import EmojiPicker from 'emoji-picker-react';
 export default () => <EmojiPicker />;`,
-    packages: ['emoji-picker-react', 'shipstyles'],
+    packages: ['emoji-picker-react'],
     note: 'English data bundled; 27 more locales installed',
   },
   {
@@ -56,7 +56,7 @@ export default () => (
     <Panel><Search /><CategoryNav /><Viewport><List /></Viewport></Panel>
   </Root>
 );`,
-    packages: ['emoji-picker-react', 'shipstyles'],
+    packages: ['emoji-picker-react'],
     note: 'Data loads from your bundle after first render',
   },
   {
@@ -232,7 +232,6 @@ function main() {
       0,
     );
     const versions = entry.packages
-      .filter((name) => name !== 'shipstyles')
       .map((name) => `${name}@${version(scratch, name)}`)
       .join(', ');
     rows.push(

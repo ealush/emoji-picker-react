@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { packFilename } from './packOutput';
+import { assertStylingFree } from './package-check/stylingFree';
 
 // Exercise the published data entry, not source aliases or workspace dist files.
 const repoRoot = join(__dirname, '..');
@@ -17,6 +18,7 @@ function run(command: string, args: string[], cwd = scratch): string {
 }
 
 try {
+  assertStylingFree(readFileSync(join(repoRoot, 'src', 'data.ts'), 'utf8'));
   const output: unknown = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], repoRoot));
   const filename = packFilename(output);
   if (!filename) {

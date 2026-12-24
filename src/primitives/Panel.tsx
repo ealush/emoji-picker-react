@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { cx } from 'shipstyles';
 
+import { cx } from '../Stylesheet/runtime';
 import { useReactionsModeState } from '../components/context/PickerContext';
 import { useSingletonClaim } from '../hooks/useRegisterRegion';
 
