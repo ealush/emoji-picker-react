@@ -1,0 +1,92 @@
+[
+ {
+  "id": "party_parrot",
+  "names": [
+   "party parrot",
+   "parrot"
+  ],
+  "imgUrl": "party_parrot.png"
+ },
+ {
+  "id": "shipit",
+  "names": [
+   "shipit",
+   "ship it",
+   "squirrel"
+  ],
+  "imgUrl": "shipit.png"
+ },
+ {
+  "id": "acme_logo",
+  "names": [
+   "acme",
+   "acme logo",
+   "company logo"
+  ],
+  "imgUrl": "acme_logo.png"
+ },
+ {
+  "id": "lgtm",
+  "names": [
+   "lgtm",
+   "looks good"
+  ],
+  "imgUrl": "lgtm.png"
+ },
+ {
+  "id": "blob_dance",
+  "names": [
+   "blob dance",
+   "dancing"
+  ],
+  "imgUrl": "blob_dance.png"
+ },
+ {
+  "id": "blob_wave",
+  "names": [
+   "blob wave",
+   "waving"
+  ],
+  "imgUrl": "blob_wave.png"
+ },
+ {
+  "id": "merged",
+  "names": [
+   "merged",
+   "pr merged"
+  ],
+  "imgUrl": "merged.png"
+ },
+ {
+  "id": "oncall",
+  "names": [
+   "on call",
+   "oncall",
+   "pager"
+  ],
+  "imgUrl": "oncall.png"
+ },
+ {
+  "id": "this_is_fine",
+  "names": [
+   "this is fine",
+   "fine dog"
+  ],
+  "imgUrl": "this_is_fine.png"
+ },
+ {
+  "id": "coffee_parrot",
+  "names": [
+   "coffee parrot"
+  ],
+  "imgUrl": "coffee_parrot.png"
+ },
+ {
+  "id": "review",
+  "names": [
+   "needs review",
+   "review please"
+  ],
+  "imgUrl": "review.png"
+ }
+]

@@ -99,6 +99,50 @@ export function matchRecords(
   return matches;
 }
 
+// Lower is better: the exact name, then the query as a whole word of the
+// name ("joy" in "face with tears of joy"), then names starting with it,
+// then a word starting with it, then a keyword starting with it ("love" for
+// ❤️), then the name containing it ("glove"), then any other keyword match
+// ("unhappy" for "happy"). Within each, the user's own suggestions and
+// recents come first (their `p` is 0), then more used emojis (the
+// dataset's `p`), so "heart" lists ❤️ before 💘. Search already matched
+// every emoji passed here.
+//
+// Without a match for the whole query, each of its words matched: the word
+// that matches worst decides, then all of them together. "fire truck" lists
+// 🚒 before 🧑‍🚒 (its "truck" is only the end of "firetruck"), and "happy face"
+// lists the unhappy ones last.
+export function searchRank(
+  allNames: readonly string[],
+  popularity: number | undefined,
+  query: string,
+): number {
+  const names = allNames.map((each) => each.toLowerCase());
+  // The display name is the last one.
+  const name = names[names.length - 1];
+  const words = ' ' + name + ' ';
+  const tiers = (
+    matchesTerms(names, [query]) ? [query] : queryWords(query)
+  ).map((term) =>
+    [
+      name === term,
+      words.includes(' ' + term + ' '),
+      name.startsWith(term),
+      words.includes(' ' + term),
+      names.some((keyword) => keyword.startsWith(term)),
+      name.includes(term),
+      true,
+    ].indexOf(true),
+  );
+  // Tiers go up to 6, so 7 per word keeps their sum below one step of the worst.
+  return (
+    (Math.max(...tiers) * 7 * tiers.length +
+      tiers.reduce((sum, tier) => sum + tier)) *
+      1e4 +
+    (popularity ?? 1e4)
+  );
+}
+
 /**
  * Lookup by base or variation unified code.
  * Trims/lowercases input, returns the canonical base record or undefined.
