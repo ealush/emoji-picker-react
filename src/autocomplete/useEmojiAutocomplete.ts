@@ -102,6 +102,16 @@ function queryIn(textBeforeCaret: string | null): EmojiQuery | null {
   return textBeforeCaret === null ? null : findEmojiQuery(textBeforeCaret);
 }
 
+// The same object, or a fresh copy with the same `unified` or `id`.
+function isSameItem(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  const idOf = (item: unknown) => {
+    const { unified, id } = Object(item) as { unified?: string; id?: string };
+    return unified ?? id;
+  };
+  return idOf(a) !== undefined && idOf(a) === idOf(b);
+}
+
 export function useEmojiAutocomplete<Item>(
   options: EmojiAutocompleteOptions<Item>,
 ): EmojiAutocomplete<Item> {
@@ -113,6 +123,9 @@ export function useEmojiAutocomplete<Item>(
   // colon is typed, so Enter goes back to meaning what it meant.
   const dismissed = React.useRef(-1);
   const last = React.useRef<[string | null, number]>([null, 0]);
+  // What was last typed up to the caret: tells a typed colon from one that
+  // Backspace reached.
+  const typed = React.useRef('');
 
   const actions = React.useMemo(() => {
     function set(next: Open<Item> | null) {
@@ -125,14 +138,21 @@ export function useEmojiAutocomplete<Item>(
       set(items.length ? { ...found, key, items, activeIndex: 0 } : null);
     }
 
+    // A colon just typed is a new one, even at the same offset, and so is one
+    // that arrives in an emptied box, letters and all.
+    function noteTyped(textBeforeCaret: string | null) {
+      if (textBeforeCaret === null) return;
+      const newColon =
+        textBeforeCaret.endsWith(':') &&
+        !typed.current.startsWith(textBeforeCaret);
+      if (textBeforeCaret === '' || newColon) dismissed.current = -1;
+      typed.current = textBeforeCaret;
+    }
+
     function update(textBeforeCaret: string | null, position?: number) {
       const at = caretAt(textBeforeCaret, position);
       last.current = [textBeforeCaret, at];
-      // A colon just typed is a new one, even at the same offset.
-      // So is one that arrives in an emptied box, letters and all.
-      if (textBeforeCaret === '' || textBeforeCaret?.endsWith(':')) {
-        dismissed.current = -1;
-      }
+      noteTyped(textBeforeCaret);
       const found = queryIn(textBeforeCaret);
       if (!found) return set(null);
       const start = at - found.length;
@@ -143,7 +163,7 @@ export function useEmojiAutocomplete<Item>(
 
     function move(textBeforeCaret: string | null, position?: number) {
       const at = caretAt(textBeforeCaret, position);
-      if (textBeforeCaret === '') dismissed.current = -1;
+      if (textBeforeCaret === '') noteTyped('');
       // A refresh must not reopen what the caret has left.
       if (last.current[1] !== at) last.current = [null, 0];
       const current = stateRef.current;
@@ -158,6 +178,8 @@ export function useEmojiAutocomplete<Item>(
       const current = stateRef.current;
       if (!current || index < 0 || index >= current.items.length) return;
       set(null);
+      // The query is gone: a later refresh must not reopen it.
+      last.current = [null, 0];
       optionsRef.current.onAccept(current.items[index] as Item, current.length);
     }
 
@@ -190,9 +212,16 @@ export function useEmojiAutocomplete<Item>(
       return true;
     }
 
+    // The highlight stays on the same item if the new results still list it.
     function refresh() {
+      const shown = stateRef.current;
       stateRef.current = null;
       update(...last.current);
+      const next = stateRef.current as Open<Item> | null;
+      if (!shown || !next || next.key !== shown.key) return;
+      const active = shown.items[shown.activeIndex];
+      const index = next.items.findIndex((item) => isSameItem(item, active));
+      if (index > 0) set({ ...next, activeIndex: index });
     }
 
     return { update, move, onKeyDown, accept, refresh };
