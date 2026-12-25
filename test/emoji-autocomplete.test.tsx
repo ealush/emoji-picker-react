@@ -1,7 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { findEmojiQuery, useEmojiAutocomplete } from '../src/primitives';
+import {
+  findEmojiQuery,
+  useEmojiAutocomplete,
+} from '../src/autocomplete/useEmojiAutocomplete';
+import * as Primitives from '../src/primitives';
 
 const key = (name: string, extra: object = {}) => ({
   key: name,
@@ -107,4 +111,9 @@ describe('useEmojiAutocomplete', () => {
     type(null);
     expect(hook.result.current.state).toBeNull();
   });
+});
+
+it('exports the hook from /primitives, and keeps the trigger rule internal', () => {
+  expect(Primitives.useEmojiAutocomplete).toBe(useEmojiAutocomplete);
+  expect(Primitives).not.toHaveProperty('findEmojiQuery');
 });

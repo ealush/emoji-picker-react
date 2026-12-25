@@ -97,14 +97,10 @@ export type {
   EmojiDataState,
 } from '../hooks/useResolvedEmojiData';
 // Experimental: `:query` autocomplete for host-owned editors.
-export {
-  findEmojiQuery,
-  useEmojiAutocomplete,
-} from '../autocomplete/useEmojiAutocomplete';
+export { useEmojiAutocomplete } from '../autocomplete/useEmojiAutocomplete';
 export type {
   EmojiAutocomplete,
   EmojiAutocompleteKeyEvent,
   EmojiAutocompleteOptions,
   EmojiAutocompleteState,
-  EmojiQuery,
 } from '../autocomplete/useEmojiAutocomplete';

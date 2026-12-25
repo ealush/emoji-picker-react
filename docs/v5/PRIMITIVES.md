@@ -203,8 +203,7 @@ export function Composer() {
 
 Call `update` only when the user types or deletes: it is the only call that
 opens the list. Call `move` when the caret moves or text changes another way
-(paste, undo, drop). `findEmojiQuery(textBeforeCaret)` is the trigger rule on
-its own.
+(paste, undo, drop).
 
 It does not do these; your editor must:
 
