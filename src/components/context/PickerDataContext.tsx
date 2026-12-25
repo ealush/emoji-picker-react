@@ -52,6 +52,7 @@ export const SearchFallbackContext = /* @__PURE__ */ React.createContext<
       query: string,
       dict: FilterDict,
       byUnified: Record<string, DataEmoji>,
+      emojiData?: EmojiData,
     ) => void)
   | undefined
 >(undefined);
@@ -131,7 +132,7 @@ export function PickerDataProvider({
       // As in searchEmojis: every word, when the phrase finds nothing. The
       // dataset and the custom emojis decide that together.
       if (!Object.keys(dict).length) collect(queryWords(normalized));
-      fallback?.(normalized, dict, data.allEmojisByUnified);
+      fallback?.(normalized, dict, data.allEmojisByUnified, genericEmojiData);
       return dict;
     },
     [genericEmojiData, data.allEmojisByUnified, allCustomEmojis, fallback],

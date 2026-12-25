@@ -9,13 +9,14 @@ import { SearchFallbackContext } from './components/context/PickerDataContext';
 import { getRegisteredDefaultEmojiData } from './data/defaultEmojiData';
 import { withoutFe0f } from './data-core/prepare';
 import {
+  matchEitherLanguage,
   matchQuery,
-  englishNamesIfBothMatch,
   queryWords,
 } from './data-core/search';
 import type { DataEmoji } from './dataUtils/DataTypes';
 import type { FilterDict } from './hooks/useFilter';
 import Picker, { PickerProps } from './picker';
+import type { EmojiData } from './types/exposedTypes';
 
 export * from './picker';
 
@@ -25,6 +26,7 @@ function searchEnglish(
   query: string,
   dict: FilterDict,
   byUnified: Record<string, DataEmoji>,
+  emojiData?: EmojiData,
 ) {
   if (Object.keys(dict).length) return;
   const english = getRegisteredDefaultEmojiData()!;
@@ -35,11 +37,14 @@ function searchEnglish(
     if (emoji) dict[emoji.u] = { ...emoji, n: names as string[] };
   }
   if (Object.keys(dict).length) return;
-  const words = queryWords(query);
-  for (const emoji of Object.values(byUnified)) {
-    const also = englishNamesIfBothMatch(words, emoji.u, emoji.n, english);
+  for (const { unified, also } of matchEitherLanguage(
+    queryWords(query),
+    emojiData,
+    english,
+  )) {
+    const emoji = byUnified[unified] ?? byUnified[withoutFe0f(unified)];
     // Extra names for ranking only, on the search result's own copy.
-    if (also) dict[emoji.u] = { ...emoji, also } as DataEmoji;
+    if (emoji) dict[emoji.u] = { ...emoji, also } as DataEmoji;
   }
 }
 

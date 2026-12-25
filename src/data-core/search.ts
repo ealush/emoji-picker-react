@@ -175,30 +175,40 @@ export function matchQuery(
 
 /**
  * For a query of several words that neither language matches on its own
- * ("feu flame"): an emoji's English names, if every word is part of a name
- * in one language or the other. "oe" also finds "œ".
+ * ("feu flame"): the dataset's records where every word is part of a name in
+ * one language or the other, each with its English names. "oe" also finds "œ".
  */
-export function englishNamesIfBothMatch(
+export function matchEitherLanguage(
   words: readonly string[],
-  unified: string,
-  names: readonly string[],
+  emojiData: EmojiData | undefined,
   english: EmojiData,
-): readonly string[] | undefined {
-  const other =
-    words.length > 1 && getEmojiByUnified(unified, { emojiData: english });
-  if (!other) return;
-  const found = words.every(
-    (word) =>
-      other.names.some((name) => name.includes(word)) ||
-      names.some((name) => {
-        const own = name.toLowerCase();
-        return (
-          own.includes(word) ||
-          (own.includes('œ') && own.replace(/œ/g, 'oe').includes(word))
-        );
-      }),
-  );
-  return found ? other.names : undefined;
+): (EmojiInfo & { also: readonly string[] })[] {
+  if (words.length < 2) return [];
+  const local = { emojiData };
+  let found: EmojiInfo[] | undefined;
+  for (const word of words) {
+    const hits = new Set(matchRecords([word], local));
+    for (const { unified } of matchRecords([word], { emojiData: english })) {
+      const own = getEmojiByUnified(unified, local);
+      if (own) hits.add(own);
+    }
+    for (const own of matchRecords(['œ'], local)) {
+      if (own.names.some((name) => name.replace(/œ/g, 'oe').includes(word))) {
+        hits.add(own);
+      }
+    }
+    found = found ? found.filter((own) => hits.has(own)) : Array.from(hits);
+    // Most misses end here, at the first word neither language knows.
+    if (!found.length) return [];
+  }
+  const all = new Set(found);
+  // In dataset order, which breaks ranking ties.
+  return getPreparedCore(emojiData).records.flatMap((own) => {
+    const also =
+      all.has(own) &&
+      getEmojiByUnified(own.unified, { emojiData: english })?.names;
+    return also ? [{ ...own, also }] : [];
+  });
 }
 
 /**
@@ -286,17 +296,10 @@ export function searchEmojis(
       );
       // Then each word in either language, ranked by both sets of names.
       if (!found.length) {
-        const words = queryWords(normalized);
-        const mixed = getPreparedCore(options.emojiData).records.flatMap(
-          (own) => {
-            const also = englishNamesIfBothMatch(
-              words,
-              own.unified,
-              own.names,
-              english,
-            );
-            return also ? [{ ...own, also }] : [];
-          },
+        const mixed = matchEitherLanguage(
+          queryWords(normalized),
+          options.emojiData,
+          english,
         );
         found = ranked(mixed, normalized, options.emojiData).flatMap(
           ({ unified }) => getEmojiByUnified(unified, options) ?? [],
