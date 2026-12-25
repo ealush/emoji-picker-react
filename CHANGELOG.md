@@ -1,3 +1,23 @@
+## [5.5.0](https://github.com/ealush/emoji-picker-react/compare/5.4.3...5.5.0) (2026-12-25)
+
+### Features
+
+* **a11y:** make the emoji grid one Tab stop ([#688](https://github.com/ealush/emoji-picker-react/issues/688)) ([0d986e1](https://github.com/ealush/emoji-picker-react/commit/0d986e1cfc16b9ec41bec47cecf355ef0b0c3e8e))
+* **data:** list searchEmojis results in the picker's order on request ([#685](https://github.com/ealush/emoji-picker-react/issues/685)) ([238bd11](https://github.com/ealush/emoji-picker-react/commit/238bd116475fa17c5736e432314f098053efb1e7))
+* **data:** say which styles draw an emoji, and offer native-only emojis ([#693](https://github.com/ealush/emoji-picker-react/issues/693)) ([8c343b2](https://github.com/ealush/emoji-picker-react/commit/8c343b258bcae2a49303c5ae6c5d954df70fa558))
+* keep your own order in search results with searchOrder ([#691](https://github.com/ealush/emoji-picker-react/issues/691)) ([00f40b2](https://github.com/ealush/emoji-picker-react/commit/00f40b2cc3739d3ec30b472251593e603073c988))
+* **search:** correct a mistyped word when the picker finds nothing ([#692](https://github.com/ealush/emoji-picker-react/issues/692)) ([561ac66](https://github.com/ealush/emoji-picker-react/commit/561ac664dcf91acaa89a2320eac516ead894ed21))
+* **search:** list the usual emoji first for common chat words ([#689](https://github.com/ealush/emoji-picker-react/issues/689)) ([626395b](https://github.com/ealush/emoji-picker-react/commit/626395bd5e939caf1f60d5f61c56deab5662caa2))
+* **search:** read a query that finds nothing as a shortcode ([#690](https://github.com/ealush/emoji-picker-react/issues/690)) ([9bfddb7](https://github.com/ealush/emoji-picker-react/commit/9bfddb755e685c8f99125a2041949da12911b87e))
+
+### Bug Fixes
+
+* **reactions:** drop a reaction whose image fails to load ([#687](https://github.com/ealush/emoji-picker-react/issues/687)) ([2557ba4](https://github.com/ealush/emoji-picker-react/commit/2557ba4641b576c2e36bbd0a28d4ac7fbf4b3bb1))
+
+### Performance Improvements
+
+* use less memory for emoji data and React imports ([#686](https://github.com/ealush/emoji-picker-react/issues/686)) ([a135d1f](https://github.com/ealush/emoji-picker-react/commit/a135d1fdbb35498550287d18823300614b0650ec))
+
 ## [5.4.3](https://github.com/ealush/emoji-picker-react/compare/5.4.2...5.4.3) (2026-12-25)
 
 ### Bug Fixes
