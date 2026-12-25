@@ -1,6 +1,7 @@
 import * as React from 'react';
 
 import { useSearchInputRef } from '../components/context/ElementRefContext';
+import { useCorrectedHeading } from '../components/context/PickerDataContext';
 import {
   formatSearchResultsLabel,
   useLabels,
@@ -59,6 +60,7 @@ export const SearchInput = /* @__PURE__ */ React.forwardRef<
   const placeholder = useSearchPlaceHolderConfig();
   const autoFocus = useAutoFocusSearchConfig();
   const resultCount = useVisibleSearchResultCount();
+  const correctedHeading = useCorrectedHeading(labels.searchResults);
   const { loading, error } = useEmojiDataState();
   const controller = useSearchInputController();
   const keepFocus = useKeepSearchFocusConfig();
@@ -114,7 +116,9 @@ export const SearchInput = /* @__PURE__ */ React.forwardRef<
           aria-atomic="true"
           style={hiddenStatus}
         >
-          {formatSearchResultsLabel(labels, resultCount)}
+          {/* A correction is spoken with the count. */}
+          {(correctedHeading && resultCount ? `${correctedHeading}. ` : '') +
+            formatSearchResultsLabel(labels, resultCount)}
         </span>
       )}
     </>

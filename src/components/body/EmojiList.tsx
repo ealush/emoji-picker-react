@@ -32,7 +32,11 @@ import {
   useVisibleCategoriesState,
   useFilterRef,
 } from '../context/PickerContext';
-import { rankedBy, useGetEmojisByCategory } from '../context/PickerDataContext';
+import {
+  rankedBy,
+  useCorrectedHeading,
+  useGetEmojisByCategory,
+} from '../context/PickerDataContext';
 
 import { EmojiCategory } from './EmojiCategory';
 import { MeasureEmoji } from './MeasureEmoji';
@@ -96,6 +100,7 @@ export function EmojiList({
   // identity) would otherwise run over the whole dataset on every query.
   const isEmojiFiltered = useIsEmojiFiltered();
   const filterRef = useFilterRef();
+  const correctedHeading = useCorrectedHeading(searchResults);
   const results = React.useMemo(
     () =>
       searchTerm
@@ -112,7 +117,11 @@ export function EmojiList({
   }));
   if (searchTerm)
     sections.unshift({
-      config: { category: SEARCH_RESULTS as Categories, name: searchResults },
+      config: {
+        category: SEARCH_RESULTS as Categories,
+        // A corrected search says which word it shows.
+        name: correctedHeading || searchResults,
+      },
       rankBy:
         searchOrder === 'configured'
           ? ''

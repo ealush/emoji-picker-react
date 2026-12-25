@@ -39,7 +39,10 @@ import {
   useSetActiveEmoji,
   useSkinToneFanOpenState,
 } from '../components/context/PickerContext';
-import { usePickerDataContext } from '../components/context/PickerDataContext';
+import {
+  useCorrectedHeading,
+  usePickerDataContext,
+} from '../components/context/PickerDataContext';
 import {
   useKeepSearchFocusConfig,
   useSearchDisabledConfig,
@@ -104,6 +107,7 @@ export function useKeyboardNavigation() {
   const suggestions = JSON.stringify(useSuggestedEmojisConfig());
   const { emojiData } = usePickerDataContext();
   const loading = useIsEmojiDataLoading();
+  const guessed = useCorrectedHeading('');
   const setActiveEmoji = useSetActiveEmoji();
   const searchValue = useAcceptedSearchValue();
   // A controlled parent may not have accepted what the input shows yet.
@@ -174,8 +178,11 @@ export function useKeyboardNavigation() {
     if (pendingPick.current === displayed && settled()) {
       // Enter also waits for a loading dataset. Arrows do not: focus should
       // not move that late.
-      if (!loading) selectFirstResult();
-      else if (!pendingClick.current) pendingPick.current = null;
+      // And an Enter from before the results never picks a corrected guess
+      // that nobody has seen: it takes a second one.
+      if (loading ? !pendingClick.current : pendingClick.current && guessed)
+        pendingPick.current = null;
+      else if (!loading) selectFirstResult();
     }
     // Per committed result set; the highlighter reads live refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps

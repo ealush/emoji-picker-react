@@ -53,6 +53,7 @@ vi.mock('../../src/config/useConfig', () => ({
 
 vi.mock('../../src/components/context/PickerDataContext', () => ({
   usePickerDataContext: () => ({ emojiData: undefined }),
+  useCorrectedHeading: () => '',
 }));
 
 vi.mock('../../src/hooks/useCloseAllOpenToggles', () => ({
