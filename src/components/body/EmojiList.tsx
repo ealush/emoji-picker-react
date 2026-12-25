@@ -10,7 +10,11 @@ import {
   categoryIdFromCategoryConfig,
   customGroupFromCategoryConfig,
 } from '../../config/categoryConfig';
-import { useCategoriesConfig, useLabels } from '../../config/useConfig';
+import {
+  useCategoriesConfig,
+  useLabels,
+  useSearchOrderConfig,
+} from '../../config/useConfig';
 import { DataEmojis } from '../../dataUtils/DataTypes';
 import { emojiCanonicalUnified } from '../../dataUtils/emojiUtils';
 import { useEmojiVirtualization } from '../../hooks/useEmojiVirtualization';
@@ -50,6 +54,7 @@ export function EmojiList({
   const configured = useCategoriesConfig();
   const [searchTerm] = useSearchTermState();
   const { searchResults } = useLabels();
+  const searchOrder = useSearchOrderConfig();
   const [categoryHeights, setCategoryHeights] = React.useState<{
     [key: string]: number;
   }>({});
@@ -108,7 +113,10 @@ export function EmojiList({
   if (searchTerm)
     sections.unshift({
       config: { category: SEARCH_RESULTS as Categories, name: searchResults },
-      rankBy: rankedBy.get(filterRef.current[searchTerm]) ?? searchTerm,
+      rankBy:
+        searchOrder === 'configured'
+          ? ''
+          : (rankedBy.get(filterRef.current[searchTerm]) ?? searchTerm),
       emojis: results,
     });
 
