@@ -1805,7 +1805,7 @@ Uncontrolled:
 <EmojiPicker defaultSearchValue="party" />
 ```
 
-The visible value and callback use raw user text. Filtering uses a normalized derived query and is debounced; see [primitive state and actions](./PRIMITIVES.md#state-and-actions).
+The visible value and callback use raw user text. Filtering uses a normalized derived query; a search with few matches shows at once, and a broad one once typing pauses; see [primitive state and actions](./PRIMITIVES.md#state-and-actions).
 
 Type-to-search differs slightly between controlled and uncontrolled usage:
 
