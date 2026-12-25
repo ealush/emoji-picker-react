@@ -109,6 +109,11 @@ export function matchesTerms(
   return terms.every((term) => names.some((name) => name.includes(term)));
 }
 
+// What people mean by a common chat word. It changes the default order only,
+// and only for an emoji that has that very word as a name.
+const COMMON_WORDS =
+  ' lol:1f602 smile:1f642 love:2764-fe0f thumb:1f44d pray:1f64f sad:1f622 hi:1f44b car:1f697 ';
+
 // Lower is better: the exact name, then the query as a whole word of the
 // name ("joy" in "face with tears of joy"), then names starting with it,
 // then a word starting with it, then a keyword starting with it ("love" for
@@ -145,11 +150,39 @@ export function searchRank(
   );
   // Tiers go up to 6, so 7 per word keeps their sum below one step of the worst.
   return (
-    (Math.max(...tiers) * 7 * tiers.length +
+    // Not Math.max(...tiers): a long pasted text overflows the call stack.
+    (tiers.reduce((worst, tier) => Math.max(worst, tier)) * 7 * tiers.length +
       tiers.reduce((sum, tier) => sum + tier)) *
       1e4 +
     (p ?? 1e4)
   );
+}
+
+/**
+ * Best first, equally good matches in their given order. A common word's
+ * usual emoji then moves up, behind exact names (ranks up to 1e4) and the
+ * recents that already led (`p` 0).
+ */
+export function rankMatches<T>(
+  items: readonly T[],
+  query: string,
+  read: (item: T) => { n: readonly string[]; p?: number; u: string },
+): T[] {
+  const list = items
+    .map((item) => {
+      const emoji = read(item);
+      return [searchRank(emoji, query), emoji, item] as const;
+    })
+    .sort((a, b) => a[0] - b[0]);
+  const from = list.findIndex(
+    ([, { n, u }]) =>
+      COMMON_WORDS.includes(` ${query}:${u} `) && n.includes(query),
+  );
+  if (from > 0) {
+    const to = list.findIndex(([rank, { p }]) => p !== 0 && rank > 1e4);
+    if (to >= 0 && from > to) list.splice(to, 0, ...list.splice(from, 1));
+  }
+  return list.map((entry) => entry[2]);
 }
 
 /**
@@ -190,18 +223,13 @@ function ranked(
       if (!usage.has(id)) usage.set(id, p);
     }
   }
-  return (
-    found
-      // The picker never lists some symbols.
-      .filter(
-        ({ unified }) => !KNOWN_FAILING_EMOJIS.includes(withoutFe0f(unified)),
-      )
-      .map((info) => {
-        const p = usage.get(info.unified);
-        return [info, searchRank({ n: info.names, p }, query)] as const;
-      })
-      .sort((a, b) => a[1] - b[1])
-      .map(([info]) => info)
+  return rankMatches(
+    // The picker never lists some symbols.
+    found.filter(
+      ({ unified }) => !KNOWN_FAILING_EMOJIS.includes(withoutFe0f(unified)),
+    ),
+    query,
+    ({ names, unified }) => ({ n: names, p: usage.get(unified), u: unified }),
   );
 }
 

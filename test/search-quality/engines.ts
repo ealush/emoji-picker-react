@@ -9,7 +9,7 @@ import {
   matchRecords,
   queryWords,
   searchEmojis,
-  searchRank,
+  rankMatches,
 } from '../../src/data-core/search';
 import { registerDefaultEmojiData } from '../../src/data/defaultEmojiData';
 
@@ -93,13 +93,11 @@ export function pickerSearch(
   ];
   let found = collect([normalized]);
   if (!found.length) found = collect(queryWords(normalized));
-  return found
-    .map(({ id, names, p }) => ({
-      id,
-      rank: searchRank({ n: names, p }, normalized),
-    }))
-    .sort((a, b) => a.rank - b.rank)
-    .map(({ id }) => bare(id));
+  return rankMatches(found, normalized, ({ id, names, p }) => ({
+    n: names,
+    p,
+    u: id,
+  })).map(({ id }) => bare(id));
 }
 
 type Annotations = Record<string, { default?: string[]; tts?: string[] }>;

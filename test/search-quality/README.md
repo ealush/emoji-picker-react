@@ -14,7 +14,9 @@ names in `emojibase-data`. Read the counts from the builder's output.
 - `locale-native` and `locale-english` search a localized dataset in its own
   language or in English; `mixed` mixes two languages in one query.
 - `split` is by answer group (same accepted emojis, same words, or the same
-  corrupted word), so near duplicates stay on one side. Never read held-out
+  corrupted word), so near duplicates stay on one side. Queries one edit apart
+  (spaces aside) with an answer in common are also joined, into development;
+  `corpus-splits.test.ts` fails on such a pair. Never read held-out
   failures while tuning. Report per class: a total mostly reflects how many
   queries each class has.
 - `custom` queries search `custom-emojis.json`.
@@ -53,6 +55,9 @@ All run in Node, unrendered. Latency is not comparable.
 
 ## Versions
 
+- 3: near twins that straddled the split joined development, and `crane` no
+  longer accepts a swan (🦢). That is a change to a held-out expectation, made
+  after review and without reading other held-out rows.
 - 2: after an independent audit of version 1. Corrected expectations for
   `free buttn`, `balleoon`, `womn`, `leon`, `24`, `id`, `lock`, `dunno`,
   `hand raised`, `face frowning`, `sarkle` and every bare "heart" word. Dropped
