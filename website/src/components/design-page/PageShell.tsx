@@ -39,7 +39,7 @@ export function PageShell({
         </Link>
         <nav aria-label="Site">
           <Link href="/designs/" prefetch={false}>
-            All designs
+            All examples
           </Link>
           <a href={REPO}>GitHub</a>
         </nav>

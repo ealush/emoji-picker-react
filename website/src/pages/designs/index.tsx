@@ -8,14 +8,15 @@ import styles from '@/styles/DesignPage.module.css';
 export default function Designs() {
   return (
     <PageShell
-      title={`${DESIGNS.length} React emoji picker examples`}
-      description="Emoji pickers for chat, reactions, editors, mobile and design systems, each with a working demo and copyable source."
+      title="Customization examples: React emoji picker"
+      description={`Every part of the picker can be styled to match your app. Here are ${DESIGNS.length} examples, each with a demo and code for CSS, Tailwind, shadcn/ui, CSS Modules, Emotion, styled-components and MUI.`}
       url={`${SITE_URL}designs/`}
     >
-      <h1 className={styles.title}>Emoji picker designs</h1>
+      <h1 className={styles.title}>Customization examples</h1>
       <p>
-        {DESIGNS.length} designs on the same picker, each with a working demo,
-        source in seven styling stacks and an integration prompt.
+        Every part of the picker can be styled to match your app. Here are{' '}
+        {DESIGNS.length} examples, each with a demo and code for CSS, Tailwind,
+        shadcn/ui, CSS Modules, Emotion, styled-components and MUI.
       </p>
       <ul className={styles.grid}>
         {DESIGNS.map((design) => (

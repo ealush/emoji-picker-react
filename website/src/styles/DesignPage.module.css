@@ -39,7 +39,6 @@
   padding-left: 20px;
 }
 
-.kind,
 .note {
   color: var(--foreground-muted);
   font-size: 0.9rem;
@@ -129,8 +128,7 @@
 .grid img {
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: top;
+  object-fit: contain;
   border-radius: var(--radius);
 }
 

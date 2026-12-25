@@ -25,12 +25,11 @@ export default function DesignPage({ design, stacks }: Props) {
   useFitStage(design.id);
   return (
     <PageShell
-      title={`${design.title}: React emoji picker example`}
+      title={`${design.title}: React emoji picker customization example`}
       description={`${design.description} Copyable source for emoji-picker-react in CSS, Tailwind, shadcn/ui, CSS Modules, Emotion, styled-components and MUI.`}
       url={designUrl(design.id)}
       image={`${SITE_URL}designs/${design.id}.png`}
     >
-      <p className={styles.kind}>{design.kind}</p>
       <h1 className={styles.title}>{design.title}</h1>
       <p>{design.description}</p>
       <h2 id="demo-title" className={styles.visuallyHidden}>
@@ -45,9 +44,8 @@ export default function DesignPage({ design, stacks }: Props) {
         <Demo id={design.id} />
       </GalleryStage>
       <p className={styles.note}>
-        The demo shows the plain CSS version. The other stacks are
-        screenshot-tested against the same image in Storybook. The files are the
-        picker only; the app around it here is a mock.
+        The demo uses the CSS version. The code below is the picker only, not
+        the app around it.
       </p>
       <StackSource key={`source-${design.id}`} id={design.id} stacks={stacks} />
       <h2 className={styles.heading}>API reference</h2>
@@ -73,11 +71,11 @@ export default function DesignPage({ design, stacks }: Props) {
         </li>
         <li>
           <a href={`${REPO}/tree/master/stories/recipes/${design.id}`}>
-            This design&apos;s recipe source
+            This example&apos;s source
           </a>
         </li>
       </ul>
-      <nav aria-label="More designs" className={styles.pager}>
+      <nav aria-label="More examples" className={styles.pager}>
         <Link href={designPath(previous.id)} prefetch={false}>
           ← {previous.title}
         </Link>
