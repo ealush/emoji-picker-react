@@ -9,6 +9,7 @@ export function installGlobals(dom: JSDOM): void {
     'cancelAnimationFrame',
     'Element',
     'HTMLElement',
+    'MutationObserver',
     'Node',
     'Event',
     'KeyboardEvent',
