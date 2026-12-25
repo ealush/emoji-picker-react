@@ -300,5 +300,6 @@ function pack(data: OutputData): PackedDataset {
       emojis.map(({ p }) => (p ? String.fromCharCode(96 + p) : undefined)),
     ),
     ...packVariations(emojis),
+    ...(data.tones && { o: data.tones }),
   };
 }

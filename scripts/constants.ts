@@ -77,6 +77,7 @@ export type LocalizedCategories = Record<string, CategoryTranslation>;
 export type OutputData = {
   categories: LocalizedCategories;
   emojis: Record<string, CleanEmoji[]>;
+  tones?: string[];
 };
 
 // --- Mappings ---

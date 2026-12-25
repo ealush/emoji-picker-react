@@ -7,6 +7,7 @@ import {
 import { getPickerDataSnapshot } from '../../data-core/pickerData';
 import { normalizeQuery, withoutFe0f } from '../../data-core/prepare';
 import { matchesTerms, matchRecords, queryWords } from '../../data-core/search';
+import { splitTone, toneVariation } from '../../data-core/tones';
 import {
   DataEmoji,
   DataEmojis,
@@ -111,27 +112,44 @@ export function PickerDataProvider({
   const queryFilterDict = React.useCallback(
     (query: string): FilterDict => {
       const normalized = normalizeQuery(query);
-      const dict: FilterDict = Object.create(null);
       if (!normalized) {
-        return dict;
+        return Object.create(null) as FilterDict;
       }
-      const collect = (terms: string[]) => {
-        for (const { unified } of matchRecords(terms, {
-          emojiData: genericEmojiData,
-        })) {
-          const emoji = data.allEmojisByUnified[unified];
-          if (emoji) dict[unified] = emoji;
-        }
-        for (const custom of allCustomEmojis) {
-          const names = emojiNames(custom).map((name) => name.toLowerCase());
-          if (matchesTerms(names, terms)) dict[custom[Keys.unified]] = custom;
-        }
+      const run = (normalized: string) => {
+        const dict: FilterDict = Object.create(null);
+        const collect = (terms: string[]) => {
+          for (const { unified } of matchRecords(terms, {
+            emojiData: genericEmojiData,
+          })) {
+            const emoji = data.allEmojisByUnified[unified];
+            if (emoji) dict[unified] = emoji;
+          }
+          for (const custom of allCustomEmojis) {
+            const names = emojiNames(custom).map((name) => name.toLowerCase());
+            if (matchesTerms(names, terms)) dict[custom[Keys.unified]] = custom;
+          }
+        };
+        collect([normalized]);
+        // As in searchEmojis: every word, when the phrase finds nothing. The
+        // dataset and the custom emojis decide that together.
+        if (!Object.keys(dict).length) collect(queryWords(normalized));
+        fallback?.(normalized, dict, data.allEmojisByUnified);
+        return dict;
       };
-      collect([normalized]);
-      // As in searchEmojis: every word, when the phrase finds nothing. The
-      // dataset and the custom emojis decide that together.
-      if (!Object.keys(dict).length) collect(queryWords(normalized));
-      fallback?.(normalized, dict, data.allEmojisByUnified);
+      const dict = run(normalized);
+      // Nothing by that name: perhaps it asks for a skin tone. The matches
+      // are then shown, and picked, in that tone.
+      const toned =
+        !Object.keys(dict).length &&
+        splitTone(normalized, genericEmojiData?.tones);
+      if (toned) {
+        for (const [id, emoji] of Object.entries(run(toned.rest))) {
+          const renderUnified = toneVariation(emoji.v, emoji.n, toned);
+          if (renderUnified) {
+            dict[id] = { ...emoji, renderUnified, q: toned.rest };
+          }
+        }
+      }
       return dict;
     },
     [genericEmojiData, data.allEmojisByUnified, allCustomEmojis, fallback],

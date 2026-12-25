@@ -28,6 +28,8 @@ export type CategoryIcons = Partial<Record<Categories, React.ReactNode>>;
 export type EmojiData = {
   categories: Partial<Record<Categories, CategoryConfig>>;
   emojis: Record<string, DataEmoji[]>;
+  /** The language's skin-tone phrases, light to dark, for search. */
+  tones?: string[];
 };
 
 export interface DataEmoji {

@@ -9,6 +9,8 @@ import type { EmojiData } from '../types/exposedTypes';
 export interface PackedDataset {
   /** Category names by key; `=key` entries alias another category. */
   c: Record<string, string>;
+  /** Skin-tone phrases, light to dark. */
+  o?: string[];
   /** Emoji count per group, in group order. */
   g: Record<string, number>;
   /** The word flags are labelled with: `flag` in `flag: Andorra`. */
@@ -202,5 +204,6 @@ export function unpackDataset(packed: PackedDataset): EmojiData {
     const [name, category = key] = packed.c[key].split('=');
     categories[key] = { category, name };
   }
-  return { categories, emojis } as unknown as EmojiData;
+  const tones = packed.o && { tones: packed.o };
+  return { categories, emojis, ...tones } as unknown as EmojiData;
 }

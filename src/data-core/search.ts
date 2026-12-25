@@ -12,6 +12,7 @@ import {
   normalizeUnified,
   withoutFe0f,
 } from './prepare';
+import { splitTone, toneVariation } from './tones';
 import type {
   EmojiData,
   EmojiDataOptions,
@@ -217,20 +218,10 @@ function ranked(
   );
 }
 
-/**
- * Dataset search (not a snapshot of one picker instance's visible results).
- * Picker-only layers such as emojiVersion/hiddenEmojis are intentionally not
- * applied here; they remain Root-local filters.
- */
-export function searchEmojis(
-  query: string,
+function find(
+  normalized: string,
   options?: SearchOptions,
 ): readonly EmojiInfo[] {
-  const normalized = normalizeQuery(query);
-  if (!normalized) {
-    return EMPTY_RESULTS;
-  }
-
   // "happy face" is no emoji's keyword: with no match for the phrase, take
   // the emojis that match every word of it.
   let found = matchQuery(normalized, options);
@@ -247,6 +238,33 @@ export function searchEmojis(
     } else {
       found = ranked(found, normalized, options.emojiData);
     }
+  }
+  return found;
+}
+
+/**
+ * Dataset search (not a snapshot of one picker instance's visible results).
+ * Picker-only layers such as emojiVersion/hiddenEmojis are intentionally not
+ * applied here; they remain Root-local filters.
+ */
+export function searchEmojis(
+  query: string,
+  options?: SearchOptions,
+): readonly EmojiInfo[] {
+  const normalized = normalizeQuery(query);
+  if (!normalized) {
+    return EMPTY_RESULTS;
+  }
+
+  let found = find(normalized, options);
+  // Nothing by that name: perhaps it asks for a skin tone. The base records
+  // are returned; `variations` holds the toned IDs.
+  const toned =
+    !found.length && splitTone(normalized, options?.emojiData?.tones);
+  if (toned) {
+    found = find(toned.rest, options).filter(({ variations, names }) =>
+      toneVariation(variations, names, toned),
+    );
   }
   return Object.freeze([...found]);
 }

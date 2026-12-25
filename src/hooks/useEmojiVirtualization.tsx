@@ -76,7 +76,20 @@ export function useEmojiVirtualization({
   // renders both as one identity, which must not be listed or keyed twice.
   const emojisToPush = React.useMemo(() => {
     const rendered = new Set<string>();
-    const shown = categoryEmojis.filter((emoji) => {
+    // Entries are keyed by canonical ID, not the recent's tone.
+    const matchOf = (emoji: DataEmoji) =>
+      rankBy
+        ? filterRef.current[rankBy]?.[emojiCanonicalUnified(emoji)]
+        : undefined;
+    // A search that asked for a skin tone shows its matches in it, unless the
+    // app turned skin tones off.
+    const listed = categoryEmojis.map((emoji) => {
+      const match = matchOf(emoji);
+      return match?.q && !skinTonesDisabled
+        ? { ...emoji, renderUnified: match.renderUnified }
+        : emoji;
+    });
+    const shown = listed.filter((emoji) => {
       const isDisallowed = isEmojiDisallowed(emoji);
       const { hidden } = isEmojiHidden(emoji);
 
@@ -93,21 +106,17 @@ export function useEmojiVirtualization({
     // Stable: equally good matches keep their listed order.
     return rankBy
       ? shown
-          .map((emoji) => ({
-            emoji,
-            rank: searchRank(
-              {
+          .map((emoji) => {
+            const match = matchOf(emoji);
+            return {
+              emoji,
+              rank: searchRank(
                 // The names it matched by: English ones after a fallback.
-                // Entries are keyed by canonical ID, not the recent's tone.
-                n: (
-                  filterRef.current[rankBy]?.[emojiCanonicalUnified(emoji)] ??
-                  emoji
-                ).n,
-                p: emoji.p,
-              },
-              rankBy,
-            ),
-          }))
+                { n: (match ?? emoji).n, p: emoji.p },
+                match?.q ?? rankBy,
+              ),
+            };
+          })
           .sort((a, b) => a.rank - b.rank)
           .map(({ emoji }) => emoji)
       : shown;
@@ -118,6 +127,7 @@ export function useEmojiVirtualization({
     isEmojiDisallowed,
     rankBy,
     filterRef,
+    skinTonesDisabled,
   ]);
 
   const dimensions = useCategoryHeight(

@@ -33,7 +33,10 @@ import {
 const readJsonSync = (path: string): unknown =>
   JSON.parse(readFileSync(path, 'utf8'));
 
-type Messages = { groups: { key: string; message: string }[] };
+type Messages = {
+  groups: { key: string; message: string }[];
+  skinTones?: { key: string; message: string }[];
+};
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object';
 }
@@ -336,7 +339,7 @@ function groupEmojis(emojis: EmojiRecord[]): Record<string, CleanEmoji[]> {
 
 function buildLocalizedCategories(
   lang: string,
-  messages: { groups: { key: string; message: string }[] } | null,
+  messages: Messages | null,
 ): LocalizedCategories {
   // 1. Populate from emojibase messages.json
   const categories: LocalizedCategories =
@@ -403,6 +406,16 @@ export default data;`;
   }
 }
 
+// Light to dark, as CLDR names them in this language.
+function toneNames(messages: Messages | null): string[] | undefined {
+  const names = ['light', 'medium-light', 'medium', 'medium-dark', 'dark'].map(
+    (key) => messages?.skinTones?.find((tone) => tone.key === key)?.message,
+  );
+  return names.every(Boolean)
+    ? (names as string[]).map((name) => name.toLowerCase())
+    : undefined;
+}
+
 // --- Main Processing Function ---
 
 function processLanguage(lang: string) {
@@ -463,6 +476,9 @@ function processLanguage(lang: string) {
     categories,
     emojis: filteredEmojis,
   };
+  // English is built into search (data-core/tones.ts).
+  const tones = lang.startsWith('en') ? undefined : toneNames(messages);
+  if (tones) outputData.tones = tones;
 
   // 7. Write to Disk
   writeEmojiFiles(lang, outputData);
