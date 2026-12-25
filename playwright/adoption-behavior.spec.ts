@@ -1170,6 +1170,39 @@ test.describe('forced colors', () => {
     await highlighted.waitFor();
     await expect.poll(() => ring(highlighted)).toBe('solid 2px');
   });
+
+  test('marks a focused swatch in the open tone menu', async ({ page }) => {
+    await page.goto(story('picker-emoji-styles--emoji-image-apple'));
+    await page.locator('[data-epr-part="skin-tone-button"]').first().click();
+    const swatch = page.locator('[data-epr-part="skin-tone-button"]').nth(2);
+    await swatch.focus();
+    await expect.poll(() => ring(swatch)).toBe('solid 2px');
+  });
+
+  test('marks the focused search clear button', async ({ page }) => {
+    await page.goto(story('picker-emoji-styles--emoji-image-apple'));
+    await page.getByLabel('Type to search for an emoji').fill('heart');
+    const clear = page.locator('[data-epr-part="search-clear"]');
+    // Hidden until the search is applied, and a hidden button takes no focus.
+    await expect(clear).toBeVisible();
+    await clear.focus();
+    await expect(clear).toBeFocused();
+    await expect.poll(() => ring(clear)).toBe('solid 2px');
+  });
+
+  test('marks a focused reaction', async ({ page }) => {
+    await page.goto(story('picker-reactions--reactions-menu'));
+    const reaction = page.locator('[data-epr-part="reaction"] button').first();
+    await reaction.focus();
+    await expect.poll(() => ring(reaction)).toBe('solid 2px');
+  });
+
+  test('marks the focused plus button', async ({ page }) => {
+    await page.goto(story('picker-reactions--reactions-menu'));
+    const plus = page.locator('[data-epr-part="expand-reactions"]');
+    await plus.focus();
+    await expect.poll(() => ring(plus)).toBe('solid 2px');
+  });
 });
 
 test('region order nav, search, grid: arrows follow the stack', async ({
