@@ -51,10 +51,6 @@ export function __clearCoreCacheForTest(): void {
   // dataset object identity instead. Kept as explicit no-op guard.
 }
 
-export function normalizeUnified(input: string): string {
-  return input.trim().toLowerCase();
-}
-
 /**
  * Datasets disagree on where U+FE0F (emoji presentation) appears in an ID:
  * `2764` and `2764-fe0f` are the same heart. IDs are also indexed under
@@ -65,10 +61,7 @@ export function withoutFe0f(unified: string): string {
 }
 
 export function normalizeQuery(input: string): string {
-  if (!input || typeof input !== 'string') {
-    return '';
-  }
-  return input.trim().toLowerCase();
+  return typeof input === 'string' ? input.trim().toLowerCase() : '';
 }
 
 function readStringArray(raw: unknown): string[] {
@@ -86,7 +79,7 @@ function appendEntry(
 ): void {
   // Never mutate caller data: read raw fields defensively.
   const rawUnified = (entry as { u?: unknown }).u;
-  if (typeof rawUnified !== 'string' || rawUnified.length === 0) {
+  if (typeof rawUnified !== 'string' || !rawUnified) {
     return;
   }
   const unified = rawUnified.toLowerCase();

@@ -3,9 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { suggestSearchQuery } from '../../src/data-core/pickerData';
 import { normalizeQuery } from '../../src/data-core/prepare';
 import {
-  hasJoinedName,
+  joined,
   matchesTerms,
   matchRecords,
   matchShortcode,
@@ -105,10 +106,7 @@ export function pickerSearch(
       found = [
         ...customs
           .filter(({ names }) =>
-            hasJoinedName(
-              names.map((name) => name.toLowerCase()),
-              text,
-            ),
+            names.some((name) => joined(name.toLowerCase()) === joined(text)),
           )
           .map(({ id, names }) => ({ id, names, p: undefined })),
         ...matchShortcode(text, options).map(({ unified, names }) => ({
@@ -117,6 +115,14 @@ export function pickerSearch(
           p: usage.get(unified),
         })),
       ];
+  }
+  const meant =
+    !found.length &&
+    suggestSearchQuery(normalized, { emojiData: dataset(locale) as never });
+  if (meant) {
+    searched = meant;
+    found = collect([meant]);
+    if (!found.length) found = collect(queryWords(meant));
   }
   return rankMatches(found, searched, ({ id, names, p }) => ({
     n: names,

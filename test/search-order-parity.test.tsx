@@ -81,7 +81,23 @@ describe('data search in relevance order matches the picker', () => {
           emojiData,
           order: 'relevance',
         }).map(({ unified }) => unified);
-        expect(listed(), query).toEqual(expected);
+        const shown = listed();
+        if (expected.length || !shown.length) {
+          expect(shown, query).toEqual(expected);
+        } else {
+          // The picker also corrects a mistyped word, and only that: it
+          // must name the word, and list what searchEmojis lists for it.
+          const word = /Search results \(\u2068(.+?)\u2069\)/.exec(
+            document.querySelector('[data-epr-category="search"]')!
+              .textContent!,
+          )?.[1];
+          expect(word, `${query}: corrected word in the heading`).toBeTruthy();
+          expect(shown, query).toEqual(
+            searchEmojis(word!, { emojiData, order: 'relevance' }).map(
+              ({ unified }) => unified,
+            ),
+          );
+        }
         compared += expected.length;
       }
       // Other locales have a query or two, some with no match.

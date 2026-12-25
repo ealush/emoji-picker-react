@@ -4,10 +4,13 @@ import {
   useSuggestedEmojisConfig,
   useSuggestedEmojisModeConfig,
 } from '../../config/useConfig';
-import { getPickerDataSnapshot } from '../../data-core/pickerData';
+import {
+  getPickerDataSnapshot,
+  suggestSearchQuery,
+} from '../../data-core/pickerData';
 import { normalizeQuery, withoutFe0f } from '../../data-core/prepare';
 import {
-  hasJoinedName,
+  joined,
   matchesTerms,
   matchRecords,
   matchShortcode,
@@ -33,7 +36,11 @@ import { useIsMounted } from '../../hooks/useIsMounted';
 import { Categories, EmojiData, SkinTones } from '../../types/exposedTypes';
 
 import { usePickerConfig } from './PickerConfigContext';
-import { useUpdateSuggested } from './PickerContext';
+import {
+  useFilterRef,
+  useSearchTermState,
+  useUpdateSuggested,
+} from './PickerContext';
 
 export interface PickerDataContextValue {
   emojiData: EmojiData;
@@ -50,8 +57,22 @@ export interface PickerDataContextValue {
   queryFilterDict: (query: string) => FilterDict;
 }
 
+/** The word a match dictionary's query was corrected to, to show with it. */
+const corrected = /* @__PURE__ */ new WeakMap<object, string>();
+
 /** What to rank a match dictionary by, when it is not the query itself. */
 export const rankedBy = /* @__PURE__ */ new WeakMap<object, string>();
+
+/**
+ * The results' heading when the search on screen shows another word than the
+ * one typed, otherwise empty. The word is isolated, for right-to-left labels.
+ */
+export function useCorrectedHeading(label: string): string {
+  const [searchTerm] = useSearchTermState();
+  const filterRef = useFilterRef();
+  const meant = searchTerm && corrected.get(filterRef.current[searchTerm]);
+  return meant ? `${label} (\u2068${meant}\u2069)` : '';
+}
 
 const PickerDataContext =
   /* @__PURE__ */ React.createContext<PickerDataContextValue>({
@@ -63,6 +84,53 @@ const PickerDataContext =
     activeVariationFromUnified: () => null,
     queryFilterDict: () => ({}),
   });
+
+// A query that found nothing, read as a shortcode and ranked as what it was
+// read as.
+function readAsShortcode(
+  dict: FilterDict,
+  normalized: string,
+  collect: (terms: string[]) => void,
+  {
+    emojiData,
+    byUnified,
+    customs,
+  }: {
+    emojiData: EmojiData | undefined;
+    byUnified: Record<string, DataEmoji>;
+    customs: DataEmojis;
+  },
+) {
+  const text = shortcodeQuery(normalized);
+  if (!text) return;
+  rankedBy.set(dict, text);
+  collect([text]);
+  if (Object.keys(dict).length) return;
+  for (const { unified } of matchShortcode(text, { emojiData })) {
+    const emoji = byUnified[unified];
+    if (emoji) dict[unified] = emoji;
+  }
+  const key = joined(text);
+  for (const custom of customs) {
+    if (emojiNames(custom).some((name) => joined(name.toLowerCase()) === key))
+      dict[custom[Keys.unified]] = custom;
+  }
+}
+
+// Last, as a slip of the fingers.
+function correctTypo(
+  dict: FilterDict,
+  normalized: string,
+  collect: (terms: string[]) => void,
+  emojiData: EmojiData | undefined,
+) {
+  const meant = suggestSearchQuery(normalized, { emojiData });
+  if (!meant) return;
+  rankedBy.set(dict, meant);
+  corrected.set(dict, meant);
+  collect([meant]);
+  if (!Object.keys(dict).length) collect(queryWords(meant));
+}
 
 export function PickerDataProvider({
   children,
@@ -127,24 +195,15 @@ export function PickerDataProvider({
       // As in searchEmojis: every word, when the phrase finds nothing. The
       // dataset and the custom emojis decide that together.
       if (!Object.keys(dict).length) collect(queryWords(normalized));
-      // Then as a shortcode, ranked by what it was read as.
-      const text = !Object.keys(dict).length && shortcodeQuery(normalized);
-      if (text) {
-        rankedBy.set(dict, text);
-        collect([text]);
-        if (!Object.keys(dict).length) {
-          for (const { unified } of matchShortcode(text, {
-            emojiData: genericEmojiData,
-          })) {
-            const emoji = data.allEmojisByUnified[unified];
-            if (emoji) dict[unified] = emoji;
-          }
-          for (const custom of allCustomEmojis) {
-            const names = emojiNames(custom).map((name) => name.toLowerCase());
-            if (hasJoinedName(names, text)) dict[custom[Keys.unified]] = custom;
-          }
-        }
+      const found = () => Object.keys(dict).length > 0;
+      if (!found()) {
+        readAsShortcode(dict, normalized, collect, {
+          emojiData: genericEmojiData,
+          byUnified: data.allEmojisByUnified,
+          customs: allCustomEmojis,
+        });
       }
+      if (!found()) correctTypo(dict, normalized, collect, genericEmojiData);
       return dict;
     },
     [genericEmojiData, data.allEmojisByUnified, allCustomEmojis],
@@ -230,18 +289,23 @@ export function useGetEmojisByCategory() {
     emojiByUnified,
   ]);
 
-  return function getEmojisByCategory(
-    category: Categories,
-    group?: string,
-  ): DataEmojis {
-    if (category === Categories.SUGGESTED) {
-      return suggested;
-    }
+  // Stable between renders: the list memoizes its search results on it, and
+  // rerenders on every scroll.
+  return React.useCallback(
+    function getEmojisByCategory(
+      category: Categories,
+      group?: string,
+    ): DataEmojis {
+      if (category === Categories.SUGGESTED) {
+        return suggested;
+      }
 
-    if (category === Categories.CUSTOM && group) {
-      return customGroups[group] ?? [];
-    }
+      if (category === Categories.CUSTOM && group) {
+        return customGroups[group] ?? [];
+      }
 
-    return emojiData.emojis?.[category] ?? [];
-  };
+      return emojiData.emojis?.[category] ?? [];
+    },
+    [suggested, customGroups, emojiData],
+  );
 }

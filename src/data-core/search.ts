@@ -3,12 +3,7 @@
 
 import { defaultEmojiDataOrEmpty } from '../data/defaultEmojiData';
 
-import {
-  getPreparedCore,
-  normalizeQuery,
-  normalizeUnified,
-  withoutFe0f,
-} from './prepare';
+import { getPreparedCore, normalizeQuery, withoutFe0f } from './prepare';
 import type {
   EmojiData,
   EmojiDataOptions,
@@ -35,13 +30,9 @@ function memoizeQuery(
   results: readonly EmojiInfo[],
 ): void {
   const memo = core.queryMemo;
-  if (memo.has(normalized)) {
-    memo.delete(normalized);
-  } else if (memo.size >= MAX_QUERY_MEMO_SIZE) {
-    const oldest = memo.keys().next();
-    if (!oldest.done) {
-      memo.delete(oldest.value);
-    }
+  memo.delete(normalized);
+  if (memo.size >= MAX_QUERY_MEMO_SIZE) {
+    memo.delete(memo.keys().next().value as string);
   }
   memo.set(normalized, results);
 }
@@ -58,7 +49,7 @@ function smallestCandidateBucket(
 ): readonly EmojiInfo[] {
   let smallest: readonly EmojiInfo[] = core.records;
   // Code points, matching how buckets are keyed (astral chars stay whole).
-  for (const char of Array.from(normalized)) {
+  for (const char of normalized) {
     const bucket = core.byChar.get(char);
     if (!bucket) {
       return EMPTY_RESULTS;
@@ -186,7 +177,7 @@ export function rankMatches<T>(
 }
 
 // Separators between characters are dropped: "-1" keeps its sign.
-const joined = (text: string) => text.replace(/(.)[\s_-]+/g, '$1');
+export const joined = (text: string) => text.replace(/(.)[\s_-]+/g, '$1');
 
 /**
  * What to search for when a query found nothing: without the colons around it,
@@ -196,12 +187,6 @@ const joined = (text: string) => text.replace(/(.)[\s_-]+/g, '$1');
 export function shortcodeQuery(normalized: string): string {
   const text = normalized.replace(/^:|:$/g, '').replace(/_/g, ' ').trim();
   return /^[+-]1$|[^\s!-/:-@[-`{-~]{2}/.test(text) ? text : '';
-}
-
-/** Whether one name is the query, spaces aside: "thumbsup", "thumbs up". */
-export function hasJoinedName(names: readonly string[], text: string): boolean {
-  const key = joined(text);
-  return names.some((name) => joined(name) === key);
 }
 
 /**
@@ -214,11 +199,11 @@ export function matchShortcode(
 ): readonly EmojiInfo[] {
   if (!text) return EMPTY_RESULTS;
   const found = matchRecords([text], options);
-  return found.length
-    ? found
-    : getPreparedCore(options?.emojiData).records.filter(({ names }) =>
-        hasJoinedName(names, text),
-      );
+  if (found.length) return found;
+  const key = joined(text);
+  return getPreparedCore(options?.emojiData).records.filter(({ names }) =>
+    names.some((name) => joined(name) === key),
+  );
 }
 
 /**
@@ -229,18 +214,12 @@ export function getEmojiByUnified(
   unified: string,
   options?: EmojiDataOptions,
 ): EmojiInfo | undefined {
-  if (!unified || typeof unified !== 'string') {
+  const id = normalizeQuery(unified);
+  if (!id) {
     return undefined;
   }
-  const normalized = normalizeUnified(unified);
-  if (!normalized) {
-    return undefined;
-  }
-  const core = getPreparedCore(options?.emojiData);
-  return (
-    core.byUnified.get(normalized) ??
-    core.byUnified.get(withoutFe0f(normalized))
-  );
+  const { byUnified } = getPreparedCore(options?.emojiData);
+  return byUnified.get(id) ?? byUnified.get(withoutFe0f(id));
 }
 
 /** The picker's order: by rank, equally good matches in dataset order. */

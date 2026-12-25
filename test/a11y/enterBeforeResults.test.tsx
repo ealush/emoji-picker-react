@@ -107,6 +107,27 @@ describe('a key pressed before the results arrive', () => {
       });
     }
 
+  it.each([0, 120])(
+    'Enter never picks a corrected guess unseen (parent %i ms late)',
+    async (delay) => {
+      const onPick = vi.fn<Pick>();
+      render(<Slow delay={delay} onPick={onPick} />);
+      await settle();
+      type('cowbyo');
+      await wait(10);
+      fireEvent.keyDown(input(), { key: 'Enter' });
+      await settle();
+      expect(screen.getByRole('grid')).toHaveTextContent('cowboy');
+      expect(onPick).not.toHaveBeenCalled();
+      // Now it is on screen.
+      fireEvent.keyDown(input(), { key: 'Enter' });
+      await settle();
+      expect(onPick.mock.calls.map(([{ unified }]) => unified)).toEqual([
+        '1f920',
+      ]);
+    },
+  );
+
   it('ArrowDown: a slow parent', async () => {
     render(<Slow delay={120} onPick={vi.fn()} />);
     await settle();
