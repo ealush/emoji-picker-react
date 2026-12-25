@@ -725,6 +725,38 @@ test('CommonJS require() consumer renders a required locale', async ({
   await expectSelfContained(page, seen);
 });
 
+// The CommonJS build is minified as one scope, and a minifier once folded the
+// emoji font probe into the Root: its per-document cache then kept the first
+// picker's DOM for the life of the page. Only the built bundle shows that.
+test('CommonJS build releases the picker DOM after unmount', async ({
+  page,
+}) => {
+  await page.goto('/cjs.html#retention');
+  // Booleans only: a returned element would be held by a handle.
+  await page.waitForFunction(
+    () => !!document.querySelector('[data-epr-part="root"] [role="gridcell"]'),
+  );
+  // Scripted, so the test driver holds no handle on any picker element.
+  await page.evaluate(() => {
+    const root = document.querySelector('[data-epr-part="root"]')!;
+    (window as any).__pickerRoot = new (window as any).WeakRef(root);
+    root.querySelector('input')!.focus();
+    document.getElementById('close-picker')!.click();
+  });
+  await page.waitForFunction(
+    () => !document.querySelector('[data-epr-part="root"]'),
+  );
+  await page.evaluate(() => document.getElementById('host-field')!.focus());
+
+  const session = await page.context().newCDPSession(page);
+  await expect
+    .poll(async () => {
+      await session.send('HeapProfiler.collectGarbage');
+      return page.evaluate(() => !(window as any).__pickerRoot.deref());
+    })
+    .toBe(true);
+});
+
 test('shadcn registry component installs with the README command and follows the app theme', async ({
   page,
 }) => {
