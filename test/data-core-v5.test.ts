@@ -141,3 +141,31 @@ describe('v5 data core', () => {
     expect(second).not.toBe(first);
   });
 });
+
+describe('by-id index built on first lookup', () => {
+  it('gives an id to the first record that claims it, and drops repeats', () => {
+    const data = {
+      categories: {},
+      emojis: {
+        smileys_people: [
+          { u: 'aaaa', n: ['first'], v: ['bbbb-fe0f'], a: '1' },
+          { u: 'bbbb', n: ['repeat of a variation'], a: '1' },
+          { u: 'cccc-fe0f', n: ['third'], a: '1' },
+          { u: 'aaaa', n: ['repeat'], a: '1' },
+        ],
+      },
+    } as unknown as EmojiData;
+    const find = (id: string) => getEmojiByUnified(id, { emojiData: data });
+
+    expect(getPreparedCore(data).records.map((r) => r.name)).toEqual([
+      'first',
+      'third',
+    ]);
+    expect(find('bbbb')?.name).toBe('first');
+    expect(find('bbbb-fe0f')?.name).toBe('first');
+    expect(find('cccc')?.name).toBe('third');
+    expect(getPreparedCore(data).byUnified).toBe(
+      getPreparedCore(data).byUnified,
+    );
+  });
+});

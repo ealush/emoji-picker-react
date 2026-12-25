@@ -110,12 +110,17 @@ function appendEntry(
     addedIn,
   });
   records.push(info);
-  byUnified.set(unified, info);
-  for (const id of [unified, ...info.variations]) {
+  indexIds(byUnified, info);
+  indexCharBucket(byCharMutable, names, info);
+}
+
+// The first record to claim an id keeps it, and its own id is always free.
+function indexIds(byUnified: Map<string, EmojiInfo>, info: EmojiInfo): void {
+  byUnified.set(info.unified, info);
+  for (const id of [info.unified, ...info.variations]) {
     if (!byUnified.has(id)) byUnified.set(id, info);
     if (!byUnified.has(withoutFe0f(id))) byUnified.set(withoutFe0f(id), info);
   }
-  indexCharBucket(byCharMutable, names, info);
 }
 
 // Records are indexed in order. A bucket already ending in this record
@@ -159,9 +164,18 @@ export function getPreparedCore(emojiData?: EmojiData): PreparedCore {
 
   byCharMutable.forEach(Object.freeze);
 
+  // Only the data API looks records up by id, so the map that dropped
+  // repeated entries is not kept: the first lookup rebuilds it.
+  let index: Map<string, EmojiInfo> | undefined;
   const core: PreparedCore = {
     records,
-    byUnified,
+    get byUnified() {
+      if (!index) {
+        index = new Map();
+        records.forEach(indexIds.bind(null, index));
+      }
+      return index;
+    },
     byChar: byCharMutable,
     queryMemo: new Map<string, readonly EmojiInfo[]>(),
   };
