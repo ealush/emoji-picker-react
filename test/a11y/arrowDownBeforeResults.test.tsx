@@ -266,3 +266,51 @@ describe.each([
     expect(onClick).not.toHaveBeenCalled();
   });
 });
+
+describe('ArrowDown before the results, by what lies below the input', () => {
+  const type = async (picker: React.ReactElement, ...queries: string[]) => {
+    render(picker);
+    await settle();
+    const input = screen.getByRole('textbox');
+    act(() => input.focus());
+    for (const [index, value] of queries.entries()) {
+      if (index) await settle();
+      fireEvent.change(input, { target: { value } });
+    }
+    return input;
+  };
+  const gridAboveSearch = (
+    <Picker.Root emojiData={data}>
+      <Picker.Viewport>
+        <Picker.List />
+      </Picker.Viewport>
+      <Picker.Search />
+      <Picker.CategoryNav />
+    </Picker.Root>
+  );
+
+  it.each([[['grin']], [['cat', 'grin']]])(
+    'goes to the category tabs at once when they are below it: %j',
+    async (queries) => {
+      await type(gridAboveSearch, ...queries);
+      press('ArrowDown');
+      // The frame that focus takes, well inside the search debounce.
+      await act(() => vi.advanceTimersByTimeAsync(40));
+      expect(document.activeElement).toHaveAttribute('role', 'tab');
+      const tab = document.activeElement;
+      await settle();
+      expect(document.activeElement).toBe(tab);
+    },
+  );
+
+  it('waits for the results of a first search, past the tabs between', async () => {
+    const input = await type(<EmojiPicker emojiData={data} />, 'grin');
+    press('ArrowDown');
+    await act(() => vi.advanceTimersByTimeAsync(40));
+    expect(document.activeElement).toBe(input);
+    await settle();
+    expect(document.activeElement).toBe(
+      screen.getByRole('gridcell', { name: 'grinning face' }),
+    );
+  });
+});

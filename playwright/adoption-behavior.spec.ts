@@ -1186,6 +1186,20 @@ test('ArrowUp into the grid before the results arrive waits for them', async ({
   await expect(page.locator(':focus')).toHaveAttribute('aria-label', /rocket/);
 });
 
+test('ArrowDown to the tabs before the results arrive does not wait for them', async ({
+  page,
+}) => {
+  await page.clock.install({ time: 0 });
+  const search = await openRegionOrder(page, 'grid-search-nav');
+  await page.clock.pauseAt(600_000);
+  await search.fill('rocket');
+  await search.press('ArrowDown');
+  await page.clock.runFor(40);
+  expect(await focusedPart(page)).toBe('category-tab');
+  await page.clock.runFor(2000);
+  expect(await focusedPart(page)).toBe('category-tab');
+});
+
 test('region order grid, search, nav with keepSearchFocus: ArrowUp starts the highlight', async ({
   page,
 }) => {
