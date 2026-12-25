@@ -38,7 +38,26 @@ export function useFitStage(id: string) {
         // The scale in force, read back: a remembered one goes stale when
         // the demo replaces its element.
         const scale = outer.width / demo.offsetWidth || 1;
-        const inner = picker.getBoundingClientRect();
+        let inner: Omit<DOMRect, 'x' | 'y' | 'toJSON' | 'bottom'> =
+          picker.getBoundingClientRect();
+        // A demo typed into is no use cropped to its picker alone: keep its
+        // text field in the crop where both still fit.
+        if (field && !picker.contains(field)) {
+          const a = picker.getBoundingClientRect();
+          const b = field.getBoundingClientRect();
+          const left = Math.min(a.left, b.left);
+          const top = Math.min(a.top, b.top);
+          const width = Math.max(a.right, b.right) - left;
+          if ((width / scale) * SMALLEST_SCALE <= room) {
+            inner = {
+              left,
+              top,
+              right: left + width,
+              width,
+              height: Math.max(a.bottom, b.bottom) - top,
+            };
+          }
+        }
         // A picker or a mock's frame may stick out of the host element.
         // A <style> or a hidden child reports an empty box at the page's
         // origin: it must not count.
@@ -72,8 +91,16 @@ export function useFitStage(id: string) {
         };
       };
 
+      // What an earlier crop put out of reach is reachable again.
+      demo.querySelectorAll('[data-fit-inert]').forEach((each) => {
+        each.removeAttribute('inert');
+        each.removeAttribute('data-fit-inert');
+      });
+
       // Decide from the demo's own layout, not from the last decision.
+      const field = demo.querySelector('textarea');
       picker.style.removeProperty('max-width');
+      field?.style.removeProperty('max-width');
       let box = measure();
       if (box.whole <= room + 1) {
         demo.removeAttribute('style');
@@ -84,12 +111,11 @@ export function useFitStage(id: string) {
       const crop = room / box.whole < SMALLEST_SCALE;
       let next = room / box.whole;
       if (crop) {
-        if (box.width * SMALLEST_SCALE > room) {
-          picker.style.setProperty(
-            'max-width',
-            `${Math.floor(room / SMALLEST_SCALE)}px`,
-            'important',
-          );
+        const widest = Math.max(box.width, field?.offsetWidth ?? 0);
+        if (widest * SMALLEST_SCALE > room) {
+          const cap = `${Math.floor(room / SMALLEST_SCALE)}px`;
+          picker.style.setProperty('max-width', cap, 'important');
+          field?.style.setProperty('max-width', cap, 'important');
           box = measure();
         }
         next = Math.min(1, room / box.width);
@@ -112,7 +138,36 @@ export function useFitStage(id: string) {
           : '',
       });
       stage.style.overflow = 'clip';
+      if (crop) hideFromKeyboard(demo, picker, box);
     };
+
+    // A control the crop cut away must not take focus.
+    function hideFromKeyboard(
+      demo: HTMLElement,
+      picker: HTMLElement,
+      box: { x: number; y: number; width: number; height: number },
+    ) {
+      const outer = demo.getBoundingClientRect();
+      const scale = outer.width / demo.offsetWidth || 1;
+      demo
+        .querySelectorAll<HTMLElement>(
+          'a[href], button, input, select, textarea, [tabindex]',
+        )
+        .forEach((control) => {
+          if (picker.contains(control) || control.hasAttribute('inert')) return;
+          const rect = control.getBoundingClientRect();
+          const x = (rect.left + rect.width / 2 - outer.left) / scale;
+          const y = (rect.top + rect.height / 2 - outer.top) / scale;
+          const shown =
+            x >= box.x &&
+            x <= box.x + box.width &&
+            y >= box.y &&
+            y <= box.y + box.height;
+          if (shown) return;
+          control.setAttribute('inert', '');
+          control.setAttribute('data-fit-inert', '');
+        });
+    }
 
     function schedule() {
       cancelAnimationFrame(frame);

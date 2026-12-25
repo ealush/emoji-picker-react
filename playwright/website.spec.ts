@@ -845,3 +845,72 @@ test.describe('design pages', () => {
     }
   });
 });
+
+test.describe('design pages at phone width', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('Tab never lands on a cropped-away control', async ({ page }) => {
+    await page.route(/googletagmanager/, (route) => route.abort());
+    await page.goto('./designs/video-call-reactions/', {
+      waitUntil: 'networkidle',
+    });
+    const stage = page.locator('#design-stage');
+    await expect(stage.locator('[data-epr-part="root"]').first()).toBeVisible();
+    await page.waitForTimeout(1000);
+    const lost = await stage.evaluate((element) => {
+      const view = element.getBoundingClientRect();
+      return Array.from(
+        element.querySelectorAll<HTMLElement>('button, input, textarea'),
+      ).filter((control) => {
+        control.focus();
+        if (document.activeElement !== control) return false;
+        const box = control.getBoundingClientRect();
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        const clipped = control.closest<HTMLElement>('[style*="clip-path"]');
+        if (!clipped || control.closest('[data-epr-part="root"]')) return false;
+        if (x < view.x || x > view.right) return true;
+        const hit = document.elementFromPoint(x, Math.max(1, y));
+        return y > 0 && y < innerHeight && !control.contains(hit);
+      }).length;
+    });
+    expect(lost).toBe(0);
+  });
+
+  for (const id of ['shortcode-typeahead', 'community-forum']) {
+    test(`${id}: the text field is in view`, async ({ page }) => {
+      await page.route(/googletagmanager/, (route) => route.abort());
+      await page.goto(`./designs/${id}/`, { waitUntil: 'networkidle' });
+      const field = page.locator('#design-stage textarea');
+      await field.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1000);
+      await field.click({ timeout: 5000 });
+      await expect(field).toBeFocused();
+      const box = (await field.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(391);
+    });
+  }
+
+  test('community forum: the reply stays readable in dark', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('./designs/community-forum/', { waitUntil: 'networkidle' });
+    const contrast = await page
+      .locator('#design-stage textarea')
+      .evaluate((field) => {
+        const light = (color: string) => {
+          const [r, g, b] = color.match(/[\d.]+/g)!.map((part) => {
+            const c = Number(part) / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const style = getComputedStyle(field);
+        const [a, z] = [light(style.color), light(style.backgroundColor)];
+        return (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05);
+      });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+  });
+});
