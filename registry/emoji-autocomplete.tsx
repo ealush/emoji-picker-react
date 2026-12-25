@@ -78,6 +78,7 @@ export const EmojiTextarea = React.forwardRef<
         0,
         limit,
       ),
+    idOf: (item) => item.unified,
     // Replaces exactly [colon, caret); what follows the caret stays.
     onAccept: (item, length) => {
       const { selectionStart } = area.current!;
@@ -96,8 +97,18 @@ export const EmojiTextarea = React.forwardRef<
   });
   const active = state?.activeIndex ?? 0;
 
-  // A new dataset answers the same query.
-  React.useEffect(refresh, [emojiData, refresh]);
+  // Before the effect below, which reads the caret.
+  React.useLayoutEffect(() => {
+    if (nextCaret.current === null) return;
+    area.current!.setSelectionRange(nextCaret.current, nextCaret.current);
+    nextCaret.current = null;
+  }, [value]);
+
+  // A new dataset or limit answers the same query.
+  React.useEffect(refresh, [emojiData, limit, refresh]);
+
+  // The parent may replace the text with the list open.
+  React.useLayoutEffect(() => track(move), [value]);
 
   // The list opens above the textarea when there is room, so it does not
   // cover controls under it.
@@ -108,12 +119,6 @@ export const EmojiTextarea = React.forwardRef<
     const room = area.current!.getBoundingClientRect().top;
     setAbove(room >= list.current.offsetHeight + 4);
   }, [state?.items]);
-
-  React.useLayoutEffect(() => {
-    if (nextCaret.current === null) return;
-    area.current!.setSelectionRange(nextCaret.current, nextCaret.current);
-    nextCaret.current = null;
-  }, [value]);
 
   // Only typing opens the list; `report` is `move` for everything else.
   // No single caret, or half-composed text (IME), is not a query.
@@ -143,10 +148,17 @@ export const EmojiTextarea = React.forwardRef<
           .filter(Boolean)
           .join(' ')}
         onChange={(event) => {
-          onValueChange(event.target.value);
+          const sent = event.target.value;
+          onValueChange(sent);
           const type = (event.nativeEvent as InputEvent).inputType ?? '';
           const typed = !/^(history|insertFromPaste|insertFromDrop)/.test(type);
-          track(typed ? update : move);
+          const report = typed ? update : move;
+          track(report);
+          // A parent may refuse or rewrite what was typed. React puts its
+          // text in the field after this handler, so look again then.
+          queueMicrotask(() => {
+            if (area.current && area.current.value !== sent) track(report);
+          });
         }}
         onSelect={(event) => {
           track(move);
@@ -171,6 +183,10 @@ export const EmojiTextarea = React.forwardRef<
           props.onCompositionEnd?.(event);
         }}
         onKeyDown={(event) => {
+          // Never write over text the list was not opened for.
+          if (state && (event.key === 'Enter' || event.key === 'Tab')) {
+            track(move);
+          }
           if (onListKey(event.nativeEvent)) {
             // Also stop React ancestors, so a dialog keeps open on Escape.
             event.stopPropagation();
@@ -203,7 +219,10 @@ export const EmojiTextarea = React.forwardRef<
               }}
               className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm aria-selected:bg-accent"
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => accept(index)}
+              onClick={() => {
+                track(move);
+                accept(index);
+              }}
             >
               <span aria-hidden="true">{item.emoji}</span>
               <span>{item.name}</span>
