@@ -29,6 +29,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import * as ts from 'typescript';
 
 const repoRoot = join(__dirname, '..', '..');
 
@@ -108,6 +109,7 @@ function main() {
   );
 
   checkEsmHasNoWrappers(scratch);
+  checkEsmImportsOnlyReact(scratch);
   const bundleDir = checkPrimitivesInitialBudget(scratch);
   const mainBundleDir = bundleDefaultConsumer(scratch);
   compileFixture(
@@ -191,6 +193,31 @@ function checkEsmHasNoWrappers(scratch: string) {
     throw new Error(
       `ESM build wraps modules in lazy initializers: ${wrapped.join(', ')}`,
     );
+}
+
+// The ESM files must also load in a page without a bundler, where an import
+// map names React and nothing else.
+function checkEsmImportsOnlyReact(scratch: string) {
+  const esm = join(
+    scratch,
+    'node_modules',
+    'emoji-picker-react',
+    'dist',
+    'esm',
+  );
+  const allowed = new Set(['react', 'react-dom', 'react/jsx-runtime']);
+  const foreign = readdirSync(esm, { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.endsWith('.mjs'))
+    .flatMap((name) =>
+      ts
+        .preProcessFile(readFileSync(join(esm, name), 'utf8'), true, true)
+        .importedFiles.map(({ fileName }) => fileName)
+        .filter((from) => !from.startsWith('.') && !allowed.has(from))
+        .map((from) => `${name} imports ${from}`),
+    );
+  if (foreign.length > 0)
+    throw new Error(`ESM build imports more than React: ${foreign.join(', ')}`);
+  console.log('ok: the ESM files import nothing but React');
 }
 
 function checkPrimitivesInitialBudget(scratch: string) {

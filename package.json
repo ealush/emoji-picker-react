@@ -280,7 +280,7 @@
     "vitest": "^5.0.3"
   },
   "dependencies": {
-    "shipstyles": "1.0.0"
+    "shipstyles": "^1.1.0"
   },
   "directories": {
     "doc": "docs",

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useState } from 'react';
-import { cx } from 'shipstyles';
+import { cx } from 'shipstyles/core';
 
 import { stylesheet } from '../../Stylesheet/stylesheet';
 import {

@@ -1,6 +1,6 @@
 /* global process: readonly */
 import * as React from 'react';
-import { cx } from 'shipstyles';
+import { cx } from 'shipstyles/core';
 
 import { ClassNames } from '../DomUtils/classNames';
 import { PickerStyleTag } from '../Stylesheet/stylesheet';
