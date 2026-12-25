@@ -73,6 +73,10 @@ const styles = /* @__PURE__ */ (() =>
       ':focus': {
         background: 'var(--epr-hover-bg-color)',
       },
+      // Forced colors drop that background: ring the button instead.
+      '@media (forced-colors: active)': {
+        ':focus': { outline: '2px solid Highlight', outlineOffset: '-2px' },
+      },
     },
     icnClearnSearch: {
       '.': 'epr-icn-clear-search',

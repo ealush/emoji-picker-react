@@ -99,6 +99,12 @@ const styles = /* @__PURE__ */ (() =>
       ':focus': {
         boxShadow: '0 0 0 3px var(--epr-focus-bg-color)',
       },
+      // A swatch is nothing but its colour: forced colors leave it empty.
+      '@media (forced-colors: active)': {
+        forcedColorAdjust: 'none',
+        borderColor: 'CanvasText',
+        ':focus': { outline: '2px solid Highlight' },
+      },
       // Swatch colors are themeable; the fallbacks are the defaults.
       '&.epr-tone-neutral': {
         backgroundColor: 'var(--epr-skin-tone-neutral-color, #ffd225)',

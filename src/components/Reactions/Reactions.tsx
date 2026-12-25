@@ -170,6 +170,12 @@ const styles = /* @__PURE__ */ (() =>
         borderRadius: '50%',
         outline: 'none',
       },
+      // Forced colors drop that wash. Outside the button: inside it, the
+      // backplate behind a native emoji covers the ring.
+      '@media (forced-colors: active)': {
+        // The offset replaces the grid's inset one, which this button shares.
+        ':focus': { outline: '2px solid Highlight', outlineOffset: '0' },
+      },
     },
     emojiButton: {
       ':hover': {
