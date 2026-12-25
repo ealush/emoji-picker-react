@@ -1503,6 +1503,25 @@ test('hovering results keeps focus and the caret in the search input', async ({
   await expect(search).toHaveValue('cats');
 });
 
+// A layout change under a resting pointer fires mouseover without movement,
+// which used to take focus from the emoji that had it.
+test('a resting pointer does not take focus when the picker narrows', async ({
+  page,
+}) => {
+  await page.goto(story('picker-emoji-styles--emoji-image-apple'));
+  const cells = page.locator('.epr-body [role="gridcell"]');
+  await cells.first().waitFor();
+  const under = (await cells.nth(12).boundingBox())!;
+  await page.mouse.move(under.x + under.width / 2, under.y + under.height / 2);
+  await cells.nth(2).focus();
+  const name = await cells.nth(2).getAttribute('aria-label');
+  await page
+    .locator('[data-epr-part="root"]')
+    .evaluate((root) => ((root as HTMLElement).style.width = '290px'));
+  await page.waitForTimeout(500);
+  await expect(page.locator(':focus')).toHaveAttribute('aria-label', name!);
+});
+
 test('Escape reaches the host untouched when there is nothing to undo', async ({
   page,
 }) => {
