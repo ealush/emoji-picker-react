@@ -14,7 +14,7 @@ import {
   useSkinTonesDisabledConfig,
   useVariationsDisabledConfig,
 } from '../config/useConfig';
-import { searchRank } from '../data-core/search';
+import { rankMatches } from '../data-core/search';
 import { DataEmoji, DataEmojis } from '../dataUtils/DataTypes';
 import { emojiUnified } from '../dataUtils/emojiUtils';
 import { EmojiStyle } from '../types/exposedTypes';
@@ -89,15 +89,7 @@ export function useEmojiVirtualization({
       return true;
     });
     // Stable: equally good matches keep their listed order.
-    return rankBy
-      ? shown
-          .map((emoji) => ({
-            emoji,
-            rank: searchRank(emoji, rankBy),
-          }))
-          .sort((a, b) => a.rank - b.rank)
-          .map(({ emoji }) => emoji)
-      : shown;
+    return rankBy ? rankMatches(shown, rankBy, (emoji) => emoji) : shown;
   }, [
     categoryEmojis,
     activeSkinTone,

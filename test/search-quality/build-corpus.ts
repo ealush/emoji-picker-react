@@ -5,6 +5,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { areTwins, oneEdit } from './twins';
+
 type Entry = {
   hexcode: string;
   label: string;
@@ -62,19 +64,6 @@ const names = Object.values(dataset.emojis)
   .flat()
   .flatMap(({ n }) => n.map((name) => name.toLowerCase()));
 const nameWords = [...new Set(names.flatMap((name) => name.split(' ')))];
-/** One letter missing, extra, wrong or swapped: the corpus's own definition. */
-function oneEdit(a: string, b: string): boolean {
-  if (a === b || Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  const [x, y] = [a.slice(i), b.slice(i)];
-  return (
-    x.slice(1) === y.slice(1) ||
-    x.slice(1) === y ||
-    x === y.slice(1) ||
-    (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2))
-  );
-}
 // A near miss is a real word that is part of no name yet one edit from a word
 // of one, so typo tolerance has a chance to get it wrong.
 const isNearMiss = (word: string) =>
@@ -317,8 +306,23 @@ for (const group of members.values()) {
   for (const query of group) splitOf.set(query, held ? 'heldout' : 'dev');
 }
 
+// Near twins (champagn and champagne) do not stay apart either. Their groups
+// are joined, and a joined group with a development query is development: that
+// one was seen. Every other query keeps its split.
+for (let i = 0; i < queries.length; i++)
+  for (let j = i + 1; j < queries.length; j++)
+    if (areTwins(queries[i], queries[j])) parent[find(i)] = find(j);
+const seenInDev = new Set(
+  queries.flatMap((query, index) =>
+    splitOf.get(query) === 'dev' ? [find(index)] : [],
+  ),
+);
+queries.forEach((query, index) => {
+  if (seenInDev.has(find(index))) splitOf.set(query, 'dev');
+});
+
 const corpus = {
-  version: 2,
+  version: 3,
   queries: queries.map((query): CorpusQuery => {
     const digest = hash(`${query.class}|${query.locale}|${query.query}`);
     return {
@@ -330,7 +334,7 @@ const corpus = {
 };
 writeFileSync(
   new URL('corpus.json', here),
-  '{"version":2,"queries":[\n' +
+  '{"version":3,"queries":[\n' +
     corpus.queries.map((q) => JSON.stringify(q)).join(',\n') +
     '\n]}\n',
 );

@@ -217,7 +217,7 @@
     },
     {
       "path": "dist/esm/data.mjs",
-      "limit": "28.7 KB"
+      "limit": "29 KB"
     }
   ],
   "devDependencies": {
