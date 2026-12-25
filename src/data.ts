@@ -7,6 +7,7 @@
 import './data/registerDefaultEmojiData';
 
 export { getEmojiByUnified, searchEmojis } from './data-core/search';
+export { suggestSearchQuery } from './data-core/typos';
 export type {
   EmojiData,
   EmojiDataOptions,

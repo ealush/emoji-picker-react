@@ -11,6 +11,7 @@ import {
   searchEmojis,
   searchRank,
 } from '../../src/data-core/search';
+import { suggestSearchQuery } from '../../src/data-core/typos';
 import { registerDefaultEmojiData } from '../../src/data/defaultEmojiData';
 
 export type Engine = {
@@ -147,7 +148,19 @@ export function cldrEngine(dir: string): Engine {
   };
 }
 
+// The picker's results, or when there are none, those of "did you mean". What
+// an app gets by wiring suggestSearchQuery in; the picker itself does not.
+function suggesting(query: string, locale: string, custom: boolean) {
+  const found = pickerSearch(query, locale, custom);
+  if (found.length || custom) return found;
+  const suggestion = suggestSearchQuery(query, {
+    emojiData: dataset(locale) as never,
+  });
+  return suggestion ? pickerSearch(suggestion, locale, custom) : found;
+}
+
 export const ours: Engine[] = [
+  { name: 'epr-picker + did you mean', search: suggesting },
   { name: 'epr-picker', search: pickerSearch },
   {
     name: 'epr-data (default order)',
