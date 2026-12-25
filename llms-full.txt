@@ -1139,6 +1139,7 @@ Complete list of all props accepted by `EmojiPicker`. All props are optional.
 | `lazyLoadEmojis`  | `boolean`    | `false`            | If true, emoji images are loaded only when they scroll into view.                            |
 | `autoFocusSearch` | `boolean`    | `true`             | Focuses the search input automatically when the picker mounts.                               |
 | `keepSearchFocus` | `boolean`    | `false`            | Keeps focus in the search input while the arrow keys move a highlight through the emojis, so typing can continue. Enter selects the highlighted emoji. By default the arrow keys move focus into the grid. See [API.md](docs/v5/API.md#4a-keep-focus-in-search). |
+| `searchOrder`     | `'relevance' \| 'configured'` | `'relevance'` | Order of the search results: best match first, or your own order (`suggestedEmojis`, then the categories). See [API.md](docs/v5/API.md#result-order). |
 | `emojiData`       | `object \| () => Promise` | `undefined` | Locale dataset, or a loader such as `() => import('emoji-picker-react/data/emojis-fr')` to code-split it. With `emoji-picker-react/cdn`, pass it to skip the jsDelivr request that entry makes by default. See [INTERNATIONALIZATION.md](INTERNATIONALIZATION.md). |
 | `labels`          | `Partial<PickerLabels>` | `undefined` | Localizes every user-facing string (search, results announcements, tabs, reactions, skin tones, loading errors and retry). |
 
@@ -1741,6 +1742,7 @@ type EmojiPickerV5Additions = {
 
   suggestedEmojis?: string[];       // §7
   keepSearchFocus?: boolean;        // §4a
+  searchOrder?: 'relevance' | 'configured'; // §4, result order
   variationsDisabled?: boolean;     // §10b
 
   onReactionsModeChange?: (reactionsOpen: boolean) => void;
@@ -1828,6 +1830,14 @@ While a search is active, the results are one list ranked by relevance, under th
 When nothing matches a query of several words as a phrase, the results match every word of it, custom emojis included. Each word is ranked as above; the word that matches worst decides, then all of them together. So `fire truck` lists 🚒 before 🧑‍🚒 (whose keyword is "firetruck"), and `happy face` lists the unhappy faces last.
 
 Among equally good matches, more used emojis come first, so `heart` lists ❤️ before 💘 and 😍. The bundled datasets mark the 100 most used emojis with `p`: 1 for the top 10, 2 for the next 20, 3 for the rest. Usage comes from a snapshot of [emojitracker](https://emojitracker.com/) by Emojipedia, without flags and holiday emojis, whose use follows the news and the calendar. Emojis without `p` come after ranked ones; to rank emojis in your own dataset, set `p` the same way. The user's own suggestions and recents come before both: among equally good matches they lead, in their suggested order. Remaining ties keep the configured category order, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. `searchEmojis` from `emoji-picker-react/data` keeps dataset order.
+
+To keep your own order instead, pass `searchOrder="configured"`. The results are still one list, but nothing is ranked: `suggestedEmojis` (or the user's recents) come first, then the categories as configured, each in its dataset's order. Use it when your app ranks the emojis itself, for example by its own shortcode names:
+
+```tsx
+<EmojiPicker searchOrder="configured" suggestedEmojis={ranked} emojiData={withOwnNames} />
+```
+
+An emoji of `suggestedEmojis` is listed only if it matches the query.
 
 ## 4a. Keep focus in search
 

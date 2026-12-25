@@ -10,7 +10,11 @@ import {
   categoryIdFromCategoryConfig,
   customGroupFromCategoryConfig,
 } from '../../config/categoryConfig';
-import { useCategoriesConfig, useLabels } from '../../config/useConfig';
+import {
+  useCategoriesConfig,
+  useLabels,
+  useSearchOrderConfig,
+} from '../../config/useConfig';
 import { DataEmojis } from '../../dataUtils/DataTypes';
 import { useEmojiVirtualization } from '../../hooks/useEmojiVirtualization';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
@@ -46,6 +50,7 @@ export function EmojiList({
   const configured = useCategoriesConfig();
   const [searchTerm] = useSearchTermState();
   const { searchResults } = useLabels();
+  const searchOrder = useSearchOrderConfig();
   const [categoryHeights, setCategoryHeights] = React.useState<{
     [key: string]: number;
   }>({});
@@ -97,7 +102,7 @@ export function EmojiList({
   if (searchTerm)
     sections.unshift({
       config: { category: SEARCH_RESULTS as Categories, name: searchResults },
-      rankBy: searchTerm,
+      rankBy: searchOrder === 'configured' ? '' : searchTerm,
       emojis: results,
     });
 

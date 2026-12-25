@@ -113,6 +113,10 @@ export function useKeepSearchFocusConfig(): boolean {
   return usePickerConfig().keepSearchFocus;
 }
 
+export function useSearchOrderConfig(): 'relevance' | 'configured' {
+  return usePickerConfig().searchOrder;
+}
+
 export function useCategoriesConfig(): CategoriesConfig {
   const { categories } = usePickerConfig();
   return categories;
