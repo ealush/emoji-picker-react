@@ -9,7 +9,7 @@ export const REPO = 'https://github.com/ealush/emoji-picker-react';
 // The page is navigated like the picker: a category bar whose active icon
 // follows the scroll position.
 const SECTIONS: { id: string; label: string; icon: IconName }[] = [
-  { id: 'designs', label: 'Designs', icon: 'objects' },
+  { id: 'designs', label: 'Customization', icon: 'objects' },
   { id: 'playground', label: 'Playground', icon: 'activities' },
   { id: 'reactions', label: 'Reactions', icon: 'smileys' },
   { id: 'size', label: 'Size', icon: 'food' },

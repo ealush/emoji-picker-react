@@ -315,12 +315,12 @@ export function DesignsSection() {
     >
       <div className={styles.designsContent}>
         <h2 id="designs-title" className={home.sectionTitle}>
-          Designs
+          Customization
         </h2>
         <p className={home.sectionText}>
-          Twenty-five complete designs, all running on the same picker. Take the
-          code for the one you like in plain CSS, Tailwind, shadcn/ui, CSS
-          Modules, Emotion, styled-components or MUI.
+          Every part of the picker can be styled to match your app. Here are 25
+          examples, with code for CSS, Tailwind, shadcn/ui, CSS Modules, Emotion,
+          styled-components and MUI.
         </p>
         <WhenVisible minHeight={760}>
           <DesignsGallery />
