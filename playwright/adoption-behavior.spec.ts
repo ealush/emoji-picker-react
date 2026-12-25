@@ -1473,3 +1473,32 @@ test('with variationsDisabled, Space selects an emoji like a native button', asy
     page.locator('[data-epr-part="variation-picker"] button'),
   ).toHaveCount(0);
 });
+
+// ArrowDown faster than the search debounce used to focus a cell of the
+// previous results, which then unmounted and dropped focus to <body>.
+for (const id of [
+  'picker-emoji-styles--emoji-image-apple',
+  'picker-columns--primitive-columns',
+]) {
+  test(`ArrowDown before results land reaches them: ${id}`, async ({
+    page,
+  }) => {
+    await page.clock.install({ time: 0 });
+    await page.goto(story(id));
+    await page.locator('.epr-body [role="gridcell"]').first().waitFor();
+    const search = page.locator('[data-epr-part="search-input"]');
+    await page.clock.pauseAt(600_000);
+    await search.fill('pizza');
+    await page.clock.runFor(1000);
+    await search.fill('rocket');
+    await search.press('ArrowDown');
+    // An animation frame passes, the 100 ms debounce does not.
+    await page.clock.runFor(40);
+    await expect(search).toBeFocused();
+    await page.clock.runFor(2000);
+    await expect(page.locator(':focus')).toHaveAttribute(
+      'aria-label',
+      /rocket/,
+    );
+  });
+}
