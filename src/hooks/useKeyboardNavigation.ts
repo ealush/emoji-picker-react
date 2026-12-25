@@ -66,6 +66,7 @@ import {
   useFocusSkinTonePicker,
 } from './useFocus';
 import useIsSearchMode from './useIsSearchMode';
+import { useIsEmojiDataLoading } from './useResolvedEmojiData';
 import {
   useAcceptedSearchValue,
   useClearSearchValue,
@@ -102,6 +103,7 @@ export function useKeyboardNavigation() {
   const [searchTerm] = useSearchTermState();
   const suggestions = JSON.stringify(useSuggestedEmojisConfig());
   const { emojiData } = usePickerDataContext();
+  const loading = useIsEmojiDataLoading();
   const setActiveEmoji = useSetActiveEmoji();
   const searchValue = useAcceptedSearchValue();
   // A controlled parent may not have accepted what the input shows yet.
@@ -151,21 +153,29 @@ export function useKeyboardNavigation() {
   useEffect(() => {
     clearProposed.current = false;
   }, [searchValue, displayed]);
+  // A slow parent accepts the texts typed on the way to the waiting one.
+  // Any other text is its own answer, and the waiting key is void.
+  const shownTexts = useRef<string[]>([]);
+  useEffect(() => {
+    shownTexts.current.push(displayed);
+  }, [displayed]);
+  useEffect(() => {
+    if (!shownTexts.current.includes(searchValue)) pendingPick.current = null;
+  }, [searchValue]);
   // A highlight follows the results: once a new result set commits, it
   // moves to the first result (also when an arrow key landed on the old
   // results inside the filter debounce).
   useEffect(() => {
-    const pending = pendingPick.current;
-    pendingPick.current = null;
     setActiveEmoji(null);
     highlighter.current?.highlight();
-    if (
-      pending !== null &&
-      pending === displayed &&
-      normalizeQuery(pending) === searchTerm
-    ) {
-      pendingPick.current = pending;
-      selectFirstResult();
+    if (pendingPick.current === null && settled())
+      shownTexts.current = [displayed];
+    // Results of an earlier text leave the key waiting for its own.
+    if (pendingPick.current === displayed && settled()) {
+      // Enter also waits for a loading dataset. Arrows do not: focus should
+      // not move that late.
+      if (!loading) selectFirstResult();
+      else if (!pendingClick.current) pendingPick.current = null;
     }
     // Per committed result set; the highlighter reads live refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -260,7 +270,7 @@ export function useKeyboardNavigation() {
   const selectFromSearch = () => {
     // Remember fast Enter while the input is ahead of the debounced grid.
     pendingClick.current = true;
-    if (!settled()) {
+    if (!settled() || (loading && normalizeQuery(displayed))) {
       pendingPick.current = displayed;
       return;
     }
