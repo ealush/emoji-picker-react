@@ -180,7 +180,7 @@ export function rankMatches<T>(
   );
   if (from > 0) {
     const to = list.findIndex(([rank, { p }]) => p !== 0 && rank > 1e4);
-    if (from > to) list.splice(to, 0, ...list.splice(from, 1));
+    if (to >= 0 && from > to) list.splice(to, 0, ...list.splice(from, 1));
   }
   return list.map((entry) => entry[2]);
 }
