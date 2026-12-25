@@ -28,6 +28,7 @@ import { useRootScope } from '../../primitives/scope';
 import { EmojiStyle } from '../../types/exposedTypes';
 import { useReactionsRef } from '../context/ElementRefContext';
 import {
+  useEmojisThatFailedToLoadState,
   useReactionsModeState,
   useRequestNativeProbe,
 } from '../context/PickerContext';
@@ -64,6 +65,11 @@ const ReactionsImpl = /* @__PURE__ */ React.forwardRef<
   const labels = useLabels();
   const isEmojiDisallowed = useIsEmojiDisallowed();
   const requestNativeProbe = useRequestNativeProbe();
+  // As in the grid: an image that did not load leaves no broken icon.
+  const [failedToLoad] = useEmojisThatFailedToLoadState();
+  const isUnavailable = (emoji: DataEmoji, unified: string) =>
+    failedToLoad.has(unified) ||
+    (emojiStyle === EmojiStyle.NATIVE && isEmojiDisallowed(emoji, unified));
   const { loading, error } = useEmojiDataState();
   // Filled while rendering: every reaction, including ones the version
   // prediction hid, gets an exact native glyph check.
@@ -96,11 +102,7 @@ const ReactionsImpl = /* @__PURE__ */ React.forwardRef<
         const emoji = normalized ? emojiByUnified(normalized) : undefined;
         if (emoji) shown.push(normalized);
 
-        if (
-          !emoji ||
-          (emojiStyle === EmojiStyle.NATIVE &&
-            isEmojiDisallowed(emoji, normalized))
-        ) {
+        if (!emoji || isUnavailable(emoji, normalized)) {
           return null;
         }
 
