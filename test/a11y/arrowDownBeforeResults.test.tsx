@@ -236,3 +236,33 @@ describe.each(['ArrowDown', 'Enter'])('in the frame after a held %s', (key) => {
     expect(document.activeElement).toBe(input);
   });
 });
+
+// The same wait for the other arrows that lead into the grid, which depends on
+// where the host put it.
+describe.each([
+  ['ArrowUp', ['grid', 'search']],
+  ['ArrowRight', ['search', 'grid']],
+])('%s into the grid before results land', (key, order) => {
+  const parts: Record<string, React.ReactNode> = {
+    search: <Picker.Search key="search" />,
+    grid: (
+      <Picker.Viewport key="grid">
+        <Picker.List />
+      </Picker.Viewport>
+    ),
+  };
+
+  it('focuses the first result of the new query', async () => {
+    const { onClick } = await typeAhead((onEmojiClick) => (
+      <Picker.Root emojiData={data} onEmojiClick={onEmojiClick}>
+        {order.map((part) => parts[part])}
+      </Picker.Root>
+    ));
+    press(key);
+    await settle();
+    expect(document.activeElement).toBe(
+      screen.getByRole('gridcell', { name: 'grinning face' }),
+    );
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});

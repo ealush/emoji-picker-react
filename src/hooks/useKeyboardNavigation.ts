@@ -223,8 +223,7 @@ export function useKeyboardNavigation() {
     // replaced, and focus on one would fall to <body>. Wait for the results.
     if (event.key === 'ArrowDown' && !settled()) {
       event.preventDefault();
-      pendingPick.current = displayed;
-      pendingClick.current = false;
+      focusResultsLater();
       return;
     }
     const sideways = key === 'ArrowLeft' || key === 'ArrowRight';
@@ -234,7 +233,12 @@ export function useKeyboardNavigation() {
       event.preventDefault();
       setIsOpen(true);
       focusSkinTonePicker();
-    } else if (leave('search', event.key)) event.preventDefault();
+    } else if (leave('search', event.key, !settled() && focusResultsLater))
+      event.preventDefault();
+  };
+  const focusResultsLater = () => {
+    pendingPick.current = displayed;
+    pendingClick.current = false;
   };
   // keepSearchFocus: arrows move a highlight instead of focus. Until its
   // code has loaded they stay in the input; if it failed to load (null),
@@ -647,13 +651,22 @@ function useLeaveRegion() {
   const PickerMainRef = usePickerMainRef();
   const focusRegion = useFocusRegion();
   const isSearchMode = useIsSearchMode();
-  return (from: NavigationRegionKind, key: string): boolean => {
+  return (
+    from: NavigationRegionKind,
+    key: string,
+    // Takes the key instead of entering the grid.
+    deferGrid?: false | (() => void),
+  ): boolean => {
     const focused = getActiveElement();
     const region = getRegionInDirection(registry, PickerMainRef.current, from, {
       key,
       focused,
       prefer: isSearchMode ? FACING[from] : undefined,
     });
+    if (deferGrid && region?.kind === 'grid') {
+      deferGrid();
+      return true;
+    }
     // Entry lands next to where focus was; from the search input the grid
     // starts at the first result instead, so the best match comes first.
     return focusRegion(

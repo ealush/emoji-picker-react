@@ -1169,6 +1169,23 @@ test('region order grid, search, nav: search below the grid enters it with Arrow
   await expect.poll(() => focusedPart(page)).toBe('search-input');
 });
 
+// The clock is paused so the press lands before the filter debounce.
+test('ArrowUp into the grid before the results arrive waits for them', async ({
+  page,
+}) => {
+  await page.clock.install({ time: 0 });
+  const search = await openRegionOrder(page, 'grid-search-nav');
+  await page.clock.pauseAt(600_000);
+  await search.fill('pizza');
+  await page.clock.runFor(1000);
+  await search.fill('rocket');
+  await search.press('ArrowUp');
+  await page.clock.runFor(40);
+  await expect(search).toBeFocused();
+  await page.clock.runFor(2000);
+  await expect(page.locator(':focus')).toHaveAttribute('aria-label', /rocket/);
+});
+
 test('region order grid, search, nav with keepSearchFocus: ArrowUp starts the highlight', async ({
   page,
 }) => {
