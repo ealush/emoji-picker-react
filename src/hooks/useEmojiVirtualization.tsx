@@ -42,7 +42,7 @@ export function useEmojiVirtualization({
 }: {
   categoryEmojis: DataEmojis;
   topOffset: number;
-  onHeightReady: (height: number) => void;
+  onHeightReady: (height: number, rows: number) => void;
   scrollTop: number;
   isCategoryVisible: boolean;
   /** Whether topOffset is final; unmeasured sections above shift it. */
@@ -112,7 +112,8 @@ export function useEmojiVirtualization({
 
   useIsomorphicLayoutEffect(() => {
     if (dimensions) {
-      onHeightReady(dimensions.categoryHeight);
+      const { categoryHeight, emojiSize } = dimensions;
+      onHeightReady(categoryHeight, Math.round(categoryHeight / emojiSize));
     }
   }, [dimensions, onHeightReady, emojisToPush.length]);
 

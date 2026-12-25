@@ -62,20 +62,19 @@ export function EmojiList({
   const [categoryHeights, setCategoryHeights] = React.useState<{
     [key: string]: number;
   }>({});
+  // Grid rows per section, from the same measurement as its height: the size
+  // stored at mount goes stale when --epr-emoji-size changes.
+  const [rowCounts, setRowCounts] = React.useState<{
+    [key: string]: number;
+  }>({});
   const EmojiListRef = useEmojiListRef();
   const BodyRef = useBodyRef();
   const [emojiSize] = useEmojiSizeState();
   const [visibleCategories] = useVisibleCategoriesState();
   const onHeightReady = React.useCallback(
-    (categoryId: string, height: number) => {
-      setCategoryHeights((previous) =>
-        previous[categoryId] === height
-          ? previous
-          : {
-              ...previous,
-              [categoryId]: height,
-            },
-      );
+    (categoryId: string, height: number, rows: number) => {
+      setCategoryHeights(withEntry(categoryId, height));
+      setRowCounts(withEntry(categoryId, rows));
     },
     [],
   );
@@ -169,7 +168,7 @@ export function EmojiList({
         if (categoryHeight) {
           topOffset += categoryHeight + labelHeight;
         }
-        rowOffset += rowsIn(categoryHeight, emojiSize);
+        rowOffset += rowsIn(rowCounts, categoryId);
         // Measured offsets already place a section in view. Waiting for the
         // observer, which reports after paint, pops sections in one by one.
         const inView =
@@ -217,10 +216,15 @@ export function EmojiList({
 
 const NONE: DataEmojis = [];
 
-// A section's height is its rows; unmeasured and empty ones count none.
-function rowsIn(height = 0, emojiSize: number | null): number {
-  return Math.round(height / (emojiSize || 40));
+// Unmeasured and empty sections count no rows.
+function rowsIn(rowCounts: Record<string, number>, categoryId: string) {
+  return rowCounts[categoryId] || 0;
 }
+
+// A state update that keeps the same object when nothing changed.
+const withEntry =
+  (key: string, value: number) => (previous: Record<string, number>) =>
+    previous[key] === value ? previous : { ...previous, [key]: value };
 
 function emojisOf(
   getEmojisByCategory: ReturnType<typeof useGetEmojisByCategory>,
@@ -249,7 +253,7 @@ const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
   rankBy: string;
   topOffset: number;
   rowOffset: number;
-  onHeightReady: (categoryId: string, height: number) => void;
+  onHeightReady: (categoryId: string, height: number, rows: number) => void;
   scrollTop: number;
   isCategoryVisible: boolean;
   positioned: boolean;
@@ -257,7 +261,7 @@ const RenderCategory = /* @__PURE__ */ React.memo(function RenderCategory({
 }) {
   const categoryId = categoryIdFromCategoryConfig(categoryConfig);
   const reportHeight = React.useCallback(
-    (height: number) => onHeightReady(categoryId, height),
+    (height: number, rows: number) => onHeightReady(categoryId, height, rows),
     [categoryId, onHeightReady],
   );
 

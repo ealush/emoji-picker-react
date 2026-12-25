@@ -209,6 +209,22 @@ describe('row numbers', () => {
       .getAllByRole('row')
       .map((row) => Number(row.getAttribute('aria-rowindex')));
 
+  // --epr-emoji-size is a documented setting: a media query can change it
+  // after the size was first measured.
+  it('stay right after the emoji size changes', async () => {
+    mockGridGeometry();
+    const { rerender } = render(picker());
+    await frame();
+    expect(numbers()).toEqual([1, 2, 3]);
+
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(60);
+    rerender(picker({ columns: 3 }));
+    await frame();
+
+    // Eight faces in three columns, then one animal.
+    expect(numbers()).toEqual([1, 2, 3, 4]);
+  });
+
   it('count through categories, filtering and recents', async () => {
     mockGridGeometry();
     window.localStorage.setItem(
