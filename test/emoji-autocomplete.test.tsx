@@ -234,3 +234,13 @@ it('treats a colon typed over a selection as a new one', () => {
   for (const text of [':', ':h', ':he']) type(text);
   expect(hook.result.current.state?.query).toBe('he');
 });
+
+it('does not refresh text that was replaced or selected at the same caret', () => {
+  for (const next of ['hey!', null]) {
+    const { hook, type } = setup();
+    type(':hea');
+    act(() => hook.result.current.move(next, 4));
+    act(() => hook.result.current.refresh());
+    expect(hook.result.current.state).toBeNull();
+  }
+});

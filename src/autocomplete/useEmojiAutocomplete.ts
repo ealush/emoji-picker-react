@@ -166,7 +166,8 @@ export function useEmojiAutocomplete<Item>(
       const at = caretAt(textBeforeCaret, position);
       if (textBeforeCaret === '') noteTyped('');
       // A refresh must not reopen what the caret has left.
-      if (last.current[1] !== at) last.current = [null, 0];
+      const [text, caret] = last.current;
+      if (text !== textBeforeCaret || caret !== at) last.current = [null, 0];
       const current = stateRef.current;
       if (!current) return;
       const found = queryIn(textBeforeCaret);

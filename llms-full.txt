@@ -2781,6 +2781,17 @@ It does not do these; your editor must:
 The trigger rule is fixed: a colon that starts a word, two characters before it
 opens, at most three words. It has no option.
 
+Known limits, all about a list dismissed with Escape or a highlight:
+
+- if the text is cut and reported with `move`, typing the same `:name` again at
+  the same place stays closed;
+- an editor that reports one block at a time must pass `position`, or a
+  dismissal in one paragraph also closes the same offset in another;
+- after `null` (a selection or IME composition), a `:` typed at the dismissed
+  place opens the list again;
+- after `refresh()`, items with no `unified` or `id` that `search` builds anew
+  each time lose the highlight to the first one.
+
 <!-- source: docs/v5/STYLING.md -->
 
 <!-- Styling -->
