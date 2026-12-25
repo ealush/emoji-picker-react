@@ -68,6 +68,9 @@ const styles = /* @__PURE__ */ (() =>
           backgroundPositionY: '-40px',
         },
       },
+      '@media (forced-colors: active)': {
+        ':focus': { outline: '2px solid Highlight', outlineOffset: '-2px' },
+      },
     },
     ...darkMode('plusSign', {
       ':after': { backgroundPositionY: '-40px' },

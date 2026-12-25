@@ -103,6 +103,7 @@ const styles = /* @__PURE__ */ (() =>
       '@media (forced-colors: active)': {
         forcedColorAdjust: 'none',
         borderColor: 'CanvasText',
+        ':focus': { outline: '2px solid Highlight' },
       },
       // Swatch colors are themeable; the fallbacks are the defaults.
       '&.epr-tone-neutral': {
