@@ -174,6 +174,22 @@ Adapt `Input` and `Button` props to the installed design library.
 
 **Inputs.** `SearchInput as={Input}` infers `Input`'s own props, including required ones. `Input` must forward the supplied props and ref to a native `<input>`. Root owns the value: use `searchValue` / `onSearchChange` on Root, never `value`, `defaultValue` or a second controller on SearchInput. Libraries whose ref lands on a wrapper (MUI `TextField`) need an adapter: `inputRef` for the ref, `slotProps.htmlInput` for native props. See the copyable adapter in [ADOPTION.md](ADOPTION.md#inputs-with-a-wrapper-ref-including-mui).
 
+**Controlled search.** Set an accepted value synchronously in `onSearchChange`, as for any controlled React input; rejecting a proposal or setting a different value is fine. Never await a request or a timer before setting it. Keep the text in state at once and delay the slow work:
+
+```tsx
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+
+export function Picker({ onQuery }: { onQuery: (query: string) => void }) {
+  const [text, setText] = React.useState('');
+  React.useEffect(() => {
+    const timer = setTimeout(() => onQuery(text), 300);
+    return () => clearTimeout(timer);
+  }, [text, onQuery]);
+  return <EmojiPicker searchValue={text} onSearchChange={setText} />;
+}
+```
+
 **Cells, headers and controls.** `components` on Root or EmojiPicker replaces `Emoji`, `CategoryHeader`, `CategoryButton`, `SkinToneButton`, `ClearButton` and `ExpandButton`. Each receives managed props plus metadata: `emoji` (with `isActive`), `category` (with `isActive` on buttons) or `tone`. Remove the metadata and spread **all** remaining props, including `className` and the inline position `style`, onto one native element. Keep component identities stable (define them at module scope). Add a visible focus style. Design-library buttons often need `minWidth: 0` and compatible padding to fit the managed cell.
 
 **Custom UI from hooks** (inside Root): `useActiveEmoji()` for previews, `useSkinTone()` for tone menus (respects controlled `skinTone`), `useSearchState()` (read-only) and `useSearchActions()` (`setValue`, `clear`) for search UI, `useCategoryNavigation()` (`categories`, `activeCategory`, `jumpToCategory`) for tabs, `usePickerMode()` (`reactionsOpen`, `expand`, `collapse`) for reactions, `useEmojiDataState()` (`loading`, `error`, `retry`) for loading UI.
@@ -1207,6 +1223,24 @@ Theme the built-in look via [CSS variables](CSS_VARIABLES.md). With `unstyled`, 
 | `onSkinToneChange`      | `(skinTone: SkinTones) => void`                          | Callback triggered when the user selects a new skin tone.                          |
 | `onSearchChange`        | `(value: string) => void`                                | Emitted synchronously with each user search edit (committed, or proposed when `searchValue` is controlled). |
 | `onReactionsModeChange` | `(reactionsOpen: boolean) => void`                       | Callback triggered when the picker transitions between reactions mode and the full picker. |
+
+### Controlled search
+
+Set an accepted `searchValue` synchronously in `onSearchChange`, as for any controlled React input. You may also reject a proposal or set a different value. For slow work, keep the text in state at once and delay the work:
+
+```tsx
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+
+export function Picker({ onQuery }: { onQuery: (query: string) => void }) {
+  const [text, setText] = React.useState('');
+  React.useEffect(() => {
+    const timer = setTimeout(() => onQuery(text), 300);
+    return () => clearTimeout(timer);
+  }, [text, onQuery]);
+  return <EmojiPicker searchValue={text} onSearchChange={setText} />;
+}
+```
 
 ## Search & Categories
 
