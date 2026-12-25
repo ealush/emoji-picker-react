@@ -59,9 +59,9 @@ See [PROPS.md](PROPS.md) for every prop.
 
 ### Without the bundled dataset: `emoji-picker-react/cdn`
 
-`emoji-picker-react/cdn` is the same full `<EmojiPicker />`, with the same props, features and exports, minus the bundled emoji dataset. It ships **about 40 kB of JavaScript instead of about 66 kB** (min+brotli, React excluded; `npm run size`), 40% less code for your bundle to download and parse.
+`emoji-picker-react/cdn` is the same full `<EmojiPicker />`, with the same props, features and exports, minus the bundled emoji dataset. It ships **about 38 kB of JavaScript instead of about 65 kB** (min+brotli, React excluded; `npm run size`), 40% less code for your bundle to download and parse.
 
-The dataset (about 28 kB brotli) is fetched from jsDelivr after the picker mounts, pinned to the version you installed, and cached by the browser apart from your app bundle. On a first visit the two downloads add up to about the same as the default entry (69 kB against 67.6 kB); the gain is a smaller app bundle, a dataset that loads only when a picker renders, and a cache that survives your app's deploys.
+The dataset (about 28 kB brotli) is fetched from jsDelivr after the picker mounts, pinned to the version you installed, and cached by the browser apart from your app bundle. On a first visit the two downloads add up to about the same as the default entry (66.9 kB against 65.4 kB); the gain is a smaller app bundle, a dataset that loads only when a picker renders, and a cache that survives your app's deploys.
 
 ```tsx check
 import * as React from 'react';
@@ -125,7 +125,7 @@ with custom image emoji, recents, category navigation and reactions built in.
 | Compact reactions bar with expansion | Built in | App-owned | App-owned | App-owned |
 | Standalone emoji search API | Framework-free `/data` entry | `SearchIndex` | Metadata lookup only | Browser `Database` API |
 | Persistent dataset cache | Remote cache policy is app-owned | Remote cache policy is app-owned | Built-in localStorage cache | Built-in IndexedDB cache |
-| JavaScript, min+brotli | 67.6 kB with bundled data; 41 kB with `/cdn` | 24 kB | 8 kB, unstyled | 12 kB |
+| JavaScript, min+brotli | 65.4 kB with bundled data; 39 kB with `/cdn` | 24 kB | 8.5 kB, unstyled | 13 kB |
 | Default data download, brotli | None (bundled), or 28 kB with `/cdn`, version-pinned | 58 kB, `@latest` | 68 kB, `@latest` | 55 kB |
 
 “App-owned” means the application implements the feature. Custom renderers and
@@ -133,7 +133,8 @@ data resolvers can extend the supplied behavior. Bundled data in
 emoji-picker-react and Emoji Mart can be used offline without a remote cache.
 Sizes were measured the same way for every library, React excluded; see the
 [download size comparison](docs/v5/COMPARISON.md#download-size) for the method
-and what each figure includes.
+and what each figure includes. Sizes: December 25, 2026, with
+emoji-picker-react 5.5.0 and emoji-picker-element 1.30.2.
 
 Audited October 20, 2026 against Emoji Mart 5.6.0 / React wrapper 1.1.1,
 Frimousse 0.4.0 and emoji-picker-element 1.29.1. See the
