@@ -19,7 +19,7 @@ The default picker is assembled from the primitives (`src/EmojiPickerReact.tsx`)
 
 - `src/components/`, `src/hooks/`, `src/state/`, `src/DomUtils/`: the shared engine.
 - `src/primitives/`: the public composition layer; `types.ts` is the prop contract, `nativeProps.ts` the forwarding rules, `scope.tsx` the development validation.
-- `src/Stylesheet/`: ShipStyles sheets, zero-specificity tokens, cascade-layer support, once-per-document injection (`DedupedStyle.tsx`).
+- `src/Stylesheet/`: ShipStyles sheets (from `shipstyles/core`, which builds CSS and never mounts it), zero-specificity tokens, cascade-layer support, once-per-document injection (`DedupedStyle.tsx`).
 - `src/data/`, `src/data-core/`: generated datasets (`src/data/emojis-*.ts|json`, do not edit) and the pure search core. The bundled default (`emojis.ts`) and the published ESM locale modules, which `/cdn` also downloads, are packed: `scripts/packDataset.ts` writes it, `src/data/unpackDataset.ts` restores it exactly.
 - `docs/v5/` and the root `*.md` guides: user documentation (API, primitives, styling, data, migration, agent guide and prompts). Update them in the same commit as the behavior they describe; `npm run check:contracts` type-checks their `tsx check` examples.
 - `test/` (Vitest, jsdom), `playwright/` (browser, visual, a11y), `stories/` (Storybook; `recipes/` are the 25 designs), `integration/` (real-consumer fixtures), `compat/` (type fixtures), `bench/`, `scripts/`.

@@ -108,8 +108,8 @@ async function buildEsm() {
     join(repoRoot, 'src/primitives/index.ts'),
     join(repoRoot, 'src/data.ts'),
     join(repoRoot, 'src/cdn.ts'),
-    // ShipStyles 1.0's ESM .js entry lacks module metadata for Node 18.
-    // Bundle it into shared .mjs chunks so native ESM consumers keep working.
+    // Bundled into shared .mjs chunks, so that the ESM files import nothing
+    // but React and also load in a page without a bundler.
     ...COMMON.filter((arg) => arg !== '--external:shipstyles'),
     '--splitting',
     '--format=esm',

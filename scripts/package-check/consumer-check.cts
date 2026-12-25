@@ -203,7 +203,7 @@ check('data entry imports no framework', () => {
   };
   const original = Module._resolveFilename;
   Module._resolveFilename = function (request, ...args) {
-    if (['react', 'react-dom', 'shipstyles'].includes(request)) {
+    if (['react', 'react-dom', 'shipstyles', 'shipstyles/core'].includes(request)) {
       throw new Error(`blocked framework import: ${request}`);
     }
     return original.call(this, request, ...args);

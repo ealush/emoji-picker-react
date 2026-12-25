@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { createSheet } from 'shipstyles';
+import { createSheet } from 'shipstyles/core';
 
 import { DedupedStyle } from '../Stylesheet/DedupedStyle';
 import { finalizeCss } from '../Stylesheet/stylesheet';
@@ -18,7 +18,7 @@ import {
 // the default tree on the main sheet, so a primitives-only consumer never
 // pulls it in. Values match the documented defaults so the default tree —
 // which re-declares them — renders identically.
-const structuralSheet = /* @__PURE__ */ createSheet('epr-structural', null);
+const structuralSheet = /* @__PURE__ */ createSheet('epr-structural');
 
 // A fallback reset must yield to design-library classes. MUI inputs use
 // content-box heights plus padding; a Root-class universal reset otherwise
