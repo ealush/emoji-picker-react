@@ -11,12 +11,8 @@ type Item = {
   files: string[];
   /** False until the item is deployed at its live URL. */
   published?: false;
-  /**
-   * Needs a library release that is not out. Not written to the site, since
-   * shadcn installs any file it finds and ignores `meta.published`. Delete
-   * this flag once the release is out and `dependencies` names it.
-   */
-  awaitsRelease?: true;
+  /** The oldest release the item works with; any v5 when absent. */
+  since?: string;
 };
 
 // The autocomplete rules and state are the composer demo's own files
@@ -52,7 +48,8 @@ const ITEMS: Item[] = [
       'A textarea that suggests emoji for :name, with keyboard selection and Escape to dismiss.',
     files: AUTOCOMPLETE,
     published: false,
-    awaitsRelease: true,
+    // searchEmojis(query, { order: 'relevance' })
+    since: '5.5.0',
   },
   {
     name: 'emoji-composer',
@@ -61,22 +58,18 @@ const ITEMS: Item[] = [
       'A message box with :name suggestions and an emoji picker button.',
     files: ['emoji-composer.tsx', ...AUTOCOMPLETE, 'emoji-picker.tsx'],
     published: false,
-    awaitsRelease: true,
+    // searchEmojis(query, { order: 'relevance' })
+    since: '5.5.0',
   },
 ];
 
-// REGISTRY_UNRELEASED=1 writes the held items too, to test their install.
-const listed = ITEMS.filter(
-  (item) => !item.awaitsRelease || process.env.REGISTRY_UNRELEASED === '1',
-);
-
-const items = listed.map(({ files, published, awaitsRelease, ...item }) => ({
+const items = ITEMS.map(({ files, published, since, ...item }) => ({
   $schema: 'https://ui.shadcn.com/schema/registry-item.json',
   name: item.name,
   type: 'registry:ui',
   title: item.title,
   description: item.description,
-  dependencies: ['emoji-picker-react@^5.0.0'],
+  dependencies: [`emoji-picker-react@^${since ?? '5.0.0'}`],
   files: files.map((file) => ({
     path: `registry/${file}`,
     type: 'registry:ui',
@@ -106,12 +99,6 @@ const write = (file: string, value: unknown) =>
     path.join(out, file),
     JSON.stringify(value, null, 2) + '\n',
   );
-// A held item must not linger from an earlier run.
-for (const { name } of ITEMS) {
-  fs.rmSync(path.join(root, 'website/public/r', `${name}.json`), {
-    force: true,
-  });
-}
 for (const item of items) write(`${item.name}.json`, item);
 write('registry.json', index);
 console.log(
