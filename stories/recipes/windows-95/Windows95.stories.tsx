@@ -33,6 +33,10 @@ export const CSSModules = () => <Shell className={modules.picker} />;
 
 /** Emotion: styled() over the picker root. */
 const EmotionRoot = styledEmotion(Picker.Root)`
+  --w95-face: #c0c0c0;
+  --w95-light: #ffffff;
+  --w95-dark: #808080;
+  --w95-darker: #000000;
   --epr-bg-color: #ffffff;
   --epr-text-color: #000000;
   --epr-category-label-height: 22px;
@@ -46,6 +50,7 @@ const EmotionRoot = styledEmotion(Picker.Root)`
   height: 360px;
   margin-top: 3px;
   background: var(--w95-face);
+  max-width: 380px;
 
   & [data-epr-part='category-nav'] > * {
     justify-content: flex-start;
@@ -110,6 +115,10 @@ export const Emotion = () => <Shell Root={EmotionRoot} />;
 
 /** styled-components: styled() over the picker root. */
 const StyledComponentsRoot = styledComponents(Picker.Root)`
+  --w95-face: #c0c0c0;
+  --w95-light: #ffffff;
+  --w95-dark: #808080;
+  --w95-darker: #000000;
   --epr-bg-color: #ffffff;
   --epr-text-color: #000000;
   --epr-category-label-height: 22px;
@@ -123,6 +132,7 @@ const StyledComponentsRoot = styledComponents(Picker.Root)`
   height: 360px;
   margin-top: 3px;
   background: var(--w95-face);
+  max-width: 380px;
 
   & [data-epr-part='category-nav'] > * {
     justify-content: flex-start;
@@ -187,6 +197,10 @@ export const StyledComponents = () => <Shell Root={StyledComponentsRoot} />;
 
 /** MUI: styled() with object styles (plug in theme values as needed). */
 const MuiRoot = styledMui(Picker.Root)({
+  "--w95-face": "#c0c0c0",
+  "--w95-light": "#ffffff",
+  "--w95-dark": "#808080",
+  "--w95-darker": "#000000",
   "--epr-bg-color": "#ffffff",
   "--epr-text-color": "#000000",
   "--epr-category-label-height": "22px",
@@ -200,6 +214,7 @@ const MuiRoot = styledMui(Picker.Root)({
   height: "360px",
   marginTop: "3px",
   background: "var(--w95-face)",
+  maxWidth: "380px",
   "& [data-epr-part='category-nav'] > *": {
     justifyContent: "flex-start",
     gap: "2px",
@@ -264,6 +279,10 @@ const LayeredRoot = (props: React.ComponentProps<typeof Picker.Root>) => (
 );
 
 const tailwind = [
+  '[--w95-face:#c0c0c0]',
+  '[--w95-light:#ffffff]',
+  '[--w95-dark:#808080]',
+  '[--w95-darker:#000000]',
   '[--epr-bg-color:#ffffff]',
   '[--epr-text-color:#000000]',
   '[--epr-category-label-height:22px]',
@@ -277,6 +296,7 @@ const tailwind = [
   '[height:360px]',
   '[margin-top:3px]',
   '[background:var(--w95-face)]',
+  '[max-width:380px]',
   '[&_[data-epr-part=category-nav]_>_*]:[justify-content:flex-start]',
   '[&_[data-epr-part=category-nav]_>_*]:[gap:2px]',
   '[&_[data-epr-part=category-nav]_>_*]:[padding:4px_2px]',
@@ -325,6 +345,10 @@ const shadcnTheme = {
 } as React.CSSProperties;
 
 const shadcn = [
+  '[--w95-face:#c0c0c0]',
+  '[--w95-light:#ffffff]',
+  '[--w95-dark:#808080]',
+  '[--w95-darker:#000000]',
   '[--epr-bg-color:var(--popover)]',
   '[--epr-text-color:var(--muted-foreground)]',
   '[--epr-category-label-height:22px]',
@@ -338,6 +362,7 @@ const shadcn = [
   '[height:360px]',
   '[margin-top:3px]',
   '[background:var(--w95-face)]',
+  '[max-width:380px]',
   '[&_[data-epr-part=category-nav]_>_*]:[justify-content:flex-start]',
   '[&_[data-epr-part=category-nav]_>_*]:[gap:2px]',
   '[&_[data-epr-part=category-nav]_>_*]:[padding:4px_2px]',

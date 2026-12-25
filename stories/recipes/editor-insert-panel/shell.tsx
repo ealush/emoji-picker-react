@@ -25,7 +25,7 @@ export function Shell({ Root: RootComponent = Picker.Root, className }: ShellPro
         </button>
       </div>
       <div className="editor-page">
-        <h1>Q3 planning notes</h1>
+        <h2 className="editor-heading">Q3 planning notes</h2>
         <p>Kickoff went well. Next: finalize the roadmap and share it with</p>
         <div className="editor-menu">
           <PickerExample Root={RootComponent} className={className} />

@@ -1,3 +1,4 @@
+import { BASE } from '@/lib/site';
 import { version } from '@/lib/release';
 import styles from '@/styles/Home.module.css';
 
@@ -25,7 +26,7 @@ export function Footer() {
             <a href="https://github.com/sponsors/ealush">Sponsor</a>
           </li>
           <li>
-            <a href="./llms.txt">llms.txt</a>
+            <a href={`${BASE}/llms.txt`}>llms.txt</a>
           </li>
         </ul>
       </div>

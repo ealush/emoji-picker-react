@@ -5,23 +5,19 @@ import { useEffect, useRef, useState } from 'react';
 import styles from '@/styles/DesignsSection.module.css';
 import home from '@/styles/Home.module.css';
 import { writeToClipboard } from '@/lib/clipboard';
-import { isV5Preview } from '@/lib/release';
+import { implementationPrompt, type SourceFile } from '@/lib/prompt';
+import { BASE, designPath } from '@/lib/site';
 
-import { DESIGN_EXAMPLES } from './designs';
+import { DESIGNS } from './designs/catalog';
+import { Demo } from './designs/demos';
 import { GalleryStage } from './GalleryPicker';
 import { WhenVisible } from './WhenVisible';
-
-// GitHub Pages serves the site from this subpath; public assets need the
-// prefix (next.config.js basePath applies to routes, not raw fetches).
-const BASE = '/emoji-picker-react';
 
 function scrollBehavior(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 'instant'
     : 'smooth';
 }
-
-type SourceFile = { name: string; content: string };
 
 function readSourceFiles(result: unknown): SourceFile[] {
   const files = (result as { files?: unknown } | null)?.files;
@@ -90,17 +86,7 @@ function RecipeSource({ id }: { id: string }) {
         setStatus('Copy unavailable. Select the source or download it.');
     }
   }
-  const prompt =
-    files &&
-    [
-      `Implement the emoji-picker-react v5 picker "${id}" in my application.`,
-      isV5Preview
-        ? 'First inspect my installed package version and framework. These files require v5; do not assume npm latest is v5. If v5 is unavailable, explain the required preview/local setup before changing dependencies.'
-        : 'First inspect my installed package version and framework. These files require emoji-picker-react 5 or later; upgrade it with the existing package manager if needed.',
-      'Use the following actual picker files as the implementation reference. Implement ONLY the emoji picker composition they describe: the picker parts, their arrangement, and the picker/panel styles. Do not rebuild any surrounding demo UI — no chat windows, messages, toolbars, dialogs, phones, or other app chrome; none is included below. Follow README.md for CSS imports and the PickerExample className. Wire onEmojiClick to insert the chosen emoji into my app; preserve managed search, keyboard navigation, focus restoration, selection, and accessibility.',
-      'This is the plain CSS implementation. If my app uses another style system, translate its appearance without inventing library APIs or changing structural behavior. Report setup steps, changed files and verification instructions.',
-      ...files.map((source) => `\n--- ${source.name} ---\n${source.content}`),
-    ].join('\n\n');
+  const prompt = files && implementationPrompt(id, files);
   return (
     <div className={styles.sourcePanel}>
       <div className={styles.sourceActions}>
@@ -179,8 +165,7 @@ export function DesignsGallery() {
   const [index, setIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const example = DESIGN_EXAMPLES[index];
-  const { Example } = example;
+  const example = DESIGNS[index];
 
   // Keep the selected card in view when selection changes by keyboard.
   const previousIndex = useRef(index);
@@ -204,7 +189,7 @@ export function DesignsGallery() {
   }
 
   function select(next: number, focus = false) {
-    const clamped = (next + DESIGN_EXAMPLES.length) % DESIGN_EXAMPLES.length;
+    const clamped = (next + DESIGNS.length) % DESIGNS.length;
     setIndex(clamped);
     if (focus) cardRefs.current[clamped]?.focus();
   }
@@ -214,7 +199,7 @@ export function DesignsGallery() {
       ArrowRight: () => select(index + 1, true),
       ArrowLeft: () => select(index - 1, true),
       Home: () => select(0, true),
-      End: () => select(DESIGN_EXAMPLES.length - 1, true),
+      End: () => select(DESIGNS.length - 1, true),
     };
     const handler = keys[event.key];
     if (handler) {
@@ -241,7 +226,7 @@ export function DesignsGallery() {
           aria-label="Custom design examples"
           onKeyDown={onKeyDown}
         >
-          {DESIGN_EXAMPLES.map((design, i) => (
+          {DESIGNS.map((design, i) => (
             <button
               key={design.id}
               id={`design-tab-${design.id}`}
@@ -264,7 +249,6 @@ export function DesignsGallery() {
                 decoding="async"
               />
               <span className={styles.cardTitle}>{design.title}</span>
-              <span className={styles.cardKind}>{design.kind}</span>
             </button>
           ))}
         </div>
@@ -280,16 +264,19 @@ export function DesignsGallery() {
 
       <p className={styles.meta}>
         <span className={styles.counter}>
-          {index + 1} / {DESIGN_EXAMPLES.length}
+          {index + 1} / {DESIGNS.length}
         </span>
         <span>{example.description}</span>
+        <a href={`${BASE}${designPath(example.id)}`}>
+          Open the {example.title} page
+        </a>
       </p>
       <GalleryStage
         key={`stage-${example.id}`}
         className={styles.designStage}
         labelledBy={`design-tab-${example.id}`}
       >
-        <Example className={example.rootClass} />
+        <Demo id={example.id} />
       </GalleryStage>
       <button
         type="button"
@@ -325,6 +312,11 @@ export function DesignsSection() {
         <WhenVisible minHeight={760}>
           <DesignsGallery />
         </WhenVisible>
+        <p className={home.sectionText}>
+          <a href={`${BASE}/designs/`}>
+            All {DESIGNS.length} examples, each with its own page
+          </a>
+        </p>
       </div>
     </section>
   );

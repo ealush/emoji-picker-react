@@ -68,7 +68,7 @@ Contents:
 15. Migrating from v4 (docs/v5/MIGRATION.md): what changed and how to upgrade
 16. Migrating from emoji-mart (docs/v5/MIGRATING_FROM_EMOJI_MART.md): prop and payload mapping, size comparison, CSP
 17. Website examples (website/README.md): typed customization, locale loading and composition
-18. Design recipes (stories/recipes/README.md): 25 designs, each in seven styling stacks
+18. Customization examples (stories/recipes/README.md): 25 customization examples, each in seven styling stacks
 19. Styling integrations (stories/integrations/README.md): shadcn/ui, Tailwind, Emotion, styled-components, CSS Modules, CSS, MUI
 20. Example app (example/README.md): Vite + React 19 app running the batteries-included, unstyled, composed and data-API paths
 21. Worked example: team chat picker composition (stories/recipes/team-chat/picker.tsx; picker only, demo app chrome excluded)
@@ -4181,7 +4181,7 @@ Website tests run with the candidate build in CI. Storybook visual baselines are
 
 <!-- source: stories/recipes/README.md -->
 
-<!-- Design recipes -->
+<!-- Customization examples -->
 
 # Recipes and design examples
 

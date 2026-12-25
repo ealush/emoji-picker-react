@@ -110,11 +110,6 @@
   color: var(--foreground);
 }
 
-.cardKind {
-  font-size: 11px;
-  color: var(--foreground-muted);
-}
-
 .meta {
   display: flex;
   flex-wrap: wrap;

@@ -11,19 +11,25 @@ export type PickerExampleProps = {
   /** The picker root: Picker.Root, or a styled() wrapper of it. */
   Root?: React.ComponentType<Picker.RootProps>;
   className?: string;
+  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */
+  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;
   /** Dismiss the panel on Escape. Defaults to a no-op. */
   onClose?: () => void;
 };
 
 function noopClose() {}
 
+function noopEmojiClick() {}
+
 export function PickerExample({
   Root: RootComponent = Picker.Root,
   className,
   onClose = noopClose,
+  onEmojiClick = noopEmojiClick,
 }: PickerExampleProps) {
   return (
     <RootComponent
+      onEmojiClick={onEmojiClick}
       appearance="default"
       className={className}
       onKeyDown={(event: React.KeyboardEvent) => {

@@ -139,8 +139,8 @@ const DOCS: Array<[string, string, string]> = [
 const EXAMPLES: Array<[string, string, string]> = [
   [
     'stories/recipes/README.md',
-    'Design recipes',
-    '25 designs, each in seven styling stacks',
+    'Customization examples',
+    '25 customization examples, each in seven styling stacks',
   ],
   [
     'stories/integrations/README.md',

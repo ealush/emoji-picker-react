@@ -1,0 +1,156 @@
+{
+  "stacks": [
+    {
+      "id": "css",
+      "label": "CSS",
+      "packages": [],
+      "files": [
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// The SkinTone primitive sits beside the search field in a consumer row\n// (presence and placement are defined entirely by this JSX).\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick}\n      appearance=\"default\"\n      className={className}\n      searchPlaceholder=\"Search emojis\"\n    >\n      <div className=\"x-header\">\n        <Picker.Search />\n        <Picker.SkinTone />\n      </div>\n      <Picker.CategoryNav />\n      <Picker.Viewport>\n        <Picker.List />\n        <Picker.Empty />\n      </Picker.Viewport>\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.x-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px 6px;\n}\n.x-header [data-epr-part='search'] {\n  flex: 1;\n}\n.x-header [data-epr-part='search'] > * {\n  padding: 0;\n}\n"
+        },
+        {
+          "name": "picker.css",
+          "content": "/* X — post composer popover: pure black, hairline borders, pill search,\n   the skin tone control next to the search field. */\n/* Picker styles — the source of truth for every stack variant. */\n.x-picker {\n  --epr-bg-color: #000000;\n  --epr-text-color: #e7e9ea;\n  --epr-highlight-color: #1d9bf0;\n  --epr-hover-bg-color: rgb(29 155 240 / 10%);\n  --epr-focus-bg-color: rgb(29 155 240 / 18%);\n  --epr-search-input-bg-color: #000000;\n  --epr-search-input-bg-color-active: #000000;\n  --epr-search-border-color: #2f3336;\n  --epr-search-border-color-active: #1d9bf0;\n  --epr-search-input-height: 40px;\n  --epr-search-input-border-radius: 9999px;\n  --epr-search-input-padding: 0 16px 0 40px;\n  --epr-search-input-text-color: #e7e9ea;\n  --epr-search-input-placeholder-color: #71767b;\n  --epr-category-label-bg-color: rgb(0 0 0 / 85%);\n  --epr-category-label-text-color: #e7e9ea;\n  --epr-category-label-height: 36px;\n  --epr-category-icon-active-color: #1d9bf0;\n  --epr-category-icon-inactive-color: #71767b;\n  --epr-category-navigation-button-size: 22px;\n  --epr-skin-tone-picker-menu-color: rgb(0 0 0 / 90%);\n  --epr-emoji-variation-picker-bg-color: #16181c;\n  --epr-emoji-size: 28px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 14px;\n  width: 360px;\n  height: 420px;\n  border-radius: 16px;\n  background: #000;\n  box-shadow:\n    rgb(255 255 255 / 20%) 0 0 15px,\n    rgb(255 255 255 / 15%) 0 0 3px 1px;\n  font-family: 'TwitterChirp', -apple-system, 'Segoe UI', Roboto, Helvetica,\n    Arial, sans-serif;\n}\n.x-picker [data-epr-part='category-nav'] {\n  border-bottom: 1px solid #2f3336;\n}\n.x-picker [data-epr-part='category-nav'] > * {\n  padding: 8px 12px;\n}\n.x-picker [data-epr-part='category-tab'][aria-selected='true'] {\n  box-shadow: 0 13px 0 -10px #1d9bf0;\n}\n.x-picker [data-epr-part='category-label'] {\n  font-size: 17px;\n  font-weight: 800;\n  text-transform: none;\n}\n.x-picker [data-epr-part='emoji'] {\n  border-radius: 50%;\n}\n"
+        },
+        {
+          "name": "usage.tsx",
+          "content": "'use client';\n\nimport './picker.css';\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'className'>) {\n  return <PickerExample {...props} className=\"x-picker\" />;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "css-modules",
+      "label": "CSS Modules",
+      "packages": [],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport styles from './picker.module.css';\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'className'>) {\n  return <PickerExample {...props} className={styles.picker} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// The SkinTone primitive sits beside the search field in a consumer row\n// (presence and placement are defined entirely by this JSX).\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick}\n      appearance=\"default\"\n      className={className}\n      searchPlaceholder=\"Search emojis\"\n    >\n      <div className=\"x-header\">\n        <Picker.Search />\n        <Picker.SkinTone />\n      </div>\n      <Picker.CategoryNav />\n      <Picker.Viewport>\n        <Picker.List />\n        <Picker.Empty />\n      </Picker.Viewport>\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.x-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px 6px;\n}\n.x-header [data-epr-part='search'] {\n  flex: 1;\n}\n.x-header [data-epr-part='search'] > * {\n  padding: 0;\n}\n"
+        },
+        {
+          "name": "picker.module.css",
+          "content": "/* Generated by scripts/generateRecipes.mts from picker.css — do not edit. */\n.picker {\n  --epr-bg-color: #000000;\n  --epr-text-color: #e7e9ea;\n  --epr-highlight-color: #1d9bf0;\n  --epr-hover-bg-color: rgb(29 155 240 / 10%);\n  --epr-focus-bg-color: rgb(29 155 240 / 18%);\n  --epr-search-input-bg-color: #000000;\n  --epr-search-input-bg-color-active: #000000;\n  --epr-search-border-color: #2f3336;\n  --epr-search-border-color-active: #1d9bf0;\n  --epr-search-input-height: 40px;\n  --epr-search-input-border-radius: 9999px;\n  --epr-search-input-padding: 0 16px 0 40px;\n  --epr-search-input-text-color: #e7e9ea;\n  --epr-search-input-placeholder-color: #71767b;\n  --epr-category-label-bg-color: rgb(0 0 0 / 85%);\n  --epr-category-label-text-color: #e7e9ea;\n  --epr-category-label-height: 36px;\n  --epr-category-icon-active-color: #1d9bf0;\n  --epr-category-icon-inactive-color: #71767b;\n  --epr-category-navigation-button-size: 22px;\n  --epr-skin-tone-picker-menu-color: rgb(0 0 0 / 90%);\n  --epr-emoji-variation-picker-bg-color: #16181c;\n  --epr-emoji-size: 28px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 14px;\n  width: 360px;\n  height: 420px;\n  border-radius: 16px;\n  background: #000;\n  box-shadow: rgb(255 255 255 / 20%) 0 0 15px, rgb(255 255 255 / 15%) 0 0 3px 1px;\n  font-family: 'TwitterChirp', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n}\n.picker [data-epr-part='category-nav'] {\n  border-bottom: 1px solid #2f3336;\n}\n.picker [data-epr-part='category-nav'] > * {\n  padding: 8px 12px;\n}\n.picker [data-epr-part='category-tab'][aria-selected='true'] {\n  box-shadow: 0 13px 0 -10px #1d9bf0;\n}\n.picker [data-epr-part='category-label'] {\n  font-size: 17px;\n  font-weight: 800;\n  text-transform: none;\n}\n.picker [data-epr-part='emoji'] {\n  border-radius: 50%;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "emotion",
+      "label": "Emotion",
+      "packages": [
+        "@emotion/react",
+        "@emotion/styled"
+      ],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport styled from '@emotion/styled';\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst StyledRoot = styled(Picker.Root)`\n  --epr-bg-color: #000000;\n  --epr-text-color: #e7e9ea;\n  --epr-highlight-color: #1d9bf0;\n  --epr-hover-bg-color: rgb(29 155 240 / 10%);\n  --epr-focus-bg-color: rgb(29 155 240 / 18%);\n  --epr-search-input-bg-color: #000000;\n  --epr-search-input-bg-color-active: #000000;\n  --epr-search-border-color: #2f3336;\n  --epr-search-border-color-active: #1d9bf0;\n  --epr-search-input-height: 40px;\n  --epr-search-input-border-radius: 9999px;\n  --epr-search-input-padding: 0 16px 0 40px;\n  --epr-search-input-text-color: #e7e9ea;\n  --epr-search-input-placeholder-color: #71767b;\n  --epr-category-label-bg-color: rgb(0 0 0 / 85%);\n  --epr-category-label-text-color: #e7e9ea;\n  --epr-category-label-height: 36px;\n  --epr-category-icon-active-color: #1d9bf0;\n  --epr-category-icon-inactive-color: #71767b;\n  --epr-category-navigation-button-size: 22px;\n  --epr-skin-tone-picker-menu-color: rgb(0 0 0 / 90%);\n  --epr-emoji-variation-picker-bg-color: #16181c;\n  --epr-emoji-size: 28px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 14px;\n  width: 360px;\n  height: 420px;\n  border-radius: 16px;\n  background: #000;\n  box-shadow: rgb(255 255 255 / 20%) 0 0 15px, rgb(255 255 255 / 15%) 0 0 3px 1px;\n  font-family: 'TwitterChirp', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n\n  & [data-epr-part='category-nav'] {\n    border-bottom: 1px solid #2f3336;\n  }\n\n  & [data-epr-part='category-nav'] > * {\n    padding: 8px 12px;\n  }\n\n  & [data-epr-part='category-tab'][aria-selected='true'] {\n    box-shadow: 0 13px 0 -10px #1d9bf0;\n  }\n\n  & [data-epr-part='category-label'] {\n    font-size: 17px;\n    font-weight: 800;\n    text-transform: none;\n  }\n\n  & [data-epr-part='emoji'] {\n    border-radius: 50%;\n  }\n`;\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root'>) {\n  return <PickerExample {...props} Root={StyledRoot} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// The SkinTone primitive sits beside the search field in a consumer row\n// (presence and placement are defined entirely by this JSX).\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick}\n      appearance=\"default\"\n      className={className}\n      searchPlaceholder=\"Search emojis\"\n    >\n      <div className=\"x-header\">\n        <Picker.Search />\n        <Picker.SkinTone />\n      </div>\n      <Picker.CategoryNav />\n      <Picker.Viewport>\n        <Picker.List />\n        <Picker.Empty />\n      </Picker.Viewport>\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.x-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px 6px;\n}\n.x-header [data-epr-part='search'] {\n  flex: 1;\n}\n.x-header [data-epr-part='search'] > * {\n  padding: 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "styled-components",
+      "label": "styled-components",
+      "packages": [
+        "styled-components"
+      ],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport styled from 'styled-components';\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst StyledRoot = styled(Picker.Root)`\n  --epr-bg-color: #000000;\n  --epr-text-color: #e7e9ea;\n  --epr-highlight-color: #1d9bf0;\n  --epr-hover-bg-color: rgb(29 155 240 / 10%);\n  --epr-focus-bg-color: rgb(29 155 240 / 18%);\n  --epr-search-input-bg-color: #000000;\n  --epr-search-input-bg-color-active: #000000;\n  --epr-search-border-color: #2f3336;\n  --epr-search-border-color-active: #1d9bf0;\n  --epr-search-input-height: 40px;\n  --epr-search-input-border-radius: 9999px;\n  --epr-search-input-padding: 0 16px 0 40px;\n  --epr-search-input-text-color: #e7e9ea;\n  --epr-search-input-placeholder-color: #71767b;\n  --epr-category-label-bg-color: rgb(0 0 0 / 85%);\n  --epr-category-label-text-color: #e7e9ea;\n  --epr-category-label-height: 36px;\n  --epr-category-icon-active-color: #1d9bf0;\n  --epr-category-icon-inactive-color: #71767b;\n  --epr-category-navigation-button-size: 22px;\n  --epr-skin-tone-picker-menu-color: rgb(0 0 0 / 90%);\n  --epr-emoji-variation-picker-bg-color: #16181c;\n  --epr-emoji-size: 28px;\n  --epr-emoji-padding: 5px;\n  --epr-horizontal-padding: 14px;\n  width: 360px;\n  height: 420px;\n  border-radius: 16px;\n  background: #000;\n  box-shadow: rgb(255 255 255 / 20%) 0 0 15px, rgb(255 255 255 / 15%) 0 0 3px 1px;\n  font-family: 'TwitterChirp', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n\n  & [data-epr-part='category-nav'] {\n    border-bottom: 1px solid #2f3336;\n  }\n\n  & [data-epr-part='category-nav'] > * {\n    padding: 8px 12px;\n  }\n\n  & [data-epr-part='category-tab'][aria-selected='true'] {\n    box-shadow: 0 13px 0 -10px #1d9bf0;\n  }\n\n  & [data-epr-part='category-label'] {\n    font-size: 17px;\n    font-weight: 800;\n    text-transform: none;\n  }\n\n  & [data-epr-part='emoji'] {\n    border-radius: 50%;\n  }\n`;\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root'>) {\n  return <PickerExample {...props} Root={StyledRoot} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// The SkinTone primitive sits beside the search field in a consumer row\n// (presence and placement are defined entirely by this JSX).\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick}\n      appearance=\"default\"\n      className={className}\n      searchPlaceholder=\"Search emojis\"\n    >\n      <div className=\"x-header\">\n        <Picker.Search />\n        <Picker.SkinTone />\n      </div>\n      <Picker.CategoryNav />\n      <Picker.Viewport>\n        <Picker.List />\n        <Picker.Empty />\n      </Picker.Viewport>\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.x-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px 6px;\n}\n.x-header [data-epr-part='search'] {\n  flex: 1;\n}\n.x-header [data-epr-part='search'] > * {\n  padding: 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "mui",
+      "label": "MUI",
+      "packages": [
+        "@mui/material",
+        "@emotion/react",
+        "@emotion/styled"
+      ],
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport { styled } from '@mui/material/styles';\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst StyledRoot = styled(Picker.Root)({\n  \"--epr-bg-color\": \"#000000\",\n  \"--epr-text-color\": \"#e7e9ea\",\n  \"--epr-highlight-color\": \"#1d9bf0\",\n  \"--epr-hover-bg-color\": \"rgb(29 155 240 / 10%)\",\n  \"--epr-focus-bg-color\": \"rgb(29 155 240 / 18%)\",\n  \"--epr-search-input-bg-color\": \"#000000\",\n  \"--epr-search-input-bg-color-active\": \"#000000\",\n  \"--epr-search-border-color\": \"#2f3336\",\n  \"--epr-search-border-color-active\": \"#1d9bf0\",\n  \"--epr-search-input-height\": \"40px\",\n  \"--epr-search-input-border-radius\": \"9999px\",\n  \"--epr-search-input-padding\": \"0 16px 0 40px\",\n  \"--epr-search-input-text-color\": \"#e7e9ea\",\n  \"--epr-search-input-placeholder-color\": \"#71767b\",\n  \"--epr-category-label-bg-color\": \"rgb(0 0 0 / 85%)\",\n  \"--epr-category-label-text-color\": \"#e7e9ea\",\n  \"--epr-category-label-height\": \"36px\",\n  \"--epr-category-icon-active-color\": \"#1d9bf0\",\n  \"--epr-category-icon-inactive-color\": \"#71767b\",\n  \"--epr-category-navigation-button-size\": \"22px\",\n  \"--epr-skin-tone-picker-menu-color\": \"rgb(0 0 0 / 90%)\",\n  \"--epr-emoji-variation-picker-bg-color\": \"#16181c\",\n  \"--epr-emoji-size\": \"28px\",\n  \"--epr-emoji-padding\": \"5px\",\n  \"--epr-horizontal-padding\": \"14px\",\n  width: \"360px\",\n  height: \"420px\",\n  borderRadius: \"16px\",\n  background: \"#000\",\n  boxShadow: \"rgb(255 255 255 / 20%) 0 0 15px, rgb(255 255 255 / 15%) 0 0 3px 1px\",\n  fontFamily: \"'TwitterChirp', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif\",\n  \"& [data-epr-part='category-nav']\": {\n    borderBottom: \"1px solid #2f3336\",\n  },\n  \"& [data-epr-part='category-nav'] > *\": {\n    padding: \"8px 12px\",\n  },\n  \"& [data-epr-part='category-tab'][aria-selected='true']\": {\n    boxShadow: \"0 13px 0 -10px #1d9bf0\",\n  },\n  \"& [data-epr-part='category-label']\": {\n    fontSize: \"17px\",\n    fontWeight: \"800\",\n    textTransform: \"none\",\n  },\n  \"& [data-epr-part='emoji']\": {\n    borderRadius: \"50%\",\n  },\n});\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root'>) {\n  return <PickerExample {...props} Root={StyledRoot} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// The SkinTone primitive sits beside the search field in a consumer row\n// (presence and placement are defined entirely by this JSX).\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick}\n      appearance=\"default\"\n      className={className}\n      searchPlaceholder=\"Search emojis\"\n    >\n      <div className=\"x-header\">\n        <Picker.Search />\n        <Picker.SkinTone />\n      </div>\n      <Picker.CategoryNav />\n      <Picker.Viewport>\n        <Picker.List />\n        <Picker.Empty />\n      </Picker.Viewport>\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.x-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px 6px;\n}\n.x-header [data-epr-part='search'] {\n  flex: 1;\n}\n.x-header [data-epr-part='search'] > * {\n  padding: 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "tailwind",
+      "label": "Tailwind",
+      "packages": [],
+      "note": "Tailwind v4. Declare the layer order before Tailwind in your global CSS: @layer theme, base, epr, components, utilities;",
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst LayeredRoot = (props: React.ComponentProps<typeof Picker.Root>) => (\n  <Picker.Root cssLayer=\"epr\" {...props} />\n);\n\nconst classes = [\n  '[--epr-bg-color:#000000]',\n  '[--epr-text-color:#e7e9ea]',\n  '[--epr-highlight-color:#1d9bf0]',\n  '[--epr-hover-bg-color:rgb(29_155_240_/_10%)]',\n  '[--epr-focus-bg-color:rgb(29_155_240_/_18%)]',\n  '[--epr-search-input-bg-color:#000000]',\n  '[--epr-search-input-bg-color-active:#000000]',\n  '[--epr-search-border-color:#2f3336]',\n  '[--epr-search-border-color-active:#1d9bf0]',\n  '[--epr-search-input-height:40px]',\n  '[--epr-search-input-border-radius:9999px]',\n  '[--epr-search-input-padding:0_16px_0_40px]',\n  '[--epr-search-input-text-color:#e7e9ea]',\n  '[--epr-search-input-placeholder-color:#71767b]',\n  '[--epr-category-label-bg-color:rgb(0_0_0_/_85%)]',\n  '[--epr-category-label-text-color:#e7e9ea]',\n  '[--epr-category-label-height:36px]',\n  '[--epr-category-icon-active-color:#1d9bf0]',\n  '[--epr-category-icon-inactive-color:#71767b]',\n  '[--epr-category-navigation-button-size:22px]',\n  '[--epr-skin-tone-picker-menu-color:rgb(0_0_0_/_90%)]',\n  '[--epr-emoji-variation-picker-bg-color:#16181c]',\n  '[--epr-emoji-size:28px]',\n  '[--epr-emoji-padding:5px]',\n  '[--epr-horizontal-padding:14px]',\n  '[width:360px]',\n  '[height:420px]',\n  '[border-radius:16px]',\n  '[background:#000]',\n  '[box-shadow:rgb(255_255_255_/_20%)_0_0_15px,_rgb(255_255_255_/_15%)_0_0_3px_1px]',\n  \"[font-family:'TwitterChirp',_-apple-system,_'Segoe_UI',_Roboto,_Helvetica,_Arial,_sans-serif]\",\n  '[&_[data-epr-part=category-nav]]:[border-bottom:1px_solid_#2f3336]',\n  '[&_[data-epr-part=category-nav]_>_*]:[padding:8px_12px]',\n  '[&_[data-epr-part=category-tab][aria-selected=true]]:[box-shadow:0_13px_0_-10px_#1d9bf0]',\n  '[&_[data-epr-part=category-label]]:[font-size:17px]',\n  '[&_[data-epr-part=category-label]]:[font-weight:800]',\n  '[&_[data-epr-part=category-label]]:[text-transform:none]',\n  '[&_[data-epr-part=emoji]]:[border-radius:50%]',\n].join(' ');\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root' | 'className'>) {\n  return <PickerExample {...props} Root={LayeredRoot} className={classes} />;\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// The SkinTone primitive sits beside the search field in a consumer row\n// (presence and placement are defined entirely by this JSX).\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick}\n      appearance=\"default\"\n      className={className}\n      searchPlaceholder=\"Search emojis\"\n    >\n      <div className=\"x-header\">\n        <Picker.Search />\n        <Picker.SkinTone />\n      </div>\n      <Picker.CategoryNav />\n      <Picker.Viewport>\n        <Picker.List />\n        <Picker.Empty />\n      </Picker.Viewport>\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.x-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px 6px;\n}\n.x-header [data-epr-part='search'] {\n  flex: 1;\n}\n.x-header [data-epr-part='search'] > * {\n  padding: 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "shadcn",
+      "label": "shadcn/ui",
+      "packages": [],
+      "note": "An existing shadcn/ui project with Tailwind v4. Declare the layer order before Tailwind in your global CSS: @layer theme, base, epr, components, utilities;",
+      "files": [
+        {
+          "name": "styled-picker.tsx",
+          "content": "'use client';\n\nimport React from 'react';\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport { PickerExample, type PickerExampleProps } from './emoji-picker';\n\nconst LayeredRoot = (props: React.ComponentProps<typeof Picker.Root>) => (\n  <Picker.Root cssLayer=\"epr\" {...props} />\n);\n\n// The design's palette as shadcn theme variables. Move these into your\n// globals.css to follow your theme instead.\nconst theme = {\n  \"--popover\": \"#000000\",\n  \"--muted-foreground\": \"#e7e9ea\",\n  \"--primary\": \"#1d9bf0\",\n  \"--accent\": \"rgb(29 155 240 / 10%)\",\n  \"--input\": \"#2f3336\",\n  \"--ring\": \"#1d9bf0\",\n  \"--popover-foreground\": \"#e7e9ea\"\n} as React.CSSProperties;\n\nconst classes = [\n  '[--epr-bg-color:var(--popover)]',\n  '[--epr-text-color:var(--muted-foreground)]',\n  '[--epr-highlight-color:var(--primary)]',\n  '[--epr-hover-bg-color:var(--accent)]',\n  '[--epr-focus-bg-color:rgb(29_155_240_/_18%)]',\n  '[--epr-search-input-bg-color:#000000]',\n  '[--epr-search-input-bg-color-active:#000000]',\n  '[--epr-search-border-color:var(--input)]',\n  '[--epr-search-border-color-active:var(--ring)]',\n  '[--epr-search-input-height:40px]',\n  '[--epr-search-input-border-radius:9999px]',\n  '[--epr-search-input-padding:0_16px_0_40px]',\n  '[--epr-search-input-text-color:var(--popover-foreground)]',\n  '[--epr-search-input-placeholder-color:#71767b]',\n  '[--epr-category-label-bg-color:rgb(0_0_0_/_85%)]',\n  '[--epr-category-label-text-color:#e7e9ea]',\n  '[--epr-category-label-height:36px]',\n  '[--epr-category-icon-active-color:#1d9bf0]',\n  '[--epr-category-icon-inactive-color:#71767b]',\n  '[--epr-category-navigation-button-size:22px]',\n  '[--epr-skin-tone-picker-menu-color:rgb(0_0_0_/_90%)]',\n  '[--epr-emoji-variation-picker-bg-color:#16181c]',\n  '[--epr-emoji-size:28px]',\n  '[--epr-emoji-padding:5px]',\n  '[--epr-horizontal-padding:14px]',\n  '[width:360px]',\n  '[height:420px]',\n  '[border-radius:16px]',\n  '[background:#000]',\n  '[box-shadow:rgb(255_255_255_/_20%)_0_0_15px,_rgb(255_255_255_/_15%)_0_0_3px_1px]',\n  \"[font-family:'TwitterChirp',_-apple-system,_'Segoe_UI',_Roboto,_Helvetica,_Arial,_sans-serif]\",\n  '[&_[data-epr-part=category-nav]]:[border-bottom:1px_solid_#2f3336]',\n  '[&_[data-epr-part=category-nav]_>_*]:[padding:8px_12px]',\n  '[&_[data-epr-part=category-tab][aria-selected=true]]:[box-shadow:0_13px_0_-10px_#1d9bf0]',\n  '[&_[data-epr-part=category-label]]:[font-size:17px]',\n  '[&_[data-epr-part=category-label]]:[font-weight:800]',\n  '[&_[data-epr-part=category-label]]:[text-transform:none]',\n  '[&_[data-epr-part=emoji]]:[border-radius:50%]',\n].join(' ');\n\nexport function StyledPicker(props: Omit<PickerExampleProps, 'Root' | 'className'>) {\n  return (\n    // display: contents, so the theme scope adds no box.\n    <div style={{ display: 'contents', ...theme }}>\n      <PickerExample {...props} Root={LayeredRoot} className={classes} />\n    </div>\n  );\n}\n"
+        },
+        {
+          "name": "emoji-picker.tsx",
+          "content": "'use client';\nimport React from 'react';\n\nimport * as Picker from 'emoji-picker-react/primitives';\n\nimport './panel.css';\n\n// The SkinTone primitive sits beside the search field in a consumer row\n// (presence and placement are defined entirely by this JSX).\nexport type PickerExampleProps = {\n  /** The picker root: Picker.Root, or a styled() wrapper of it. */\n  Root?: React.ComponentType<Picker.RootProps>;\n  className?: string;\n  /** Insert `emoji.emoji` into your app. Defaults to a no-op. */\n  onEmojiClick?: (emoji: Picker.EmojiClickData) => void;\n};\n\nfunction noopEmojiClick() {}\n\nexport function PickerExample({\n  Root: RootComponent = Picker.Root,\n  className,\n  onEmojiClick = noopEmojiClick,\n}: PickerExampleProps) {\n  return (\n    <RootComponent\n      onEmojiClick={onEmojiClick}\n      appearance=\"default\"\n      className={className}\n      searchPlaceholder=\"Search emojis\"\n    >\n      <div className=\"x-header\">\n        <Picker.Search />\n        <Picker.SkinTone />\n      </div>\n      <Picker.CategoryNav />\n      <Picker.Viewport>\n        <Picker.List />\n        <Picker.Empty />\n      </Picker.Viewport>\n    </RootComponent>\n  );\n}\n"
+        },
+        {
+          "name": "panel.css",
+          "content": "/* Picker panel chrome (shared by every stack variant). */\n.x-header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px 6px;\n}\n.x-header [data-epr-part='search'] {\n  flex: 1;\n}\n.x-header [data-epr-part='search'] > * {\n  padding: 0;\n}\n"
+        }
+      ]
+    }
+  ]
+}
