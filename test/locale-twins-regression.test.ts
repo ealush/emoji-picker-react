@@ -1,5 +1,9 @@
 import { createRequire } from 'node:module';
-const scriptRunner = createRequire(import.meta.url).resolve('tsx/cli');
+// Loaded with `--import`: the `tsx` command would start a second Node process
+// for every run of the script.
+const tsxLoader = pathToFileURL(
+  createRequire(import.meta.url).resolve('tsx'),
+).href;
 import { execFileSync } from 'node:child_process';
 import {
   copyFileSync,
@@ -12,6 +16,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, it } from 'vitest';
 
 import { unpackDataset } from '../src/data/unpackDataset';
@@ -56,8 +61,14 @@ it('derives both locale twins from the JSON dataset, idempotently', () => {
     const run = () =>
       execFileSync(
         process.execPath,
-        [scriptRunner, join(root, 'scripts/buildDataTwins.ts')],
-        { stdio: 'pipe' },
+        ['--import', tsxLoader, join(root, 'scripts/buildDataTwins.ts')],
+        {
+          stdio: 'pipe',
+          env: {
+            ...process.env,
+            NODE_COMPILE_CACHE: join(root, 'compile-cache'),
+          },
+        },
       );
     const markers = () =>
       execFileSync(
