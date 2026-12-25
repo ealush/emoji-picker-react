@@ -206,17 +206,12 @@ function useNativeEmojiSupportState(): [
     const view = root?.ownerDocument.defaultView;
     if (!root || !view) return;
     const requested = requestedRef.current;
-    const inventory: [unified: string, version: number][] = [];
     // The first emoji of each version in dataset order is its sample.
     const samples = new Map<number, string>();
     allEmojis.forEach((emoji) => {
       if (isCustomEmoji(emoji)) return;
-      const unified = emojiUnified(emoji);
       const version = addedIn(emoji);
-      if (!samples.has(version)) samples.set(version, unified);
-      [unified, ...emojiVariations(emoji)].forEach((id) =>
-        inventory.push([id, version]),
-      );
+      if (!samples.has(version)) samples.set(version, emojiUnified(emoji));
     });
     let previousFont: string | null = null;
     let timer: number | undefined;
@@ -237,15 +232,19 @@ function useNativeEmojiSupportState(): [
     // verdict changes.
     const publish = (next: NativeEmojiSupport) => {
       const current = published;
-      if (
-        current &&
-        inventory.every(
-          ([unified, version]) =>
-            isNativeEmojiSupported(next, unified, version) ===
-            isNativeEmojiSupported(current, unified, version),
-        )
-      )
-        return;
+      // Walked from the dataset each time: a kept list of every id would
+      // hold thousands of pairs for as long as the picker is mounted.
+      const changed = (emoji: DataEmoji) => {
+        if (isCustomEmoji(emoji)) return false;
+        const version = addedIn(emoji);
+        const differs = (id: string) =>
+          isNativeEmojiSupported(next, id, version) !==
+          isNativeEmojiSupported(current!, id, version);
+        return (
+          differs(emojiUnified(emoji)) || emojiVariations(emoji).some(differs)
+        );
+      };
+      if (current && !allEmojis.some(changed)) return;
       published = next;
       setSnapshot([next, allEmojis]);
     };

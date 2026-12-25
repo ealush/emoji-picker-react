@@ -31,6 +31,7 @@ import { join } from 'node:path';
 import { minify } from 'terser';
 
 import { bundleDeclarations } from './bundleDeclarations.js';
+import { mergeReactImports } from './mergeReactImports.js';
 
 const repoRoot = join(__dirname, '..');
 const bin = (name: string) => join(repoRoot, 'node_modules', '.bin', name);
@@ -125,7 +126,7 @@ async function buildEsm() {
   // ESM. Local expression optimizations still improve the consumer bundle;
   // keep factory boundaries/annotations so unused styles remain removable.
   for (const path of esmFiles(join(repoRoot, 'dist', 'esm'))) {
-    const result = await minify(readFileSync(path, 'utf8'), {
+    const result = await minify(mergeReactImports(readFileSync(path, 'utf8')), {
       module: true,
       ecma: 2020,
       keep_fnames: true,

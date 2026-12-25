@@ -112,6 +112,7 @@ function main() {
 
   checkEsmHasNoWrappers(scratch);
   checkEsmImportsOnlyReact(scratch);
+  checkEsmImportsReactOnce(scratch);
   const bundleDir = checkPrimitivesInitialBudget(scratch);
   const mainBundleDir = bundleDefaultConsumer(scratch);
   compileFixture(
@@ -173,6 +174,31 @@ function main() {
 // 35.125 KiB (35,968 B) since 5.3.0: the default appearance styles
 // LoadError's message and retry button (~100 B; maintainer approved).
 const PRIMITIVES_INITIAL_BUDGET_BYTES = 35.125 * 1024;
+
+// One React import per form and file: every further one costs an esbuild
+// consumer another copy of React's namespace, held for the page's life.
+function checkEsmImportsReactOnce(scratch: string) {
+  const esm = join(
+    scratch,
+    'node_modules',
+    'emoji-picker-react',
+    'dist',
+    'esm',
+  );
+  for (const name of readdirSync(esm, { recursive: true, encoding: 'utf8' })) {
+    if (!name.endsWith('.mjs')) continue;
+    const code = readFileSync(join(esm, name), 'utf8');
+    for (const form of [/\* as /, /[\w$]/, /\{/]) {
+      const statement = new RegExp(
+        `^import ${form.source}[^;]*? from "react";$`,
+        'gm',
+      );
+      const count = code.match(statement)?.length ?? 0;
+      if (count > 1)
+        throw new Error(`${name} has ${count} React imports of one form`);
+    }
+  }
+}
 
 // The ESM build stays plain ESM. A module esbuild has to treat as CommonJS
 // (a side-effect file without exports) wraps itself, and the modules it
