@@ -127,7 +127,7 @@ To keep your own order instead, pass `searchOrder="configured"`. The results are
 <EmojiPicker searchOrder="configured" suggestedEmojis={ranked} emojiData={withOwnNames} />
 ```
 
-An emoji of `suggestedEmojis` is listed only if it matches the query.
+An emoji of `suggestedEmojis` is listed only if it matches the query. Without `searchOrder="configured"`, `suggestedEmojis` only decides between equally good matches.
 
 ## 4a. Keep focus in search
 
@@ -416,6 +416,40 @@ Also valid:
 ```
 
 Here Search is omitted, so built-in type-to-search is disabled, but the controlled `searchValue` still filters List.
+
+A letter typed while an emoji has focus is then left to your app. To send it to your own search box, focus the box on that key press; the browser then types the letter there:
+
+```tsx check
+import * as React from 'react';
+import * as Picker from 'emoji-picker-react/primitives';
+
+export function OwnSearchBox() {
+  const [search, setSearch] = React.useState('');
+  const box = React.useRef<HTMLInputElement>(null);
+
+  return (
+    <div
+      onKeyDown={(event) => {
+        const typed = /^[\p{L}\p{N}]$/u.test(event.key);
+        const shortcut = event.ctrlKey || event.metaKey || event.altKey;
+        if (typed && !shortcut && !event.defaultPrevented) box.current?.focus();
+      }}
+    >
+      <input
+        aria-label="Search emojis"
+        ref={box}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+      <Picker.Root searchValue={search} style={{ height: 400 }}>
+        <Picker.Viewport>
+          <Picker.List />
+        </Picker.Viewport>
+      </Picker.Root>
+    </div>
+  );
+}
+```
 
 App actions such as "Add emoji" are your own elements, next to the grid or inside the Viewport after the List (they scroll in after the last section):
 

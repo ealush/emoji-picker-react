@@ -187,6 +187,8 @@ emoji-picker-react identifies emojis by `unified` code, not by shortcode. If you
 | `noResultsEmoji`                                                                                                              | `labels={{ searchResultsNone }}` for the empty-state text, or compose `Empty` with [primitives](PRIMITIVES.md).                                                                                                         |
 | `onAddCustomEmoji`                                                                                                            | No equivalent; render your own button next to the picker.                                                                                                                                                               |
 
+Search shows the best match first. If your app ranks the emojis itself, pass `searchOrder="configured"` to keep your order; see [result order](API.md#result-order).
+
 ## Theme variables
 
 emoji-mart's CSS variables map to `--epr-*` variables on the picker or an ancestor (full list: [CSS_VARIABLES.md](../../CSS_VARIABLES.md)):
