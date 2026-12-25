@@ -154,6 +154,37 @@ describe('what follows a cell into another row', () => {
     frameElement.remove();
   });
 
+  // Removing a focused node sends focusout with no next target in Chromium,
+  // which a popover reads as focus leaving it.
+  it('hands focus over inside the picker when the focused cell moves', () => {
+    mockGridGeometry();
+    const { container, rerender } = render(picker());
+    act(() => cell('emoji 5').focus());
+    const left: (EventTarget | null)[] = [];
+    container.addEventListener('focusout', (event) =>
+      left.push(event.relatedTarget),
+    );
+
+    rerender(picker({ columns: 4 }));
+
+    expect(left.length).toBeGreaterThan(0);
+    for (const target of left)
+      expect(container.contains(target as Node)).toBe(true);
+    expect(document.activeElement).toBe(cell('emoji 5'));
+    expect(document.querySelector('[tabindex="-1"]:not(button)')).toBeNull();
+  });
+
+  it('leaves focus alone when the focused cell keeps its row', () => {
+    mockGridGeometry();
+    const { container, rerender } = render(picker());
+    act(() => cell('emoji 2').focus());
+    const left = vi.fn();
+    container.addEventListener('focusout', left);
+    rerender(picker({ columns: 4 }));
+    expect(left).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(cell('emoji 2'));
+  });
+
   it('does not scroll while restoring focus', () => {
     mockGridGeometry();
     const { rerender } = render(picker());

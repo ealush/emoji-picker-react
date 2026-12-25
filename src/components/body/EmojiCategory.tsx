@@ -12,7 +12,6 @@ import {
   categoryIdFromCategoryConfig,
   categoryNameFromCategoryConfig,
 } from '../../config/categoryConfig';
-import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import { useDefaultAppearance } from '../../primitives/appearance';
 import { CategoryConfig } from '../../types/exposedTypes';
 
@@ -48,25 +47,15 @@ export function EmojiCategory({
   // cells share the first one.
   const rows: React.ReactElement<{
     index: number;
+    unified: string;
     style?: { top?: number };
   }>[][] = [];
   (children as (typeof rows)[number]).forEach((cell) => {
-    const row = (cell.props.index / emojisPerRow!) | 0;
+    const row = Math.floor(cell.props.index / emojisPerRow!) || 0;
     (rows[row] = rows[row] || []).push(cell);
   });
 
-  // A cell that changes visual row (new column count, reordered recents)
-  // remounts under its new row; keep keyboard focus on the same emoji. Only
-  // while focus is still on <body>, where removing the cell left it: never
-  // take it back from wherever it has moved since this render.
   const ref = React.useRef<HTMLDivElement>(null);
-  const focused = ref.current?.querySelector<HTMLElement>(':focus');
-  useIsomorphicLayoutEffect(() => {
-    // The element's own document: the picker may be rendered into a frame.
-    const owner = ref.current!.ownerDocument;
-    if (focused?.isConnected === false && owner.activeElement === owner.body)
-      currentCell(ref.current, focused)?.focus({ preventScroll: true });
-  });
 
   return (
     <li
@@ -124,8 +113,49 @@ export function EmojiCategory({
           </div>
         ))}
       </div>
+      <KeepCellFocus content={ref} rows={rows} />
     </li>
   );
+}
+
+// A cell that changes visual row (new column count, reordered recents) is
+// remounted under its new row. Removing a focused element sends focusout with
+// no next target, which a popover reads as focus leaving it. So before React
+// commits, focus waits on the category, inside the picker, and returns to the
+// same emoji afterwards. A class: hooks have no "before the commit".
+class KeepCellFocus extends React.Component<{
+  content: React.RefObject<HTMLDivElement | null>;
+  rows: { props: { unified: string } }[][];
+}> {
+  getSnapshotBeforeUpdate() {
+    const content = this.props.content.current!;
+    const cell = content.querySelector<HTMLElement>('[data-epr-unified]:focus');
+    if (!cell) return null;
+    const next = this.props.rows.findIndex((row) =>
+      row?.some((each) => each.props.unified === cell.dataset.eprUnified),
+    );
+    const row = cell.closest('[role="row"]')!;
+    if (next === Array.prototype.indexOf.call(content.children, row))
+      return null;
+    content.tabIndex = -1;
+    content.focus({ preventScroll: true });
+    return cell;
+  }
+
+  componentDidUpdate(_: unknown, __: unknown, cell: HTMLElement | null) {
+    const content = this.props.content.current!;
+    // Never take focus back from wherever it has moved since.
+    if (!cell || !content.matches(':focus')) return;
+    const next = currentCell(content, cell);
+    if (next) {
+      next.focus({ preventScroll: true });
+      content.removeAttribute('tabindex');
+    }
+  }
+
+  render() {
+    return null;
+  }
 }
 
 // A box over its visual row, so assistive technology and host styles see the
