@@ -8,6 +8,8 @@ import { EmojiQuery, findEmojiQuery } from './findEmojiQuery';
 export type EmojiAutocompleteOptions<Item> = {
   /** Matches for a query, best first. An empty result closes the list. */
   search: (query: string) => readonly Item[];
+  /** Names an item, so `refresh` can keep the highlight on it. */
+  idOf: (item: Item) => string;
   /** Replace the `length` characters before the caret with `item`. */
   onAccept: (item: Item, length: number) => void;
 };
@@ -165,8 +167,16 @@ export function useEmojiAutocomplete<Item>(
     }
 
     function refresh() {
+      const before = stateRef.current;
       stateRef.current = null;
       update(...last.current);
+      // The same query answered again: the highlight stays on its item.
+      const after = stateRef.current as Open<Item> | null;
+      if (!before || after?.key !== before.key) return;
+      const { idOf } = optionsRef.current;
+      const chosen = idOf(before.items[before.activeIndex] as Item);
+      const index = after.items.findIndex((item) => idOf(item) === chosen);
+      if (index > 0) set({ ...after, activeIndex: index });
     }
 
     return { update, move, onKeyDown, accept, refresh };

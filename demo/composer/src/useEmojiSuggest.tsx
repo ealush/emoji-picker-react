@@ -40,6 +40,7 @@ export function useEmojiSuggest(options: {
           0,
           rows.current,
         ),
+      idOf: (item) => item.unified,
       onAccept: (item, length) => {
         options.replace(length, item.text);
         options.onPick(item);
