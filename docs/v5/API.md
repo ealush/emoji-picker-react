@@ -258,7 +258,7 @@ For standard emoji IDs:
 - a valid variation remains that exact variation for rendering rather than collapsing to the neutral base emoji;
 - duplicates are removed by canonical normalized ID, first occurrence wins.
 
-Custom emoji IDs use the same case-insensitive rule: IDs are lowercased when indexed. Custom display names retain the supplied capitalization; search still matches them case-insensitively.
+Custom emoji IDs use the same case-insensitive rule: IDs are lowercased when indexed, and `onEmojiClick` and `onReactionClick` return the lowercase ID in `unified`. To find your own entry, compare in lowercase: `custom.find((entry) => entry.id.toLowerCase() === data.unified)`. Two IDs that differ only in case are the same emoji. Custom display names retain the supplied capitalization; search still matches them case-insensitively.
 
 Entries may be unified IDs, custom emoji IDs, or the emoji characters themselves (`'🧠'`, `'❤️'`), so recents stored as inserted text can be passed through unchanged; unknown entries are ignored.
 

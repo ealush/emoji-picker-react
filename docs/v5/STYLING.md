@@ -185,7 +185,7 @@ Beyond `data-epr-part`, the library emits a small set of value-carrying data att
 | Attribute | On | Value |
 | --- | --- | --- |
 | `data-epr-unified` | `[data-epr-part="emoji"]` | lowercase unified code actually rendered, including skin-tone variation |
-| `data-epr-category` | `[data-epr-part="category"]` | category id, or the custom group name |
+| `data-epr-category` | `[data-epr-part="category"]` | category id; for a custom group `custom:` and its name, e.g. `custom:Cats` |
 | `data-epr-emojis-per-row` | `[data-epr-part="category-content"]` | measured column count |
 | `data-epr-direction` | `[data-epr-part="skin-tone"]` | fan axis (`horizontal` / `vertical`) |
 
