@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { searchEmojis, suggestSearchQuery } from '../src/data';
+import { searchEmojis } from '../src/data';
+import { suggestSearchQuery } from '../src/data-core/typos';
 import { registerDefaultEmojiData } from '../src/data/defaultEmojiData';
 import en from '../src/data/emojis-en';
 

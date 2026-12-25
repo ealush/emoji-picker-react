@@ -132,19 +132,3 @@ The exposed `emoji`, `name`, `names`, `unified` and `variations` data lets consu
 `emoji-picker-react/data` imports neither React nor any styling code, so it runs in Server Components, route handlers and workers, and it shares the picker's own search index and normalization.
 
 Importing it includes (and registers) the default English dataset. The main entry registers it too, while `emoji-picker-react/primitives` loads it on demand unless `emojiData` is supplied. Importing one locale dataset does not pull in the others.
-
-## Did you mean (experimental)
-
-```ts
-import { searchEmojis, suggestSearchQuery } from 'emoji-picker-react/data';
-
-const suggestion = suggestSearchQuery('rokcet'); // 'rocket'
-const results = suggestion ? searchEmojis(suggestion) : [];
-```
-
-`suggestSearchQuery` returns a correction only when the query finds nothing and
-exactly one emoji word is a likely slip away: swapped letters or a wrong double
-letter in words of four letters or more, a neighboring QWERTY key in five or
-more, a missing letter in six or more. Otherwise it returns `undefined`. Show
-the suggestion to the user; it can be wrong. `searchEmojis` and the picker do
-not use it.
