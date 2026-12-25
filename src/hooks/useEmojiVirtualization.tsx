@@ -93,21 +93,14 @@ export function useEmojiVirtualization({
     // Stable: equally good matches keep their listed order.
     return rankBy
       ? shown
-          .map((emoji) => ({
-            emoji,
-            rank: searchRank(
-              {
-                // The names it matched by: English ones after a fallback.
-                // Entries are keyed by canonical ID, not the recent's tone.
-                n: (
-                  filterRef.current[rankBy]?.[emojiCanonicalUnified(emoji)] ??
-                  emoji
-                ).n,
-                p: emoji.p,
-              },
-              rankBy,
-            ),
-          }))
+          .map((emoji) => {
+            // The names it matched by: English ones after a fallback, or
+            // both. Entries are keyed by canonical ID, not the recent's tone.
+            const { n, also } = (filterRef.current[rankBy]?.[
+              emojiCanonicalUnified(emoji)
+            ] ?? emoji) as DataEmoji & { also?: string[] };
+            return { emoji, rank: searchRank({ n, p: emoji.p, also }, rankBy) };
+          })
           .sort((a, b) => a.rank - b.rank)
           .map(({ emoji }) => emoji)
       : shown;

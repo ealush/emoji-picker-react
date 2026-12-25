@@ -112,6 +112,21 @@ export function matchesTerms(
   return terms.every((term) => names.some((name) => name.includes(term)));
 }
 
+function tier(names: readonly string[], term: string): number {
+  // The display name is the last one.
+  const name = names[names.length - 1];
+  const words = ' ' + name + ' ';
+  return [
+    name === term,
+    words.includes(' ' + term + ' '),
+    name.startsWith(term),
+    words.includes(' ' + term),
+    names.some((keyword) => keyword.startsWith(term)),
+    name.includes(term),
+    true,
+  ].indexOf(true);
+}
+
 // Lower is better: the exact name, then the query as a whole word of the
 // name ("joy" in "face with tears of joy"), then names starting with it,
 // then a word starting with it, then a keyword starting with it ("love" for
@@ -126,25 +141,19 @@ export function matchesTerms(
 // 🚒 before 🧑‍🚒 (its "truck" is only the end of "firetruck"), and "happy face"
 // lists the unhappy ones last.
 export function searchRank(
-  { n, p }: { n: readonly string[]; p?: number },
+  {
+    n,
+    p,
+    also,
+  }: { n: readonly string[]; p?: number; also?: readonly string[] },
   query: string,
 ): number {
   const names = n.map((each) => each.toLowerCase());
-  // The display name is the last one.
-  const name = names[names.length - 1];
-  const words = ' ' + name + ' ';
   const tiers = (
     matchesTerms(names, [query]) ? [query] : queryWords(query)
   ).map((term) =>
-    [
-      name === term,
-      words.includes(' ' + term + ' '),
-      name.startsWith(term),
-      words.includes(' ' + term),
-      names.some((keyword) => keyword.startsWith(term)),
-      name.includes(term),
-      true,
-    ].indexOf(true),
+    // A word typed in English counts as well as one in the dataset's language.
+    also ? Math.min(tier(names, term), tier(also, term)) : tier(names, term),
   );
   // Tiers go up to 6, so 7 per word keeps their sum below one step of the worst.
   return (
@@ -162,6 +171,34 @@ export function matchQuery(
 ): readonly EmojiInfo[] {
   const phrase = matchRecords([normalized], options);
   return phrase.length ? phrase : matchRecords(queryWords(normalized), options);
+}
+
+/**
+ * For a query of several words that neither language matches on its own
+ * ("feu flame"): an emoji's English names, if every word is part of a name
+ * in one language or the other. "oe" also finds "œ".
+ */
+export function englishNamesIfBothMatch(
+  words: readonly string[],
+  unified: string,
+  names: readonly string[],
+  english: EmojiData,
+): readonly string[] | undefined {
+  const other =
+    words.length > 1 && getEmojiByUnified(unified, { emojiData: english });
+  if (!other) return;
+  const found = words.every(
+    (word) =>
+      other.names.some((name) => name.includes(word)) ||
+      names.some((name) => {
+        const own = name.toLowerCase();
+        return (
+          own.includes(word) ||
+          (own.includes('œ') && own.replace(/œ/g, 'oe').includes(word))
+        );
+      }),
+  );
+  return found ? other.names : undefined;
 }
 
 /**
@@ -188,7 +225,7 @@ export function getEmojiByUnified(
 
 /** The picker's order: by rank, equally good matches in dataset order. */
 function ranked(
-  found: readonly EmojiInfo[],
+  found: readonly (EmojiInfo & { also?: readonly string[] })[],
   query: string,
   emojiData?: EmojiData | null,
 ): EmojiInfo[] {
@@ -210,7 +247,10 @@ function ranked(
       )
       .map((info) => {
         const p = usage.get(info.unified);
-        return [info, searchRank({ n: info.names, p }, query)] as const;
+        return [
+          info,
+          searchRank({ n: info.names, p, also: info.also }, query),
+        ] as const;
       })
       .sort((a, b) => a[1] - b[1])
       .map(([info]) => info)
@@ -244,6 +284,24 @@ export function searchEmojis(
       found = ranked(matches, normalized, english).flatMap(
         ({ unified }) => getEmojiByUnified(unified, options) ?? [],
       );
+      // Then each word in either language, ranked by both sets of names.
+      if (!found.length) {
+        const words = queryWords(normalized);
+        const mixed = getPreparedCore(options.emojiData).records.flatMap(
+          (own) => {
+            const also = englishNamesIfBothMatch(
+              words,
+              own.unified,
+              own.names,
+              english,
+            );
+            return also ? [{ ...own, also }] : [];
+          },
+        );
+        found = ranked(mixed, normalized, options.emojiData).flatMap(
+          ({ unified }) => getEmojiByUnified(unified, options) ?? [],
+        );
+      }
     } else {
       found = ranked(found, normalized, options.emojiData);
     }
