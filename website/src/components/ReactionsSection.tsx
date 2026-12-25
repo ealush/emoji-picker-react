@@ -22,7 +22,7 @@ export function ReactionsSection() {
     <section id="reactions" className={styles.section}>
       <div className={`${styles.sectionContent} ${styles.split}`}>
         <div>
-          <h2 className={styles.sectionTitle}>React first, search later</h2>
+          <h2 className={styles.sectionTitle}>Reactions</h2>
           <p className={styles.sectionText}>
             <code>reactionsDefaultOpen</code> starts the picker as a short bar
             of reactions. The plus button opens the full picker in the same

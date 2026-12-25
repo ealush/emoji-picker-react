@@ -315,7 +315,7 @@ export function DesignsSection() {
     >
       <div className={styles.designsContent}>
         <h2 id="designs-title" className={home.sectionTitle}>
-          Dress it for any app
+          Designs
         </h2>
         <p className={home.sectionText}>
           Twenty-five complete designs, all running on the same picker. Take the

@@ -64,9 +64,8 @@ export function Hero({
         <div className={styles.heroText}>
           <h1 className={styles.heroTitle}>The emoji picker for React</h1>
           <p className={styles.heroSubtitle}>
-            Render one component and it works: search, skin tones, keyboard and
-            screen reader support, no stylesheet to import. Or take the parts
-            and build a picker that looks like your app.
+            A React component with search, skin tones, custom emojis, reactions
+            and 28 languages. Use it as it is, or build your own from its parts.
           </p>
           <div className={styles.command}>
             <code>{INSTALL}</code>

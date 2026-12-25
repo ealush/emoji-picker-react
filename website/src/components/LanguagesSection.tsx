@@ -44,7 +44,7 @@ export function LanguagesSection() {
     <section id="languages" className={styles.section}>
       <div className={`${styles.sectionContent} ${styles.split}`}>
         <div>
-          <h2 className={styles.sectionTitle}>Search in 28 languages</h2>
+          <h2 className={styles.sectionTitle}>Languages</h2>
           <p className={styles.sectionText}>
             Every dataset ships in the package, so nothing comes from someone
             else’s server. Import the one you need, or load it on demand.
