@@ -33,3 +33,15 @@ const cdnObject: PickerProps = { emojiData: es };
 void CdnPicker;
 void cdnProps;
 void cdnObject;
+
+// Image availability and the opt-in native-only supplement.
+import {
+  getSupportedEmojiStyles,
+  hasEmojiImage,
+} from 'emoji-picker-react/availability';
+import { withNativeOnly } from 'emoji-picker-react/data/native-only';
+const merged: EmojiData = withNativeOnly(es, 'es');
+const drawn: boolean = hasEmojiImage('1f600', 'facebook');
+void getSupportedEmojiStyles('1f600');
+void merged;
+void drawn;

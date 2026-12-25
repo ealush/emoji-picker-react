@@ -14,6 +14,8 @@
     "../src/primitives/index.ts",
     "../src/data.ts",
     "../src/cdn.ts",
+    "../src/availability.ts",
+    "../src/nativeOnly.ts",
     "../src/env.d.ts"
   ]
 }

@@ -1779,3 +1779,46 @@ for (const id of [
     await expect(after).toBeFocused();
   });
 }
+
+// jsdom cannot reach this: the picker trusts it. The canvas is stubbed so the
+// result does not depend on the machine's emoji font: among emojis newer than
+// any image set, one draws nothing and the others draw a glyph.
+test('an added native-only emoji shows only if the font draws it', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+      const code = text.codePointAt(0)!;
+      if (code === 0x1fac8) return;
+      const drawn = code === 0x1facd ? '\u{1F600}' : text;
+      fillText.call(this, drawn, ...(rest as [number, number]));
+    };
+  });
+  // Recents that hold only the undrawable one, so none of them is allowed.
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'epr_suggested',
+      JSON.stringify([{ unified: '1fac8', original: '1fac8', count: 1 }]),
+    ),
+  );
+  await page.goto(story('picker-native-only--opted-in'));
+  // The grid is still measured: rows of several cells, and a real height.
+  const first = page
+    .locator('[data-epr-category="smileys_people"]')
+    .locator('[data-epr-part="category-content"]');
+  await expect(first).toHaveAttribute(
+    'data-epr-emojis-per-row',
+    /^([5-9]|1\d)$/,
+  );
+  expect((await first.boundingBox())!.height).toBeGreaterThan(500);
+  const cell = (unified: string) =>
+    page.locator(`[role="gridcell"][data-epr-unified="${unified}"]`);
+  const search = page.locator('input').first();
+
+  await search.fill('orca');
+  await expect(cell('1facd')).toBeVisible();
+  await search.fill('hairy creature');
+  await expect(page.locator('[data-epr-category="search"]')).toBeVisible();
+  await expect(cell('1fac8')).toHaveCount(0);
+});

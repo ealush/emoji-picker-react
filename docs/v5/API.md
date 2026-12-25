@@ -572,6 +572,40 @@ The existing top-level `emojiByUnified` export remains unchanged and is **not** 
 
 Each record carries the ready-to-insert `emoji` text and a display `name`. v5 does not promise Slack-shortcode conversion because the dataset does not establish canonical Slack alias semantics.
 
+### Which styles draw an emoji
+
+```ts
+import {
+  getSupportedEmojiStyles,
+  hasEmojiImage,
+} from 'emoji-picker-react/availability';
+
+hasEmojiImage('00a9-fe0f', 'facebook'); // false
+getSupportedEmojiStyles('00a9-fe0f'); // ['apple', 'google', 'twitter']
+```
+
+The answers are generated from the image set's own flags, so there is no Unicode version to compare. They describe the default image URLs. `'native'` answers for the image a native pick reports, which is Apple's. Custom and unknown ids, and unknown styles, answer `false`. Skin tones are not checked: a tone on an emoji that has none answers like the emoji itself.
+
+### Native-only emojis (opt in)
+
+The newest emojis (above Emoji 16) can exist in fonts before any image set draws them. The bundled datasets leave them out. To offer them, add them yourself:
+
+```tsx
+import EmojiPicker from 'emoji-picker-react';
+import en from 'emoji-picker-react/data/emojis-en';
+import { withNativeOnly } from 'emoji-picker-react/data/native-only';
+
+export const Picker = () => <EmojiPicker emojiData={withNativeOnly(en)} />;
+```
+
+The names of the added emojis default to English, whatever your dataset's language: pass the locale as the second argument (`withNativeOnly(de, 'de')`). It is one of the dataset locale codes, in any case.
+
+- In native style they show where the device's font draws them.
+- The standalone `Emoji` component takes no dataset, so it renders nothing for them, as for any unknown id. To show a picked one outside the picker, render the character from `onEmojiClick` (`data.emoji`) as text.
+- In an image style they show only where your own `getEmojiUrl` returns a URL for them; returning `undefined` hides them.
+- **`imageUrl` can be `''`.** When one of these emojis is picked and `getEmojiUrl` has no image for it, `imageUrl` and `getImageUrl()` return `''`, because no default image exists. This happens only in apps that call `withNativeOnly`. Check for it before rendering an `<img>`.
+- Recents that hold one are skipped, not removed, by a picker that cannot show it, including one on an older version of this library.
+
 ## 12a. Dataset loading and bundle size
 
 `emojiData` accepts an object (synchronous, SSR-safe) or a loader:

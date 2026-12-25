@@ -48,6 +48,28 @@
       },
       "default": "./dist/cdn/index.js"
     },
+    "./availability": {
+      "import": {
+        "types": "./dist/availability.d.mts",
+        "default": "./dist/esm/availability.mjs"
+      },
+      "require": {
+        "types": "./dist/availability.d.ts",
+        "default": "./dist/availability.js"
+      },
+      "default": "./dist/availability.js"
+    },
+    "./data/native-only": {
+      "import": {
+        "types": "./dist/nativeOnly.d.mts",
+        "default": "./dist/esm/nativeOnly.mjs"
+      },
+      "require": {
+        "types": "./dist/nativeOnly.d.ts",
+        "default": "./dist/nativeOnly.js"
+      },
+      "default": "./dist/nativeOnly.js"
+    },
     "./data/emojis-*": {
       "import": {
         "types": "./dist/data/emojis-*.d.mts",

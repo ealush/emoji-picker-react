@@ -20,6 +20,8 @@ export interface DataEmoji extends WithName {
   /** Usage band, 1 = most used; breaks ties between equal search matches. */
   [EmojiProperties.popularity]?: number;
   [EmojiProperties.imgUrl]?: string;
+  /** Added by withNativeOnly: no image set draws it. */
+  o?: 1;
 }
 
 export type DataEmojis = DataEmoji[];

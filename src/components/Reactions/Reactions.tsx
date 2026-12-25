@@ -69,7 +69,8 @@ const ReactionsImpl = /* @__PURE__ */ React.forwardRef<
   const [failedToLoad] = useEmojisThatFailedToLoadState();
   const isUnavailable = (emoji: DataEmoji, unified: string) =>
     failedToLoad.has(unified) ||
-    (emojiStyle === EmojiStyle.NATIVE && isEmojiDisallowed(emoji, unified));
+    ((emojiStyle === EmojiStyle.NATIVE || emoji.o) &&
+      isEmojiDisallowed(emoji, unified));
   const { loading, error } = useEmojiDataState();
   // Filled while rendering: every reaction, including ones the version
   // prediction hid, gets an exact native glyph check.

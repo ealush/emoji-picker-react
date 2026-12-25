@@ -60,6 +60,17 @@ export function emojiUrlByUnified(
   return `${cdnUrl(emojiStyle)}${unified}.png`;
 }
 
+/** '' unless the app's own getEmojiUrl has one: no default image exists. */
+export function ownImageUrl(
+  getEmojiUrl: (unified: string, style: EmojiStyleValue) => string,
+  unified: string,
+  style: EmojiStyleValue,
+): string {
+  return (
+    (getEmojiUrl !== emojiUrlByUnified && getEmojiUrl(unified, style)) || ''
+  );
+}
+
 export function emojiVariations(emoji: DataEmoji): string[] {
   return emoji[EmojiProperties.variations] ?? [];
 }

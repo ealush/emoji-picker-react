@@ -12,6 +12,7 @@ import {
   useLazyLoadEmojisConfig,
 } from '../../config/useConfig';
 import { emojiUnified } from '../../dataUtils/emojiUtils';
+import { useIsEmojiDisallowed } from '../../hooks/useDisallowedEmojis';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import {
   useActiveSkinToneState,
@@ -28,6 +29,7 @@ export function MeasureEmoji() {
   const lazyLoadEmojis = useLazyLoadEmojisConfig();
   const [activeSkinTone] = useActiveSkinToneState();
   const [emojiSize, setEmojiSize] = useEmojiSizeState();
+  const isEmojiDisallowed = useIsEmojiDisallowed();
   const ref = React.useRef<HTMLDivElement>(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -46,11 +48,14 @@ export function MeasureEmoji() {
   }
 
   const firstCategory = categories[0];
+  // Not a disallowed one (in recents, say): it would request an image that
+  // is not there. With none allowed, as with none at all, the grid's own
+  // cells are measured.
   const dummyEmoji = firstCategory
     ? getEmojisByCategory(
         categoryFromCategoryConfig(firstCategory),
         customGroupFromCategoryConfig(firstCategory),
-      )[0]
+      ).find((emoji) => !isEmojiDisallowed(emoji))
     : undefined;
   const unified = dummyEmoji ? emojiUnified(dummyEmoji, activeSkinTone) : '';
 

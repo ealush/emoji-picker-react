@@ -62,6 +62,14 @@ const REQUIRED = [
   'dist/cdn.d.ts',
   'dist/cdn.d.mts',
   'dist/data/emojis-en.json',
+  'dist/availability.js',
+  'dist/availability.d.ts',
+  'dist/availability.d.mts',
+  'dist/esm/availability.mjs',
+  'dist/nativeOnly.js',
+  'dist/nativeOnly.d.ts',
+  'dist/nativeOnly.d.mts',
+  'dist/esm/nativeOnly.mjs',
 ];
 
 function main() {

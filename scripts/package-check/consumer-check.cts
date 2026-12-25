@@ -550,3 +550,12 @@ runChecks().then(
     process.exit(1);
   },
 );
+
+{
+  const { hasEmojiImage } = require('emoji-picker-react/availability');
+  const { withNativeOnly } = require('emoji-picker-react/data/native-only');
+  const en = require('emoji-picker-react/data/emojis-en').default;
+  if (!hasEmojiImage('1f600', 'apple') || withNativeOnly(en) === en)
+    throw new Error('availability or data/native-only CJS is broken');
+  console.log('ok: availability and data/native-only CJS resolve');
+}
