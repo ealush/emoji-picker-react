@@ -240,6 +240,22 @@
     {
       "path": "dist/esm/data.mjs",
       "limit": "29 KB"
+    },
+    {
+      "path": "dist/availability.js",
+      "limit": "2.8 KB"
+    },
+    {
+      "path": "dist/esm/availability.mjs",
+      "limit": "2.6 KB"
+    },
+    {
+      "path": "dist/nativeOnly.js",
+      "limit": "17.5 KB"
+    },
+    {
+      "path": "dist/esm/nativeOnly.mjs",
+      "limit": "17.2 KB"
     }
   ],
   "devDependencies": {

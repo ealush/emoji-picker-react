@@ -23,7 +23,8 @@ function merge(data: Dataset, locale: string): Dataset {
   EMOJIS.forEach(([category, u, a, v], index) => {
     if (known.has(u) || !emojis[category]) return;
     // `o`: the picker shows these only where something can draw them.
-    const emoji = { n: names[index], u, a, o: 1, ...(v && { v }) };
+    // Copies: an app may edit its dataset, and must not change another one.
+    const emoji = { n: [...names[index]], u, a, o: 1, ...(v && { v: [...v] }) };
     emojis[category] = [...emojis[category], emoji];
   });
   return { ...data, emojis };

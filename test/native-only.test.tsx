@@ -62,6 +62,43 @@ describe('withNativeOnly', () => {
     expect(withNativeOnly(german, 'de').emojis).toEqual(german.emojis);
   });
 
+  // The generated names and tones are copied: an app may edit its dataset.
+  it.each<[string, () => typeof en]>([
+    ['of another dataset', () => withNativeOnly({ ...en })],
+    ['of another locale', () => withNativeOnly(en, 'de')],
+    ['of a locale without names', () => withNativeOnly(en, 'xx' as 'en')],
+    ['made later', () => withNativeOnly({ ...en })],
+  ])('changes no emoji %s', (when, make) => {
+    const added = (data: typeof en) =>
+      Object.values(data.emojis)
+        .flat()
+        .filter((emoji) => emoji && 'o' in emoji) as Array<{
+        n: string[];
+        u: string;
+        v?: string[];
+      }>;
+    const edited = withNativeOnly({ ...en });
+    const before = when === 'made later' ? undefined : make();
+    const expected = JSON.stringify(added(before ?? extended));
+    for (const emoji of added(edited)) {
+      emoji.n.unshift('my alias');
+      emoji.v?.push('my tone');
+    }
+    const other = before ?? make();
+    expect(added(edited).some((emoji) => emoji.v)).toBe(true);
+    expect(JSON.stringify(added(other))).toBe(expected);
+    expect(searchEmojis('my alias', { emojiData: other })).toEqual([]);
+    expect(searchEmojis('my alias', { emojiData: edited })).not.toEqual([]);
+  });
+
+  it('returns the same object for each dataset and locale', () => {
+    const own = { ...en };
+    const mine = withNativeOnly(own);
+    expect(withNativeOnly(own)).toBe(mine);
+    expect(withNativeOnly(own, 'de')).not.toBe(mine);
+    expect(withNativeOnly(own, 'de')).toBe(withNativeOnly(own, 'de'));
+  });
+
   it.each<[string, Partial<Props>, boolean]>([
     ['native', {}, true],
     ['apple', { emojiStyle: EmojiStyle.APPLE }, false],
