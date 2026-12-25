@@ -156,3 +156,64 @@ Its tone-location fallback still moves the control between Search and Preview
 when one is hidden. `skinTonesDisabled` also preserves its legacy suppression
 of grid variation affordances. These compatibility rules belong to the
 assembled picker and do not add secondary visibility switches to primitives.
+
+## Experimental: `:query` autocomplete
+
+`useEmojiAutocomplete` holds the state of autocomplete in an editor you own.
+The editor keeps focus and you draw the list. It needs no `Root`.
+
+```tsx check
+import * as React from 'react';
+import { useEmojiAutocomplete } from 'emoji-picker-react/primitives';
+import { searchEmojis } from 'emoji-picker-react/data';
+
+export function Composer() {
+  const [text, setText] = React.useState('');
+  const { state, update, move, onKeyDown } = useEmojiAutocomplete({
+    search: (query) =>
+      searchEmojis(query, { order: 'relevance' }).slice(0, 8),
+    onAccept: (item, length) =>
+      setText((value) => value.slice(0, -length) + item.emoji),
+  });
+  return (
+    <>
+      <textarea
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+          update(event.target.value.slice(0, event.target.selectionStart));
+        }}
+        onSelect={(event) => {
+          const { value, selectionStart } = event.currentTarget;
+          move(value.slice(0, selectionStart));
+        }}
+        onKeyDown={(event) => onKeyDown(event.nativeEvent)}
+      />
+      <ul>
+        {state?.items.map((item, index) => (
+          <li key={item.unified} aria-selected={index === state.activeIndex}>
+            {item.emoji} {item.name}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+
+Call `update` only when the user types or deletes: it is the only call that
+opens the list. Call `move` when the caret moves or text changes another way
+(paste, undo, drop). `findEmojiQuery(textBeforeCaret)` is the trigger rule on
+its own.
+
+It does not do these; your editor must:
+
+- insert the emoji: the example appends at the end of the text, a real editor
+  replaces the `length` characters before the caret;
+- find the caret's position on screen, or draw and place the list;
+- set the ARIA attributes on the editor, or announce the number of matches;
+- report IME composition, selections or code blocks: pass `null` for them;
+- close on blur.
+
+The trigger rule is fixed: a colon that starts a word, two characters before it
+opens, at most three words. It has no option.
