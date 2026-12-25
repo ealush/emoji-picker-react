@@ -76,7 +76,8 @@ paste never do.
   demo moves the caret behind the restored query, so typing keeps it.
 - Escape closes the list for that colon; a new colon opens it again. Two
   digits after a colon (`:30`) are a query, so Enter picks instead of sending.
-- Every emoji cell of the picker is a Tab stop; Escape leaves it.
+- The picker's emoji grid is one Tab stop: arrows move inside it. Tab moves on,
+  out of the popover, which closes it; Escape closes it too.
 - Hebrew is not a packaged locale. `scripts/build-he-data.mjs` writes CLDR's
   Hebrew names only; they are fetched when Hebrew is chosen (38 kB gzipped)
   and merged at runtime with the English names already in the bundle, read

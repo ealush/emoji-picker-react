@@ -220,6 +220,33 @@ test('L4: tabbing out of an open picker closes it', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 
+test('the emoji grid is one Tab stop: arrows move in it, Tab leaves', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Add emoji to message' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('textbox')).toBeFocused();
+  const grid = dialog.getByRole('grid');
+  await expect(grid.locator('[tabindex="0"]')).toHaveCount(1);
+  // Down to the category tabs, then into the grid.
+  await page.keyboard.press('ArrowDown');
+  await expect(
+    dialog.locator('[data-epr-part="category-tab"]').first(),
+  ).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  const stop = grid.locator('[tabindex="0"]');
+  await expect(stop).toBeFocused();
+  const first = await stop.getAttribute('aria-label');
+  await page.keyboard.press('ArrowRight');
+  await expect(stop).toBeFocused();
+  await expect(stop).not.toHaveAttribute('aria-label', first!);
+  await page.keyboard.press('Tab');
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: 'Send', exact: true }),
+  ).toBeFocused();
+});
+
 test('L5: the chosen skin tone is remembered', async ({ page }) => {
   const open = () =>
     page.getByRole('button', { name: 'Add emoji to message' }).click();
