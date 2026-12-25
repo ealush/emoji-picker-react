@@ -22,7 +22,7 @@ Exports (generated from the entry sources):
 - `emoji-picker-react`: default `EmojiPicker`; values `Categories`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
 - `emoji-picker-react/cdn`: default `EmojiPicker`; values `Categories`, `cdnEmojiData`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataLocale`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
 - `emoji-picker-react/primitives`: values `Categories`, `CategoryNav`, `darkPickerTokens`, `defaultPickerTokens`, `EmojiStyle`, `Empty`, `lightPickerTokens`, `List`, `LoadError`, `Loading`, `Panel`, `Preview`, `Reactions`, `Root`, `Search`, `SearchInput`, `SkinTone`, `SkinTonePickerLocation`, `SkinTones`, `structuralPickerTokens`, `SuggestionMode`, `Theme`, `useActiveEmoji`, `useCategoryNavigation`, `useEmojiDataState`, `usePickerMode`, `useSearchActions`, `useSearchState`, `useSkinTone`, `Viewport`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CategoryNavProps`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataState`, `EmojiRenderProps`, `EmojiStyleValue`, `EmptyProps`, `ListComponents`, `ListEmoji`, `ListProps`, `LoadErrorProps`, `LoadingProps`, `OnEmojiClickApi`, `PanelProps`, `PickerAppearanceProps`, `PickerComponents`, `PickerCompositionProps`, `PickerLabels`, `PreviewConfig`, `PreviewProps`, `ReactionsProps`, `RootBehaviorProps`, `RootProps`, `SearchInputComponent`, `SearchInputElement`, `SearchInputProps`, `SearchProps`, `SearchState`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinToneProps`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`, `ViewportProps`.
-- `emoji-picker-react/data`: values `getEmojiByUnified`, `searchEmojis`; types `EmojiData`, `EmojiDataOptions`, `EmojiInfo`.
+- `emoji-picker-react/data`: values `getEmojiByUnified`, `searchEmojis`; types `EmojiData`, `EmojiDataOptions`, `EmojiInfo`, `SearchOptions`.
 - `emoji-picker-react/data/emojis-<locale>`: default export, an `EmojiData` dataset (bn, da, de, en, en-gb, es, es-mx, et, fi, fr, hi, hu, it, ja, ko, lt, ms, nb, nl, pl, pt, ru, sv, th, uk, vi, zh, zh-hant).
 
 Quick reference:
@@ -1490,6 +1490,35 @@ function App() {
 }
 ```
 
+Search matches the names in the dataset in use, in every entry and in `searchEmojis`: with `emojiData={de}`, `Feuer` finds 🔥 and `fire` does not. To search English as well, add the English names to the dataset. Put them first, because the last name is the one shown, and build the dataset once, outside your components:
+
+```tsx check
+import type { EmojiData } from 'emoji-picker-react';
+import de from 'emoji-picker-react/data/emojis-de';
+import en from 'emoji-picker-react/data/emojis-en';
+
+const english = new Map(
+  Object.values(en.emojis)
+    .flat()
+    .map((emoji) => [emoji.u, emoji.n]),
+);
+
+export const germanAndEnglish = {
+  ...de,
+  emojis: Object.fromEntries(
+    Object.entries(de.emojis).map(([group, list]) => [
+      group,
+      list.map((emoji) => ({
+        ...emoji,
+        n: [...(english.get(emoji.u) ?? []), ...emoji.n],
+      })),
+    ]),
+  ),
+} as EmojiData;
+```
+
+This bundles both datasets, and a query then matches names in either language at once.
+
 To defer the additional locale to a separate chunk, pass a loader instead. The default entry still eagerly registers English; the picker shows its loading state until the selected locale resolves:
 
 ```tsx check
@@ -1519,7 +1548,15 @@ To avoid eager English registration, use only the primitives entry for the picke
 ```tsx check
 import * as React from 'react';
 import {
-  Root, Search, CategoryNav, Viewport, List, Empty, Loading, LoadError, Preview,
+  Root,
+  Search,
+  CategoryNav,
+  Viewport,
+  List,
+  Empty,
+  Loading,
+  LoadError,
+  Preview,
 } from 'emoji-picker-react/primitives';
 
 const loadSpanish = () => import('emoji-picker-react/data/emojis-es');
@@ -1827,7 +1864,7 @@ While a search is active, the results are one list ranked by relevance, under th
 
 When nothing matches a query of several words as a phrase, the results match every word of it, custom emojis included. Each word is ranked as above; the word that matches worst decides, then all of them together. So `fire truck` lists 🚒 before 🧑‍🚒 (whose keyword is "firetruck"), and `happy face` lists the unhappy faces last.
 
-Among equally good matches, more used emojis come first, so `heart` lists ❤️ before 💘 and 😍. The bundled datasets mark the 100 most used emojis with `p`: 1 for the top 10, 2 for the next 20, 3 for the rest. Usage comes from a snapshot of [emojitracker](https://emojitracker.com/) by Emojipedia, without flags and holiday emojis, whose use follows the news and the calendar. Emojis without `p` come after ranked ones; to rank emojis in your own dataset, set `p` the same way. The user's own suggestions and recents come before both: among equally good matches they lead, in their suggested order. Remaining ties keep the configured category order, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. `searchEmojis` from `emoji-picker-react/data` keeps dataset order.
+Among equally good matches, more used emojis come first, so `heart` lists ❤️ before 💘 and 😍. The bundled datasets mark the 100 most used emojis with `p`: 1 for the top 10, 2 for the next 20, 3 for the rest. Usage comes from a snapshot of [emojitracker](https://emojitracker.com/) by Emojipedia, without flags and holiday emojis, whose use follows the news and the calendar. Emojis without `p` come after ranked ones; to rank emojis in your own dataset, set `p` the same way. The user's own suggestions and recents come before both: among equally good matches they lead, in their suggested order. Remaining ties keep the configured category order, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. `searchEmojis` from `emoji-picker-react/data` keeps dataset order unless given `order: 'relevance'`, which lists matches as above.
 
 ## 4a. Keep focus in search
 
@@ -3425,9 +3462,14 @@ export function getEmojiByUnified(
   options?: EmojiDataOptions,
 ): EmojiInfo | undefined;
 
+export type SearchOptions = EmojiDataOptions &
+  Readonly<{
+    order?: 'dataset' | 'relevance';
+  }>;
+
 export function searchEmojis(
   query: string,
-  options?: EmojiDataOptions,
+  options?: SearchOptions,
 ): readonly EmojiInfo[];
 ```
 
@@ -3449,7 +3491,8 @@ No other data helpers are part of v5.
 - trims and case-folds the query using the same normalization/search index used by picker search;
 - a query of several words that no name contains as a phrase matches the emojis whose names contain every word, in any order ("happy face", "heart red");
 - empty normalized query returns `[]`;
-- preserves stable dataset order among matches (the picker ranks its visible results by relevance; see [result order](./API.md#result-order));
+- preserves stable dataset order among matches by default;
+- with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, suggested emojis, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
 - returns canonical/base EmojiInfo records;
 - when `emojiData` is provided, names/search operate on that dataset;
 - returns a fresh frozen result array whose `EmojiInfo` entries are the shared deeply frozen records.
@@ -3459,7 +3502,7 @@ No other data helpers are part of v5.
 It deliberately does not apply Root-specific display layers such as:
 - `emojiVersion`;
 - `hiddenEmojis`;
-- internal `unicodeToHide`;
+- internal `unicodeToHide` (relevance order does leave those out);
 - `customEmojis`;
 - category allowlists/order;
 - suggestion-mode state.

@@ -71,9 +71,14 @@ export function getEmojiByUnified(
   options?: EmojiDataOptions,
 ): EmojiInfo | undefined;
 
+export type SearchOptions = EmojiDataOptions &
+  Readonly<{
+    order?: 'dataset' | 'relevance';
+  }>;
+
 export function searchEmojis(
   query: string,
-  options?: EmojiDataOptions,
+  options?: SearchOptions,
 ): readonly EmojiInfo[];
 ```
 
@@ -95,7 +100,8 @@ No other data helpers are part of v5.
 - trims and case-folds the query using the same normalization/search index used by picker search;
 - a query of several words that no name contains as a phrase matches the emojis whose names contain every word, in any order ("happy face", "heart red");
 - empty normalized query returns `[]`;
-- preserves stable dataset order among matches (the picker ranks its visible results by relevance; see [result order](./API.md#result-order));
+- preserves stable dataset order among matches by default;
+- with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, suggested emojis, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
 - returns canonical/base EmojiInfo records;
 - when `emojiData` is provided, names/search operate on that dataset;
 - returns a fresh frozen result array whose `EmojiInfo` entries are the shared deeply frozen records.
@@ -105,7 +111,7 @@ No other data helpers are part of v5.
 It deliberately does not apply Root-specific display layers such as:
 - `emojiVersion`;
 - `hiddenEmojis`;
-- internal `unicodeToHide`;
+- internal `unicodeToHide` (relevance order does leave those out);
 - `customEmojis`;
 - category allowlists/order;
 - suggestion-mode state.

@@ -18,6 +18,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 // Requires network access for the scratch install and for publint/attw
 // when they are not already installed.
 import { compileFixture } from '../compileFixture.js';
+
+import { checkCapabilities } from './capabilities.js';
 import type { SpawnSyncOptions } from 'node:child_process';
 import { spawnSync } from 'node:child_process';
 import {
@@ -144,6 +146,8 @@ function main() {
   }
   sh('node', [join(scratch, 'consumer-check.cjs')], { cwd: scratch });
   sh('node', [join(scratch, 'consumer-check.mjs')], { cwd: scratch });
+
+  checkCapabilities(scratch);
 
   // Package-shape validators on the tarball itself.
   sh('npx', ['-y', 'publint', tarball], { cwd: scratch });
