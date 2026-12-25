@@ -368,8 +368,9 @@ export type PickerConfigInternal = {
   /**
    * Emit the picker's CSS inside this cascade layer (e.g. "epr"), for
    * layered CSS frameworks such as Tailwind v4 whose utilities cannot
-   * beat unlayered CSS. Declare the layer first in your CSS:
-   * `@layer epr, theme, base, components, utilities;`. Default: unlayered.
+   * beat unlayered CSS. Declare its place in your CSS, after the reset and
+   * before the utilities: `@layer theme, base, epr, components, utilities;`.
+   * Default: unlayered.
    */
   cssLayer?: string;
   /**

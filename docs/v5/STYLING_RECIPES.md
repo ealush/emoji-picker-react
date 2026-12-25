@@ -162,11 +162,11 @@ Parts also take their own module class directly: `<Picker.List className={styles
 
 ## Tailwind CSS (v4)
 
-Tailwind utilities live in cascade layers and cannot beat unlayered CSS, so opt the picker into a layer declared *before* Tailwind's:
+Tailwind utilities live in cascade layers and cannot beat unlayered CSS, so opt the picker into a layer and place it after `base`, where Tailwind's reset lives, and before `utilities`:
 
 ```css
 /* app.css */
-@layer epr, theme, base, components, utilities;
+@layer theme, base, epr, components, utilities;
 @import 'tailwindcss';
 ```
 
@@ -473,4 +473,4 @@ The complete, browser-tested version is [`stories/v5/MuiComposition.tsx`](../../
 - **Don't touch structure:** viewport overflow, cell width/height, category positioning, `display: contents`. Change `--epr-emoji-size`, `--epr-emoji-padding`, `columns` and the other size variables instead.
 - **Give a bare Root a height** (`style`, a class, or `width`/`height` on `EmojiPicker`); otherwise every emoji renders at once and development builds warn.
 - **Use `colorScheme`, not `theme`,** on anything wrapped by Emotion, styled-components or MUI `styled()`.
-- **Layered CSS:** with Tailwind v4 or any `@layer` setup, pass `cssLayer="epr"` and declare the layer first.
+- **Layered CSS:** with Tailwind v4 or any `@layer` setup, pass `cssLayer="epr"` and declare the layer order, with `epr` after your reset and before your overrides.

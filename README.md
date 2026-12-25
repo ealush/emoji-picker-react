@@ -171,7 +171,7 @@ How overrides work, so you never fight specificity:
 - **Design variables (`--epr-*`) always yield to your CSS.** Their defaults are emitted at zero specificity, so a single class wins in any load order.
 - **Parts are targetable** with stable `[data-epr-part="…"]` selectors: `root`, `panel`, `search`, `search-input`, `search-clear`, `skin-tone`, `skin-tone-button`, `category-nav`, `category-tab`, `viewport`, `list`, `category`, `category-label`, `category-content`, `emoji`, `variation-picker`, `preview`, `empty`, `loading`, `load-error`, `reactions`, `reaction`, `expand-reactions`. State is exposed as `[data-epr-active]` (hovered or focused emoji, active tab or tone), `[data-epr-highlighted]` (the keyboard highlight with `keepSearchFocus`), `[aria-selected="true"]` (current tab) and `[aria-pressed="true"]` (current tone). The full contract: [docs/v5/STYLING.md](docs/v5/STYLING.md).
 - **CSS ownership is explicit.** Library classes protect layout from ordinary element/universal resets. More specific rules and `!important` can still override geometry; preserve the [structural contract](docs/v5/STYLING.md).
-- **Layered frameworks:** with Tailwind v4 (or any `@layer`-based setup), pass `cssLayer="epr"` and declare the layer first — `@layer epr, theme, base, components, utilities;` — so utilities override the picker.
+- **Layered frameworks:** with Tailwind v4 (or any `@layer`-based setup), pass `cssLayer="epr"` and declare the layer order before your imports — `@layer theme, base, epr, components, utilities;` for Tailwind — so the picker sits after your reset and before your utilities.
 
 ### Theme the built-in look with CSS variables
 
@@ -262,7 +262,7 @@ It follows the page's light or dark `color-scheme`. Keep a visible focus style o
 
 ```css
 /* app.css */
-@layer epr, theme, base, components, utilities;
+@layer theme, base, epr, components, utilities;
 @import 'tailwindcss';
 ```
 

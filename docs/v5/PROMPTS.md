@@ -54,8 +54,9 @@ existing integration, callbacks and state ownership.
 Keep the default EmojiPicker and theme its built-in appearance using a scoped
 className and documented --epr-* variables. Use this application's existing
 styling solution and prefer colorScheme over theme. Keep light and dark text,
-backgrounds and focus indicators readable. For Tailwind v4, declare the epr
-layer before the application's layers and pass cssLayer="epr".
+backgrounds and focus indicators readable. For Tailwind v4, declare
+@layer theme, base, epr, components, utilities;
+before importing Tailwind and pass cssLayer="epr".
 
 Use documented size tokens or columns for sizing; preserve viewport overflow,
 virtualized cell positions and category geometry. Avoid hashed internal class

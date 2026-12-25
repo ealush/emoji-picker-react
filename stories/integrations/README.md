@@ -10,8 +10,8 @@ How the cascade works:
   Modules, Emotion, styled-components and MUI's `styled`/`sx` override them
   without specificity tricks;
 - Tailwind v4 (and anything else built on cascade layers) opts the picker
-  into a layer with `cssLayer="epr"` and declares it first:
-  `@layer epr, theme, base, components, utilities;` — utilities then win.
+  into a layer with `cssLayer="epr"` and places it after the reset and before
+  the utilities: `@layer theme, base, epr, components, utilities;`.
 
 Every integration is covered by the screenshot, axe and keyboard checks in
 `playwright/recipes.spec.ts`.

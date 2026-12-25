@@ -15,7 +15,7 @@ export default meta;
 
 // Utilities go straight onto the parts' className. Tokens use arbitrary
 // properties; nested parts use arbitrary variants. cssLayer="epr" puts the
-// picker's CSS in the `epr` layer, declared before Tailwind's (see
+// picker's CSS in the `epr` layer, placed before Tailwind's utilities (see
 // tailwind.css), so every utility wins without `!important`.
 export function TailwindCSS() {
   return (
