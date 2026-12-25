@@ -9,7 +9,7 @@ export function SizeSection() {
   return (
     <section id="size" className={styles.section}>
       <div className={styles.sectionContent}>
-        <h2 className={styles.sectionTitle}>Nothing left to download</h2>
+        <h2 className={styles.sectionTitle}>Bundle size</h2>
         <p className={styles.sectionText}>
           The emoji data ships inside the package, so the picker works offline
           and under a strict content security policy. If you would rather have a

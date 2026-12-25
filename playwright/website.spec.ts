@@ -497,7 +497,7 @@ for (const [scheme, width] of [
     await expect(
       page.getByRole('navigation', { name: 'Sections' }).getByRole('link'),
     ).toHaveText([
-      'Designs',
+      'Customization',
       'Playground',
       'Reactions',
       'Size',

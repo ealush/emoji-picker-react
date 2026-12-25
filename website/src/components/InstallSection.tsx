@@ -108,7 +108,7 @@ export function InstallSection() {
   return (
     <section id="install" className={styles.section}>
       <div className={styles.sectionContent}>
-        <h2 className={styles.sectionTitle}>Add it to your app</h2>
+        <h2 className={styles.sectionTitle}>Install</h2>
         <div className={styles.paths} role="group" aria-label="Ways to use it">
           {PATHS.map((each) => (
             <button

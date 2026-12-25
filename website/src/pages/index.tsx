@@ -97,7 +97,7 @@ export default function Home({ initialStats }: HomeProps) {
         <DesignsSection />
         <section id="playground" className={styles.section}>
           <div className={styles.sectionContent}>
-            <h2 className={styles.sectionTitle}>Try every option</h2>
+            <h2 className={styles.sectionTitle}>Playground</h2>
             <p className={styles.sectionText}>
               Change the props, or set the theme and copy the CSS it writes for
               you.
