@@ -185,6 +185,42 @@ export function rankMatches<T>(
   return list.map((entry) => entry[2]);
 }
 
+// Separators between characters are dropped: "-1" keeps its sign.
+const joined = (text: string) => text.replace(/(.)[\s_-]+/g, '$1');
+
+/**
+ * What to search for when a query found nothing: without the colons around it,
+ * underscores read as spaces. Empty for a text smiley (":D", ":-)"): that
+ * takes two characters in a row that are not punctuation, or +1 or -1.
+ */
+export function shortcodeQuery(normalized: string): string {
+  const text = normalized.replace(/^:|:$/g, '').replace(/_/g, ' ').trim();
+  return /^[+-]1$|[^\s!-/:-@[-`{-~]{2}/.test(text) ? text : '';
+}
+
+/** Whether one name is the query, spaces aside: "thumbsup", "thumbs up". */
+export function hasJoinedName(names: readonly string[], text: string): boolean {
+  const key = joined(text);
+  return names.some((name) => joined(name) === key);
+}
+
+/**
+ * The shortcode matches of a shortcodeQuery: the names that contain it, or
+ * else those that are it with the spaces left out.
+ */
+export function matchShortcode(
+  text: string,
+  options?: EmojiDataOptions,
+): readonly EmojiInfo[] {
+  if (!text) return EMPTY_RESULTS;
+  const found = matchRecords([text], options);
+  return found.length
+    ? found
+    : getPreparedCore(options?.emojiData).records.filter(({ names }) =>
+        hasJoinedName(names, text),
+      );
+}
+
 /**
  * Lookup by base or variation unified code.
  * Trims/lowercases input, returns the canonical base record or undefined.
@@ -251,9 +287,14 @@ export function searchEmojis(
   // the emojis that match every word of it.
   let found = matchRecords([normalized], options);
   if (!found.length) found = matchRecords(queryWords(normalized), options);
+  let searched = normalized;
+  if (!found.length) {
+    searched = shortcodeQuery(normalized);
+    found = matchShortcode(searched, options);
+  }
 
   if (options?.order === 'relevance') {
-    found = ranked(found, normalized, options.emojiData);
+    found = ranked(found, searched, options.emojiData);
   }
   return Object.freeze([...found]);
 }

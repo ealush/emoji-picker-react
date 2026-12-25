@@ -6,7 +6,14 @@ import {
 } from '../../config/useConfig';
 import { getPickerDataSnapshot } from '../../data-core/pickerData';
 import { normalizeQuery, withoutFe0f } from '../../data-core/prepare';
-import { matchesTerms, matchRecords, queryWords } from '../../data-core/search';
+import {
+  hasJoinedName,
+  matchesTerms,
+  matchRecords,
+  matchShortcode,
+  queryWords,
+  shortcodeQuery,
+} from '../../data-core/search';
 import {
   DataEmoji,
   DataEmojis,
@@ -42,6 +49,9 @@ export interface PickerDataContextValue {
    */
   queryFilterDict: (query: string) => FilterDict;
 }
+
+/** What to rank a match dictionary by, when it is not the query itself. */
+export const rankedBy = /* @__PURE__ */ new WeakMap<object, string>();
 
 const PickerDataContext =
   /* @__PURE__ */ React.createContext<PickerDataContextValue>({
@@ -117,6 +127,24 @@ export function PickerDataProvider({
       // As in searchEmojis: every word, when the phrase finds nothing. The
       // dataset and the custom emojis decide that together.
       if (!Object.keys(dict).length) collect(queryWords(normalized));
+      // Then as a shortcode, ranked by what it was read as.
+      const text = !Object.keys(dict).length && shortcodeQuery(normalized);
+      if (text) {
+        rankedBy.set(dict, text);
+        collect([text]);
+        if (!Object.keys(dict).length) {
+          for (const { unified } of matchShortcode(text, {
+            emojiData: genericEmojiData,
+          })) {
+            const emoji = data.allEmojisByUnified[unified];
+            if (emoji) dict[unified] = emoji;
+          }
+          for (const custom of allCustomEmojis) {
+            const names = emojiNames(custom).map((name) => name.toLowerCase());
+            if (hasJoinedName(names, text)) dict[custom[Keys.unified]] = custom;
+          }
+        }
+      }
       return dict;
     },
     [genericEmojiData, data.allEmojisByUnified, allCustomEmojis],
