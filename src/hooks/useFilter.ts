@@ -14,12 +14,22 @@ import { normalizeQuery } from '../data-core/prepare';
 import { DataEmoji } from '../dataUtils/DataTypes';
 import { emojiNames } from '../dataUtils/emojiUtils';
 
+import { searchAskedAt } from './useSearchResults';
+
 /**
  * Bound on cached per-query filter dicts per Root. Dicts are cheaply
  * rebuilt from the shared memoized core, so a long typing session keeps
  * only a recent window instead of growing without bound.
  */
 const MAX_FILTER_QUERIES = 50;
+
+/**
+ * Drawing many results is what makes typing stutter on a slow device, so only
+ * a narrow search is shown at once. A broad one, or clearing the search, waits
+ * for the typing to pause.
+ */
+const MAX_IMMEDIATE_RESULTS = 60;
+const BROAD_SEARCH_WAIT_MS = 100;
 
 function useSetFilterRef() {
   const filterRef = useFilterRef();
@@ -75,6 +85,7 @@ function hasOwnQuery(filter: FilterState, query: string): boolean {
 }
 
 function useApplySearch() {
+  const filterRef = useFilterRef();
   const [, setSearchTerm] = useSearchTermState();
   const PickerMainRef = usePickerMainRef();
   const registry = useNavigationRegistry();
@@ -96,15 +107,22 @@ function useApplySearch() {
     // the meantime (e.g. a category tab clicked right after clearing the
     // search) supersedes it instead of being yanked back to the top.
     const token = registry.currentGeneration();
+    searchAskedAt.set(filterRef, Date.now());
     requestAnimationFrame(() => {
       if (!mountedRef.current) {
         return;
       }
-      setSearchTerm(searchTerm).then(() => {
-        if (registry.isCurrent(token)) {
-          scrollTo(PickerMainRef.current, 0, () => registry.isCurrent(token));
-        }
-      });
+      const matches = filterRef.current?.[searchTerm];
+      const immediate =
+        !!searchTerm &&
+        Object.keys(matches ?? {}).length <= MAX_IMMEDIATE_RESULTS;
+      setSearchTerm(searchTerm, immediate ? 0 : BROAD_SEARCH_WAIT_MS).then(
+        () => {
+          if (registry.isCurrent(token)) {
+            scrollTo(PickerMainRef.current, 0, () => registry.isCurrent(token));
+          }
+        },
+      );
     });
   };
 }

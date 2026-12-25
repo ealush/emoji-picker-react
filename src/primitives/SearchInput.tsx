@@ -13,7 +13,7 @@ import { useCloseAllOpenToggles } from '../hooks/useCloseAllOpenToggles';
 import { useRegisterRegion } from '../hooks/useRegisterRegion';
 import { useEmojiDataState } from '../hooks/useResolvedEmojiData';
 import { useSearchInputController } from '../hooks/useSearchController';
-import { useVisibleSearchResultCount } from '../hooks/useSearchResults';
+import { useAnnouncedSearchResultCount } from '../hooks/useSearchResults';
 
 import {
   composeHandlers,
@@ -45,6 +45,24 @@ const combobox = {
   'aria-expanded': true,
 } as const;
 
+// Its own component, so announcing a count does not rerender the input.
+function ResultStatus() {
+  const resultCount = useAnnouncedSearchResultCount();
+  const labels = useLabels();
+  if (resultCount === null) return null;
+  return (
+    <span
+      className="epr-status-search-results"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      style={hiddenStatus}
+    >
+      {formatSearchResultsLabel(labels, resultCount)}
+    </span>
+  );
+}
+
 /** Native input, or a ref-forwarding design-system input. Root owns its value. */
 export const SearchInput = /* @__PURE__ */ React.forwardRef<
   HTMLInputElement,
@@ -54,11 +72,9 @@ export const SearchInput = /* @__PURE__ */ React.forwardRef<
   const inputRef = useSearchInputRef();
   const mergedRef = useMergedRefs(inputRef, ref);
   const closeToggles = useCloseAllOpenToggles();
-  const labels = useLabels();
   const label = useSearchLabelConfig();
   const placeholder = useSearchPlaceHolderConfig();
   const autoFocus = useAutoFocusSearchConfig();
-  const resultCount = useVisibleSearchResultCount();
   const { loading, error } = useEmojiDataState();
   const controller = useSearchInputController();
   const keepFocus = useKeepSearchFocusConfig();
@@ -106,17 +122,7 @@ export const SearchInput = /* @__PURE__ */ React.forwardRef<
           onCompositionEnd,
         )}
       />
-      {!loading && !error && resultCount !== null && (
-        <span
-          className="epr-status-search-results"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          style={hiddenStatus}
-        >
-          {formatSearchResultsLabel(labels, resultCount)}
-        </span>
-      )}
+      {!loading && !error && <ResultStatus />}
     </>
   );
 }) as SearchInputComponent;

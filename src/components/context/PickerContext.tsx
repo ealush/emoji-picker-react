@@ -92,7 +92,7 @@ const PickerServicesContext =
   });
 
 const SearchSliceContext = /* @__PURE__ */ React.createContext<{
-  searchTerm: [string, (term: string) => Promise<string>];
+  searchTerm: [string, (term: string, wait?: number) => Promise<string>];
   suggestedUpdateState: [number, (term: number) => void];
 }>({
   searchTerm: ['', () => new Promise<string>(() => undefined)],

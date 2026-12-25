@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 export function useDebouncedState<T>(
   initialValue: T,
   delay: number = 0,
-): [T, (value: T) => Promise<T>] {
+): [T, (value: T, wait?: number) => Promise<T>] {
   const [state, setState] = useState<T>(initialValue);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -19,7 +19,7 @@ export function useDebouncedState<T>(
     [],
   );
 
-  function debouncedSetState(value: T) {
+  function debouncedSetState(value: T, wait: number = delay) {
     return new Promise<T>((resolve) => {
       if (timer.current) {
         clearTimeout(timer.current);
@@ -28,7 +28,7 @@ export function useDebouncedState<T>(
       timer.current = setTimeout(() => {
         setState(value);
         resolve(value);
-      }, delay);
+      }, wait);
     });
   }
 

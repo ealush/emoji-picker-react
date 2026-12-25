@@ -66,7 +66,7 @@ function useEmitSearchChange(): (value: string) => void {
  * owns it. This makes an ignoring parent eventually show the prop rather
  * than leaving an optimistic value visible.
  *
- * The 500 ms quiet delay is independent of filtering's 100 ms debounce.
+ * The 500 ms quiet delay is independent of filtering's wait.
  * It lets ordinary typing bursts accumulate: intermediate keystrokes arrive
  * before it fires. See also pendingProposals below.
  */
