@@ -1,3 +1,9 @@
+## [5.4.3](https://github.com/ealush/emoji-picker-react/compare/5.4.2...5.4.3) (2026-12-25)
+
+### Bug Fixes
+
+* keep Enter waiting until the results for the typed text arrive ([#682](https://github.com/ealush/emoji-picker-react/issues/682)) ([7570ec5](https://github.com/ealush/emoji-picker-react/commit/7570ec5534179613d8fef9696e3749338cfb59a0))
+
 ## [5.4.2](https://github.com/ealush/emoji-picker-react/compare/5.4.1...5.4.2) (2026-12-25)
 
 ### Bug Fixes
