@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cx } from 'shipstyles/core';
 
 import { ClassNames } from '../../DomUtils/classNames';
+import { currentCell } from '../../DomUtils/selectors';
 import {
   commonInteractionStyles,
   commonStyles,
@@ -18,12 +19,14 @@ import { useListComponents } from './listComponents';
 
 type Props = Readonly<{
   categoryConfig: CategoryConfig;
-  children?: React.ReactNode;
+  children: React.ReactNode;
   hidden?: boolean;
   hiddenOnSearch?: boolean;
   height?: number;
   emojisPerRow?: number;
   emojiCount?: number;
+  /** Grid rows above this category, so rows keep their place in the grid. */
+  rowOffset?: number;
 }>;
 
 export function EmojiCategory({
@@ -34,12 +37,25 @@ export function EmojiCategory({
   height,
   emojisPerRow,
   emojiCount,
+  rowOffset = 0,
 }: Props) {
   const appearance = useDefaultAppearance();
   const categoryName = categoryNameFromCategoryConfig(categoryConfig);
   const categoryId = categoryIdFromCategoryConfig(categoryConfig);
   const { CategoryHeader } = useListComponents();
-  const hasCells = React.Children.count(children) > 0;
+  // One role="row" per visual row, as the grid pattern expects; unmeasured
+  // cells share the first one.
+  const rows: React.ReactElement<{
+    index: number;
+    unified: string;
+    style?: { top?: number };
+  }>[][] = [];
+  (children as (typeof rows)[number]).forEach((cell) => {
+    const row = Math.floor(cell.props.index / emojisPerRow!) || 0;
+    (rows[row] = rows[row] || []).push(cell);
+  });
+
+  const ref = React.useRef<HTMLDivElement>(null);
 
   return (
     <li
@@ -76,18 +92,99 @@ export function EmojiCategory({
       <div
         className={cx(styles.categoryContent)}
         style={{ height }}
-        // A row must own cells: while virtualization renders none, the
-        // container is presentational.
-        role={hasCells ? 'row' : 'none'}
+        ref={ref}
         data-epr-part="category-content"
         data-epr-emojis-per-row={emojisPerRow}
         data-epr-emoji-count={emojiCount}
       >
-        {children}
+        {rows.map((row, index) => (
+          // A row without a label is named from all of its cells, which
+          // VoiceOver then reads on focus moves (issue #624). A word joiner
+          // names it silently: the category name here could repeat on every
+          // move, and browsers ignore a blank label.
+          <div
+            key={index}
+            role="row"
+            aria-rowindex={rowOffset + index + 1}
+            aria-label={'\u2060'}
+            style={{ ...rowStyle, marginTop: row[0].props.style?.top }}
+          >
+            {row}
+          </div>
+        ))}
       </div>
+      <KeepCellFocus content={ref} rows={rows} />
     </li>
   );
 }
+
+// A cell that changes visual row (new column count, reordered recents) is
+// remounted under its new row. Removing a focused element sends focusout with
+// no next target, which a popover reads as focus leaving it. So before React
+// commits, focus waits on the category, inside the picker, and returns to the
+// same emoji afterwards. A class: hooks have no "before the commit".
+class KeepCellFocus extends React.Component<KeptRows> {
+  getSnapshotBeforeUpdate(previous: KeptRows) {
+    const content = this.props.content.current!;
+    const cell = content.querySelector<HTMLElement>('[data-epr-unified]:focus');
+    if (!cell) return null;
+    // Compared by row number in the data: the mounted rows start further
+    // down than that once the grid has scrolled.
+    const unified = cell.dataset.eprUnified;
+    if (rowOf(this.props.rows, unified) === rowOf(previous.rows, unified))
+      return null;
+    const position = gridCells(content).indexOf(cell);
+    content.tabIndex = -1;
+    content.focus({ preventScroll: true });
+    return { cell, position };
+  }
+
+  componentDidUpdate(_: unknown, __: unknown, kept: KeptCell | null) {
+    const content = this.props.content.current!;
+    // Never take focus back from wherever it has moved since.
+    if (!kept || !content.matches(':focus')) return;
+    let next = currentCell(content, kept.cell);
+    if (!next) {
+      // Hidden or gone: the cell now in its place, so arrows keep working.
+      const near = gridCells(content);
+      next =
+        near[Math.min(kept.position, near.length - 1)] ??
+        gridCells(content.closest('[role="grid"]')!)[0];
+    }
+    if (next) {
+      next.focus({ preventScroll: true });
+      content.removeAttribute('tabindex');
+    }
+  }
+
+  render() {
+    return null;
+  }
+}
+
+type KeptRows = {
+  content: React.RefObject<HTMLDivElement | null>;
+  rows: { props: { unified: string } }[][];
+};
+
+type KeptCell = { cell: HTMLElement; position: number };
+
+// `rows` is sparse: unmounted rows are holes, which findIndex visits.
+const rowOf = (rows: KeptRows['rows'], unified?: string) =>
+  rows.findIndex((row) => row?.some((each) => each.props.unified === unified));
+
+const gridCells = (container: Element) =>
+  Array.from(container.querySelectorAll<HTMLElement>('[role="gridcell"]'));
+
+// A box over its visual row, so assistive technology and host styles see the
+// row where it is. It stays static (inline, so a host rule cannot position
+// it): cells keep the content box as their containing block and coordinates.
+const rowStyle: React.CSSProperties = {
+  gridArea: '1 / 1 / 2 / -1',
+  alignSelf: 'start',
+  position: 'static',
+  height: 'var(--epr-emoji-fullsize)',
+};
 
 const styles = /* @__PURE__ */ (() =>
   stylesheet.create({

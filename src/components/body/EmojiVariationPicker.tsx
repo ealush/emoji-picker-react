@@ -8,6 +8,7 @@ import { getActiveElement } from '../../DomUtils/getActiveElement';
 import {
   allUnifiedFromEmojiElement,
   buttonFromTarget,
+  currentCell,
   elementHeight,
   emojiTrueOffsetTop,
   emojiTruOffsetLeft,
@@ -101,10 +102,11 @@ export function EmojiVariationPicker() {
         ) ?? null,
       );
     }
+    const category = anchor.closest(`.${ClassNames.category}`);
     return () => {
       const active = getActiveElement();
       if (!active || active === document.body || active.shadowRoot) {
-        anchor.focus({ preventScroll: true });
+        currentCell(category, anchor)?.focus({ preventScroll: true });
       }
     };
   }, [VariationPickerRef, visible, AnchoredEmojiRef]);

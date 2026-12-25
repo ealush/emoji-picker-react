@@ -2911,6 +2911,18 @@ Part names are public API: renaming or removing one is a breaking change.
 
 A part is not automatically a composition primitive. `category-content` and `variation-picker` are internal managed structures with stable styling hooks. Panel and Reactions are exported primitives with those same-named part selectors; see [PRIMITIVES.md](./PRIMITIVES.md#parts-and-replacements).
 
+### Emoji cells sit in rows
+
+Since the release after 5.5.0, the grid has one element per visual row, so screen readers can tell rows apart:
+
+`category-content` > row (`role="row"`) > `emoji`
+
+The row elements have no part name; they are internal.
+
+- Select cells with `[data-epr-part="emoji"]`. Child and position selectors on cells (`category-content > button`, `:nth-child()`, `:first-child`) are not a contract: cells are no longer direct children, and positions count within a row.
+- Do not give every `div` inside the picker `transform`, `filter`, `contain`, `will-change: transform` or `position: relative !important`. On a row, each of these moves its emojis down, out of place.
+- When the column count or the order changes, a cell that moves to another row is a new element. Do not rely on a class or listener you added to a cell node; style by part and attributes, or use a [custom cell](#6-emoji-item-boundary).
+
 ### Library data attributes
 
 Beyond `data-epr-part`, the library emits a small set of value-carrying data attributes. All of them live in the reserved `data-epr-*` namespace so they can never collide with consumer `data-*` props:

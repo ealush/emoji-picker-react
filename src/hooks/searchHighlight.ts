@@ -16,6 +16,7 @@ import type {
 } from '../DomUtils/keyboardNavigation';
 import type {
   allUnifiedFromEmojiElement,
+  currentCell,
   firstVisibleEmoji,
   NullableElement,
 } from '../DomUtils/selectors';
@@ -49,6 +50,7 @@ export type SearchHighlightHost = [
   getRegionInDirection: typeof getRegionInDirection,
   idRef: typeof idRef,
   focusFirstEmoji: typeof focusFirstEmoji,
+  currentCell: typeof currentCell,
 ];
 
 export type SearchHighlight = ReturnType<typeof createSearchHighlight>;
@@ -67,8 +69,30 @@ export function createSearchHighlight(
     getRegionInDirection,
     idRef,
     focusFirstEmoji,
+    currentCell,
   ]: SearchHighlightHost
 ) {
+  // A removed cell was either virtualized away, which clears the input's
+  // reference, or remounted in another row, where the highlight follows it.
+  function watchUnmount(emoji: NullableElement) {
+    const field = input.current;
+    if (!field) return;
+    unmountWatchers.get(field)?.disconnect();
+    if (!body.current || !emoji || typeof MutationObserver === 'undefined')
+      return;
+    const category = emoji.closest('[data-epr-part="category"]');
+    const watcher = new MutationObserver(() => {
+      if (emoji.isConnected) return;
+      watcher.disconnect();
+      if (field.getAttribute(ACTIVE_DESCENDANT) !== emoji.id) return;
+      const next = currentCell(category, emoji as HTMLElement);
+      if (next) highlight(next);
+      else field.setAttribute(ACTIVE_DESCENDANT, '');
+    });
+    watcher.observe(body.current, { childList: true, subtree: true });
+    unmountWatchers.set(field, watcher);
+  }
+
   // The input's active descendant marks a highlight as wanted, even while
   // its cell is unmounted. Escape and blur remove it and cancel a pending
   // move; new results keep it and move it to the first result.
@@ -108,7 +132,7 @@ export function createSearchHighlight(
     // Combobox with a grid popup (ARIA 1.2): the input names the
     // highlighted cell. Ids are assigned lazily.
     idRef(input.current, ACTIVE_DESCENDANT, emoji);
-    watchUnmount(body.current, input.current, emoji);
+    watchUnmount(emoji);
     return before;
   };
 
@@ -183,23 +207,4 @@ export function createSearchHighlight(
 
 function highlightedEmoji(body: NullableElement): NullableElement {
   return body?.querySelector<HTMLElement>(`[${HIGHLIGHTED}]`) ?? null;
-}
-
-// Clears the input's reference once virtualization removes the cell.
-function watchUnmount(
-  body: NullableElement,
-  input: NullableElement,
-  emoji: NullableElement,
-) {
-  if (!input) return;
-  unmountWatchers.get(input)?.disconnect();
-  if (!body || !emoji || typeof MutationObserver === 'undefined') return;
-  const watcher = new MutationObserver(() => {
-    if (emoji.isConnected) return;
-    watcher.disconnect();
-    if (input.getAttribute(ACTIVE_DESCENDANT) === emoji.id)
-      input.setAttribute(ACTIVE_DESCENDANT, '');
-  });
-  watcher.observe(body, { childList: true, subtree: true });
-  unmountWatchers.set(input, watcher);
 }
