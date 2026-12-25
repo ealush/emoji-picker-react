@@ -219,14 +219,6 @@ export function useKeyboardNavigation() {
   // the input (the tones, when they sit in Search). Up/Down leave for the
   // part above or below it.
   const leaveSearch = (event: KeyboardEvent, key: string) => {
-    // The grid still shows an earlier query: its cells are about to be
-    // replaced, and focus on one would fall to <body>. Wait for the results.
-    if (event.key === 'ArrowDown' && !settled()) {
-      event.preventDefault();
-      pendingPick.current = displayed;
-      pendingClick.current = false;
-      return;
-    }
     const sideways = key === 'ArrowLeft' || key === 'ArrowRight';
     if (sideways && !caretAtEdge(SearchInputRef.current, key === 'ArrowRight'))
       return;
@@ -234,7 +226,22 @@ export function useKeyboardNavigation() {
       event.preventDefault();
       setIsOpen(true);
       focusSkinTonePicker();
-    } else if (leave('search', event.key)) event.preventDefault();
+    } else if (
+      leave(
+        'search',
+        event.key,
+        settled()
+          ? undefined
+          : { searching: !!normalizeQuery(displayed), enterGrid: awaitResults },
+      )
+    )
+      event.preventDefault();
+  };
+  // The grid still shows an earlier query: its cells are about to be
+  // replaced, and focus on one would fall to <body>. Wait for the results.
+  const awaitResults = () => {
+    pendingPick.current = displayed;
+    pendingClick.current = false;
   };
   // keepSearchFocus: arrows move a highlight instead of focus. Until its
   // code has loaded they stay in the input; if it failed to load (null),
@@ -647,13 +654,25 @@ function useLeaveRegion() {
   const PickerMainRef = usePickerMainRef();
   const focusRegion = useFocusRegion();
   const isSearchMode = useIsSearchMode();
-  return (from: NavigationRegionKind, key: string): boolean => {
+  return (
+    from: NavigationRegionKind,
+    key: string,
+    // While the results lag behind the input: whether its text is a search,
+    // and what to do instead of entering the grid.
+    pending?: { searching: boolean; enterGrid: () => void },
+  ): boolean => {
     const focused = getActiveElement();
     const region = getRegionInDirection(registry, PickerMainRef.current, from, {
       key,
       focused,
-      prefer: isSearchMode ? FACING[from] : undefined,
+      prefer: (pending ? pending.searching : isSearchMode)
+        ? FACING[from]
+        : undefined,
     });
+    if (pending && region?.kind === 'grid') {
+      pending.enterGrid();
+      return true;
+    }
     // Entry lands next to where focus was; from the search input the grid
     // starts at the first result instead, so the best match comes first.
     return focusRegion(

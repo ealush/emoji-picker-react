@@ -236,3 +236,81 @@ describe.each(['ArrowDown', 'Enter'])('in the frame after a held %s', (key) => {
     expect(document.activeElement).toBe(input);
   });
 });
+
+// The same wait for the other arrows that lead into the grid, which depends on
+// where the host put it.
+describe.each([
+  ['ArrowUp', ['grid', 'search']],
+  ['ArrowRight', ['search', 'grid']],
+])('%s into the grid before results land', (key, order) => {
+  const parts: Record<string, React.ReactNode> = {
+    search: <Picker.Search key="search" />,
+    grid: (
+      <Picker.Viewport key="grid">
+        <Picker.List />
+      </Picker.Viewport>
+    ),
+  };
+
+  it('focuses the first result of the new query', async () => {
+    const { onClick } = await typeAhead((onEmojiClick) => (
+      <Picker.Root emojiData={data} onEmojiClick={onEmojiClick}>
+        {order.map((part) => parts[part])}
+      </Picker.Root>
+    ));
+    press(key);
+    await settle();
+    expect(document.activeElement).toBe(
+      screen.getByRole('gridcell', { name: 'grinning face' }),
+    );
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe('ArrowDown before the results, by what lies below the input', () => {
+  const type = async (picker: React.ReactElement, ...queries: string[]) => {
+    render(picker);
+    await settle();
+    const input = screen.getByRole('textbox');
+    act(() => input.focus());
+    for (const [index, value] of queries.entries()) {
+      if (index) await settle();
+      fireEvent.change(input, { target: { value } });
+    }
+    return input;
+  };
+  const gridAboveSearch = (
+    <Picker.Root emojiData={data}>
+      <Picker.Viewport>
+        <Picker.List />
+      </Picker.Viewport>
+      <Picker.Search />
+      <Picker.CategoryNav />
+    </Picker.Root>
+  );
+
+  it.each([[['grin']], [['cat', 'grin']]])(
+    'goes to the category tabs at once when they are below it: %j',
+    async (queries) => {
+      await type(gridAboveSearch, ...queries);
+      press('ArrowDown');
+      // The frame that focus takes, well inside the search debounce.
+      await act(() => vi.advanceTimersByTimeAsync(40));
+      expect(document.activeElement).toHaveAttribute('role', 'tab');
+      const tab = document.activeElement;
+      await settle();
+      expect(document.activeElement).toBe(tab);
+    },
+  );
+
+  it('waits for the results of a first search, past the tabs between', async () => {
+    const input = await type(<EmojiPicker emojiData={data} />, 'grin');
+    press('ArrowDown');
+    await act(() => vi.advanceTimersByTimeAsync(40));
+    expect(document.activeElement).toBe(input);
+    await settle();
+    expect(document.activeElement).toBe(
+      screen.getByRole('gridcell', { name: 'grinning face' }),
+    );
+  });
+});
