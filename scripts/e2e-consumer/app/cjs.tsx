@@ -18,17 +18,32 @@ const frenchData = 'default' in french ? french.default : french;
 
 function App() {
   const { picked, onPick } = useSelectionLog();
+  const [open, setOpen] = React.useState(true);
+  // The retention spec closes the picker and moves focus to another field.
+  const retention = window.location.hash === '#retention';
   return (
     <Shell
       title="CommonJS require() consumer"
       detail="require('emoji-picker-react') and require('emoji-picker-react/data/emojis-fr'), bundled for the browser."
       picked={picked}
     >
-      <EmojiPicker
-        nonce={nonceFromDocument()}
-        emojiData={frenchData}
-        onEmojiClick={onPick}
-      />
+      {retention && (
+        <>
+          <button id="close-picker" onClick={() => setOpen(false)}>
+            Close picker
+          </button>
+          {/* react-dom keeps the last focused text field until another one
+              takes focus. */}
+          <input id="host-field" aria-label="Host field" onChange={() => {}} />
+        </>
+      )}
+      {open && (
+        <EmojiPicker
+          nonce={nonceFromDocument()}
+          emojiData={frenchData}
+          onEmojiClick={onPick}
+        />
+      )}
     </Shell>
   );
 }

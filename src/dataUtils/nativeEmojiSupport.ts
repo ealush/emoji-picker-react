@@ -72,7 +72,7 @@ export function detectNativeEmojiSupport(
   if (cached) {
     return cached;
   }
-  const result = probe(fontFamily, ownerDocument);
+  const result = PROBE[0](fontFamily, ownerDocument);
   // Bound retained font caches even when an application switches themes
   // through many dynamically named families. Mounted Roots retain theirs.
   if (fonts.size >= 16) fonts.clear();
@@ -129,6 +129,11 @@ export function nativeSupportSnapshot(
 export function __resetNativeEmojiSupportForTest(): void {
   cache = new WeakMap();
 }
+
+// The cache outlives every picker, so what it holds must not close over a
+// caller's scope. Calling through an array keeps minifiers from folding the
+// probe, and with it the caller, into one another.
+const PROBE = [probe];
 
 function probe(
   fontFamily: string,
