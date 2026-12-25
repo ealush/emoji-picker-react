@@ -1,3 +1,9 @@
+## [5.6.0](https://github.com/ealush/emoji-picker-react/compare/5.5.0...5.6.0) (2026-12-25)
+
+### Features
+
+* **a11y:** expose one silent grid row per visual row ([#664](https://github.com/ealush/emoji-picker-react/issues/664)) ([30f6fec](https://github.com/ealush/emoji-picker-react/commit/30f6fec2d85d199abb4e234ec48eea9eb72f47d4))
+
 ## [5.5.0](https://github.com/ealush/emoji-picker-react/compare/5.4.3...5.5.0) (2026-12-25)
 
 ### Features
