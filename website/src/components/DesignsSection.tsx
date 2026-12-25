@@ -249,7 +249,6 @@ export function DesignsGallery() {
                 decoding="async"
               />
               <span className={styles.cardTitle}>{design.title}</span>
-              <span className={styles.cardKind}>{design.kind}</span>
             </button>
           ))}
         </div>
@@ -315,7 +314,7 @@ export function DesignsSection() {
         </WhenVisible>
         <p className={home.sectionText}>
           <a href={`${BASE}/designs/`}>
-            All {DESIGNS.length} designs, each with its own page
+            All {DESIGNS.length} examples, each with its own page
           </a>
         </p>
       </div>
