@@ -241,6 +241,7 @@ export function basePickerConfig(): PickerConfigInternal {
   return {
     autoFocusSearch: true,
     keepSearchFocus: false,
+    searchOrder: 'relevance',
     categories: baseCategoriesConfig(),
     className: '',
     customEmojis: [],
@@ -301,6 +302,12 @@ export type PickerConfigInternal = {
    * emoji. Default: arrows move focus into the grid.
    */
   keepSearchFocus: boolean;
+  /**
+   * Order of the search results. 'relevance' puts the best match first.
+   * 'configured' keeps your order: `suggestedEmojis` (or recents), then the
+   * categories as configured, each in its dataset's order.
+   */
+  searchOrder: 'relevance' | 'configured';
   /**
    * Turns off skin-tone variations in the grid: no long press, no Space
    * menu, no variation marker. The active skin tone still applies.
