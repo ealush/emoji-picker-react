@@ -1919,3 +1919,52 @@ test('keepSearchFocus: the highlight survives a resize', async ({ page }) => {
     (await highlighted.getAttribute('id'))!,
   );
 });
+
+// aria-rowindex against the screen: rows of the sections above, plus the
+// row's own place in its section.
+test('grid row numbers match the visual rows when scrolled, searched and narrowed', async ({
+  page,
+}) => {
+  await page.goto(story('picker-overview--default'));
+  await page.getByRole('gridcell').first().waitFor();
+  const wrong = () =>
+    page.locator('[role="grid"]').evaluate((grid) => {
+      const size =
+        grid.querySelector<HTMLElement>('[role="gridcell"]')!.offsetHeight;
+      let above = 0;
+      let rows = 0;
+      const bad: string[] = [];
+      for (const content of grid.querySelectorAll<HTMLElement>(
+        '[data-epr-part="category-content"]',
+      )) {
+        const top = content.getBoundingClientRect().top;
+        for (const row of content.querySelectorAll('[role="row"]')) {
+          const cell = row.querySelector('[role="gridcell"]')!;
+          const place = (cell.getBoundingClientRect().top - top) / size;
+          const expected = above + Math.round(place) + 1;
+          const actual = Number(row.getAttribute('aria-rowindex'));
+          if (actual !== expected) bad.push(`${actual} for ${expected}`);
+          rows++;
+        }
+        above += Math.round(content.offsetHeight / size);
+      }
+      return rows ? bad : ['no rows'];
+    });
+  const scroll = (fraction: number) =>
+    page.locator('.epr-body').evaluate((body, part) => {
+      body.scrollTop = (body.scrollHeight - body.clientHeight) * part;
+    }, fraction);
+
+  await expect.poll(wrong).toEqual([]);
+  await scroll(0.6);
+  await expect.poll(wrong).toEqual([]);
+  await page.locator('input').first().fill('a');
+  await expect.poll(wrong).toEqual([]);
+  await page.locator('input').first().fill('');
+  await scroll(0.3);
+  await expect.poll(wrong).toEqual([]);
+  await page
+    .locator('.epr-main')
+    .evaluate((main) => (main.style.width = '262px'));
+  await expect.poll(wrong).toEqual([]);
+});
