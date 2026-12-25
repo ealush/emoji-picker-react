@@ -5,6 +5,9 @@ export function createActiveEmojiStore() {
   let value: ActiveEmojiState = null;
   const readers = new Set<() => void>();
   const cells = new Map<string, Set<() => void>>();
+  const notify = (unified?: string) => {
+    if (unified) cells.get(unified)?.forEach((read) => read());
+  };
   return {
     get: () => value,
     set(
@@ -13,16 +16,19 @@ export function createActiveEmojiStore() {
     ) {
       const previous = value;
       const resolved = typeof next === 'function' ? next(previous) : next;
+      const from = previous?.unified;
+      const to = resolved?.unified;
       if (
-        previous?.unified === resolved?.unified &&
+        from === to &&
         previous?.originalUnified === resolved?.originalUnified
       )
         return;
       value = resolved;
       readers.forEach((read) => read());
-      new Set([previous?.unified, resolved?.unified]).forEach((key) => {
-        if (key) cells.get(key)?.forEach((read) => read());
-      });
+      // Not `new Set([...]).forEach()`: the build marks that constructor PURE,
+      // and bundlers then delete the whole statement.
+      notify(from);
+      if (from !== to) notify(to);
     },
     subscribe(read: () => void, unified?: string) {
       const group = unified

@@ -142,6 +142,21 @@ assert.deepEqual(
   ['1f600'],
   'keyboard selection lost after tree shaking',
 );
+// The build's PURE annotations once let bundlers delete the update that marks
+// a cell active, so only the bundled output can prove it.
+const activeCells = () =>
+  cells()
+    .filter((cell) => cell.hasAttribute('data-epr-active'))
+    .map((cell) => cell.getAttribute('data-epr-unified'));
+for (const index of [0, 1]) {
+  const cell = cells()[index] as HTMLElement;
+  await act(async () => cell.focus());
+  assert.deepEqual(
+    activeCells(),
+    [cell.getAttribute('data-epr-unified')],
+    'focusing an emoji must mark that cell, and only it, active',
+  );
+}
 await act(async () => {
   root.render(
     React.createElement(Picker, {
