@@ -3,6 +3,7 @@ import * as React from 'react';
 import { DEFAULT_REACTIONS } from '../components/Reactions/DEFAULT_REACTIONS';
 import { GetEmojiUrl } from '../components/emoji/BaseEmojiProps';
 import { withoutFe0f } from '../data-core/prepare';
+import { KNOWN_FAILING_EMOJIS } from '../data-core/search';
 import { emojiUrlByUnified } from '../dataUtils/emojiUtils';
 import type { EmojiDataInput } from '../hooks/useResolvedEmojiData';
 import {
@@ -27,9 +28,6 @@ import {
   mergeCategoriesConfig,
 } from './categoryConfig';
 import { CustomEmoji } from './customEmojiConfig';
-
-// Stored without U+FE0F, like every hiddenEmojis entry.
-const KNOWN_FAILING_EMOJIS = ['2640', '2642', '2695'];
 
 export const DEFAULT_SEARCH_PLACEHOLDER = 'Search';
 export const DEFAULT_PICKER_WIDTH = 350;
