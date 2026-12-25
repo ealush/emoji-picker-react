@@ -140,13 +140,14 @@ export function useEmojiAutocomplete<Item>(
 
     // A colon just typed is a new one, even at the same offset, and so is one
     // that arrives in an emptied box, letters and all.
+    // Null is a selection: what is typed over it is new.
     function noteTyped(textBeforeCaret: string | null) {
+      const before = typed.current;
+      typed.current = textBeforeCaret ?? '';
       if (textBeforeCaret === null) return;
       const newColon =
-        textBeforeCaret.endsWith(':') &&
-        !typed.current.startsWith(textBeforeCaret);
+        textBeforeCaret.endsWith(':') && !before.startsWith(textBeforeCaret);
       if (textBeforeCaret === '' || newColon) dismissed.current = -1;
-      typed.current = textBeforeCaret;
     }
 
     function update(textBeforeCaret: string | null, position?: number) {

@@ -224,3 +224,13 @@ describe('the docs example', () => {
     expect(box.value).not.toContain(':smile');
   });
 });
+
+it('treats a colon typed over a selection as a new one', () => {
+  const { hook, press, type } = setup();
+  type(':he');
+  press('Escape');
+  // An editor reports a selection as no text.
+  type(null);
+  for (const text of [':', ':h', ':he']) type(text);
+  expect(hook.result.current.state?.query).toBe('he');
+});
