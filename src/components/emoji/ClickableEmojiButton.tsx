@@ -145,6 +145,12 @@ function getAriaLabel(emojiNames: string[]) {
   return emojiNames[emojiNames.length - 1];
 }
 
+// Inset, so the scrolling grid does not clip it.
+const forcedRing = {
+  outline: '2px solid Highlight',
+  outlineOffset: '-2px',
+};
+
 const styles = /* @__PURE__ */ (() =>
   stylesheet.create({
     emoji: {
@@ -173,6 +179,11 @@ const styles = /* @__PURE__ */ (() =>
       // keepSearchFocus: the keyboard highlight looks like focus.
       ':is([data-epr-highlighted])': {
         backgroundColor: 'var(--epr-focus-bg-color)',
+      },
+      // Forced colors replace those backgrounds: ring the cell instead.
+      '@media (forced-colors: active)': {
+        ':focus': forcedRing,
+        ':is([data-epr-highlighted])': forcedRing,
       },
     },
     noBackground: {

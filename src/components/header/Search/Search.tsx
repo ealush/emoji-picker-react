@@ -99,6 +99,9 @@ const styles = /* @__PURE__ */ (() =>
         border:
           '1px solid var(--epr-search-border-color-active, var(--epr-highlight-color, Highlight))',
       },
+      '@media (forced-colors: active)': {
+        ':focus': { outline: '2px solid Highlight' },
+      },
       '::placeholder': {
         color:
           'var(--epr-search-input-placeholder-color, var(--epr-text-color, GrayText))',

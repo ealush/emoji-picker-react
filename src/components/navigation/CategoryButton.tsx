@@ -121,6 +121,10 @@ const styles = /* @__PURE__ */ (() =>
         border: '2px solid var(--epr-category-icon-active-color)',
         borderRadius: '50%',
       },
+      // Forced colors flatten the icon colours that mark the active one.
+      '@media (forced-colors: active)': {
+        '&.epr-active': { outline: '2px solid Highlight' },
+      },
     },
     customIcon: {
       '.': 'epr-cat-btn-custom-icon',
