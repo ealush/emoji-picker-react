@@ -1,3 +1,10 @@
+## [5.4.1](https://github.com/ealush/emoji-picker-react/compare/5.4.0...5.4.1) (2026-12-25)
+
+### Bug Fixes
+
+* keep focus when ArrowDown is pressed before the results arrive ([#663](https://github.com/ealush/emoji-picker-react/issues/663)) ([7ce6a3a](https://github.com/ealush/emoji-picker-react/commit/7ce6a3a58924613729057a596c214fc6c8312e0a))
+* mark hovered and focused emojis active in bundled ESM apps ([#650](https://github.com/ealush/emoji-picker-react/issues/650)) ([6de9dfc](https://github.com/ealush/emoji-picker-react/commit/6de9dfc77fe918215ac702df0368c1231003cadb))
+
 ## [5.4.0](https://github.com/ealush/emoji-picker-react/compare/5.3.0...5.4.0) (2026-12-24)
 
 ### Features
