@@ -84,6 +84,17 @@ function primitivesPicker(
 const PINNED_EN =
   /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-picker-react@\d[^/]*\/dist\/data\/emojis-en\.mjs$/;
 
+// Waits for what the pickers are waiting for: the answered requests, then the
+// modules being imported. act renders the result before it returns, so no
+// assertion races the render, which is slow on a busy machine. A held request
+// is not answered, so it stays pending.
+async function settled(cdn: ReturnType<typeof fakeCdn>) {
+  await act(async () => {
+    await cdn.delivered();
+    await vi.dynamicImportSettled();
+  });
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -101,12 +112,14 @@ describe('each entry keeps its own default dataset', () => {
       const english = NAMES.en;
 
       const first = render(primitivesPicker(primitives!));
-      await vi.waitFor(() => expect(label(first.container)).toBe(english));
+      await settled(cdn);
+      expect(label(first.container)).toBe(english);
       expect(cdn.urls).toEqual([]);
 
       const Cdn = cdnEntry!.default;
       const second = render(<Cdn emojiStyle="native" />);
-      await vi.waitFor(() => expect(label(second.container)).toBe(NAMES.es));
+      await settled(cdn);
+      expect(label(second.container)).toBe(NAMES.es);
       expect(cdn.urls).toHaveLength(1);
       expect(cdn.urls[0]).toMatch(PINNED_EN);
       expect(label(first.container)).toBe(english);
@@ -118,10 +131,12 @@ describe('each entry keeps its own default dataset', () => {
       const Cdn = cdnEntry!.default;
 
       const first = render(<Cdn emojiStyle="native" />);
-      await vi.waitFor(() => expect(label(first.container)).toBe(NAMES.es));
+      await settled(cdn);
+      expect(label(first.container)).toBe(NAMES.es);
 
       const second = render(primitivesPicker(primitives!));
-      await vi.waitFor(() => expect(label(second.container)).toBe(NAMES.en));
+      await settled(cdn);
+      expect(label(second.container)).toBe(NAMES.en);
       expect(cdn.urls).toHaveLength(1);
     });
 
@@ -137,14 +152,14 @@ describe('each entry keeps its own default dataset', () => {
       expect(loading(a.container)).not.toBeNull();
 
       // The bundled source finishes on its own while the CDN still waits.
-      await vi.waitFor(() => expect(label(b.container)).toBe(NAMES.en));
+      await settled(cdn);
+      expect(label(b.container)).toBe(NAMES.en);
       expect(loading(a.container)).not.toBeNull();
 
       await cdn.release();
-      await vi.waitFor(() => {
-        expect(label(a.container)).toBe(NAMES.es);
-        expect(label(c.container)).toBe(NAMES.es);
-      });
+      await settled(cdn);
+      expect(label(a.container)).toBe(NAMES.es);
+      expect(label(c.container)).toBe(NAMES.es);
       // One request for every `/cdn` picker; none for primitives.
       expect(cdn.urls).toHaveLength(1);
     });
@@ -159,10 +174,9 @@ describe('each entry keeps its own default dataset', () => {
       expect(loading(a.container)).not.toBeNull();
       expect(loading(b.container)).not.toBeNull();
 
-      await vi.waitFor(() => {
-        expect(label(a.container)).toBe(NAMES.en);
-        expect(label(b.container)).toBe(NAMES.es);
-      });
+      await settled(cdn);
+      expect(label(a.container)).toBe(NAMES.en);
+      expect(label(b.container)).toBe(NAMES.es);
       expect(cdn.urls).toHaveLength(1);
     });
 
@@ -174,13 +188,15 @@ describe('each entry keeps its own default dataset', () => {
 
       const a = render(<Cdn emojiStyle="native" />);
       const b = render(primitivesPicker(primitives!));
-      await vi.waitFor(() => expect(loadError(a.container)).not.toBeNull());
-      await vi.waitFor(() => expect(label(b.container)).toBe(NAMES.en));
+      await settled(cdn);
+      expect(loadError(a.container)).not.toBeNull();
+      expect(label(b.container)).toBe(NAMES.en);
 
       // Back online: retry recovers the `/cdn` picker alone.
       cdn.online();
       fireEvent.click(loadError(a.container)!.querySelector('button')!);
-      await vi.waitFor(() => expect(label(a.container)).toBe(NAMES.es));
+      await settled(cdn);
+      expect(label(a.container)).toBe(NAMES.es);
       expect(label(b.container)).toBe(NAMES.en);
       expect(cdn.urls).toHaveLength(2);
     });
@@ -206,7 +222,8 @@ describe('the main entry and /cdn', () => {
     // The bundled dataset is in memory, yet `/cdn` still uses the CDN.
     const b = render(<Cdn emojiStyle="native" />);
     expect(loading(b.container)).not.toBeNull();
-    await vi.waitFor(() => expect(label(b.container)).toBe(NAMES.es));
+    await settled(cdn);
+    expect(label(b.container)).toBe(NAMES.es);
     expect(cdn.urls).toHaveLength(1);
     expect(label(a.container)).toBe(NAMES.en);
   });
@@ -219,7 +236,8 @@ describe('entries imported after the first render', () => {
     const english = NAMES.en;
     const picker = primitivesPicker(modules.primitives!);
     const view = render(picker);
-    await vi.waitFor(() => expect(label(view.container)).toBe(english));
+    await settled(cdn);
+    expect(label(view.container)).toBe(english);
 
     await importEntries(['cdn'], modules);
     view.rerender(primitivesPicker(modules.primitives!));
@@ -230,7 +248,8 @@ describe('entries imported after the first render', () => {
 
     const Cdn = modules.cdn!.default;
     const late = render(<Cdn emojiStyle="native" />);
-    await vi.waitFor(() => expect(label(late.container)).toBe(NAMES.es));
+    await settled(cdn);
+    expect(label(late.container)).toBe(NAMES.es);
     expect(cdn.urls).toHaveLength(1);
   });
 
@@ -249,7 +268,8 @@ describe('entries imported after the first render', () => {
     expect(loading(view.container)).not.toBeNull();
 
     await cdn.release();
-    await vi.waitFor(() => expect(label(view.container)).toBe(NAMES.es));
+    await settled(cdn);
+    expect(label(view.container)).toBe(NAMES.es);
     expect(cdn.urls).toHaveLength(1);
   });
 });
@@ -265,7 +285,8 @@ describe('the shared /cdn request', () => {
     const staying = render(<Cdn emojiStyle="native" />);
     leaving.unmount();
     await cdn.release();
-    await vi.waitFor(() => expect(label(staying.container)).toBe(NAMES.es));
+    await settled(cdn);
+    expect(label(staying.container)).toBe(NAMES.es);
     expect(cdn.urls).toHaveLength(1);
   });
 });
@@ -315,7 +336,8 @@ describe('an explicit emojiData overrides every default', () => {
       const de = await dataset('de');
       const loader = vi.fn(async () => ({ default: de }));
       const view = await renderEntry(entry, modules, loader);
-      await vi.waitFor(() => expect(label(view.container)).toBe(NAMES.de));
+      await settled(cdn);
+      expect(label(view.container)).toBe(NAMES.de);
       expect(loader).toHaveBeenCalledTimes(1);
       expect(cdn.urls).toEqual([]);
     },

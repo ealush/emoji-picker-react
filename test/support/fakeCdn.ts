@@ -24,6 +24,8 @@ export function fakeCdn() {
   const urls: string[] = [];
   let mode: 'answer' | 'hold' | 'offline' = 'answer';
   const held: Array<() => void> = [];
+  // One per answered request, settled once the caller has read the body.
+  const bodies: Array<Promise<unknown>> = [];
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     urls.push(String(url));
     if (mode === 'offline') throw new TypeError('Failed to fetch');
@@ -37,14 +39,20 @@ export function fakeCdn() {
         );
       });
     }
-    return new Response(localeModule(await dataset('es')), {
+    let read!: () => void;
+    bodies.push(new Promise<void>((done) => (read = done)));
+    const response = new Response(localeModule(await dataset('es')), {
       status: 200,
       headers: { 'content-type': 'application/javascript' },
     });
+    const text = response.text.bind(response);
+    response.text = () => text().finally(read);
+    return response;
   });
   vi.stubGlobal('fetch', fetch);
   return {
     urls,
+    delivered: () => Promise.all(bodies),
     hold: () => (mode = 'hold'),
     offline: () => (mode = 'offline'),
     online: () => (mode = 'answer'),
