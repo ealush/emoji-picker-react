@@ -123,30 +123,34 @@ export function EmojiCategory({
 // no next target, which a popover reads as focus leaving it. So before React
 // commits, focus waits on the category, inside the picker, and returns to the
 // same emoji afterwards. A class: hooks have no "before the commit".
-class KeepCellFocus extends React.Component<{
-  content: React.RefObject<HTMLDivElement | null>;
-  rows: { props: { unified: string } }[][];
-}> {
-  getSnapshotBeforeUpdate() {
+class KeepCellFocus extends React.Component<KeptRows> {
+  getSnapshotBeforeUpdate(previous: KeptRows) {
     const content = this.props.content.current!;
     const cell = content.querySelector<HTMLElement>('[data-epr-unified]:focus');
     if (!cell) return null;
-    const next = this.props.rows.findIndex((row) =>
-      row?.some((each) => each.props.unified === cell.dataset.eprUnified),
-    );
-    const row = cell.closest('[role="row"]')!;
-    if (next === Array.prototype.indexOf.call(content.children, row))
+    // Compared by row number in the data: the mounted rows start further
+    // down than that once the grid has scrolled.
+    const unified = cell.dataset.eprUnified;
+    if (rowOf(this.props.rows, unified) === rowOf(previous.rows, unified))
       return null;
+    const position = gridCells(content).indexOf(cell);
     content.tabIndex = -1;
     content.focus({ preventScroll: true });
-    return cell;
+    return { cell, position };
   }
 
-  componentDidUpdate(_: unknown, __: unknown, cell: HTMLElement | null) {
+  componentDidUpdate(_: unknown, __: unknown, kept: KeptCell | null) {
     const content = this.props.content.current!;
     // Never take focus back from wherever it has moved since.
-    if (!cell || !content.matches(':focus')) return;
-    const next = currentCell(content, cell);
+    if (!kept || !content.matches(':focus')) return;
+    let next = currentCell(content, kept.cell);
+    if (!next) {
+      // Hidden or gone: the cell now in its place, so arrows keep working.
+      const near = gridCells(content);
+      next =
+        near[Math.min(kept.position, near.length - 1)] ??
+        gridCells(content.closest('[role="grid"]')!)[0];
+    }
     if (next) {
       next.focus({ preventScroll: true });
       content.removeAttribute('tabindex');
@@ -157,6 +161,20 @@ class KeepCellFocus extends React.Component<{
     return null;
   }
 }
+
+type KeptRows = {
+  content: React.RefObject<HTMLDivElement | null>;
+  rows: { props: { unified: string } }[][];
+};
+
+type KeptCell = { cell: HTMLElement; position: number };
+
+// `rows` is sparse: unmounted rows are holes, which findIndex visits.
+const rowOf = (rows: KeptRows['rows'], unified?: string) =>
+  rows.findIndex((row) => row?.some((each) => each.props.unified === unified));
+
+const gridCells = (container: Element) =>
+  Array.from(container.querySelectorAll<HTMLElement>('[role="gridcell"]'));
 
 // A box over its visual row, so assistive technology and host styles see the
 // row where it is. It stays static (inline, so a host rule cannot position

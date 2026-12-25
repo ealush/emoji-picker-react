@@ -260,3 +260,58 @@ describe('row numbers', () => {
     expect(numbers()).toEqual([1, 2, 3]);
   });
 });
+
+describe('a focused cell that does not simply move', () => {
+  // Codex review of #664.
+  it('gives focus to another cell when it is hidden', () => {
+    mockGridGeometry();
+    const { rerender } = render(picker({ columns: 4 }));
+    act(() => cell('emoji 5').focus());
+
+    rerender(picker({ columns: 4, hiddenEmojis: ['1f44b'] }));
+
+    expect(document.activeElement).toBe(cell('emoji 6'));
+    expect(document.querySelector('[tabindex="-1"]:not(button)')).toBeNull();
+  });
+
+  it('is left alone when rows above it are not mounted', async () => {
+    mockGridGeometry();
+    const many: EmojiData = {
+      categories: data.categories,
+      emojis: {
+        [Categories.SMILEYS_PEOPLE]: Array.from(
+          { length: 300 },
+          (_, index) => ({
+            n: [`face ${index}`],
+            u: (0x1f300 + index).toString(16),
+            a: '1',
+          }),
+        ),
+      },
+    };
+    const props = {
+      emojiData: many,
+      categories: [Categories.SMILEYS_PEOPLE],
+      columns: 6,
+    };
+    const { container, rerender } = render(picker(props));
+    await frame();
+    const viewport = document.querySelector<HTMLElement>(
+      '[data-epr-part="viewport"]',
+    )!;
+    viewport.scrollTop = 1200;
+    fireEvent.scroll(viewport);
+    await frame();
+    await frame();
+    // The leading rows are gone.
+    expect(screen.queryByRole('gridcell', { name: 'face 0' })).toBeNull();
+    act(() => cell('face 190').focus());
+    const left = vi.fn();
+    container.addEventListener('focusout', left);
+
+    rerender(picker({ ...props, hiddenEmojis: ['1f42b'] })); // face 299
+
+    expect(left).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(cell('face 190'));
+  });
+});
