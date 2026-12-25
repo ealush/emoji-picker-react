@@ -13,6 +13,7 @@ import {
 import { useCategoriesConfig, useLabels } from '../../config/useConfig';
 import { DataEmojis } from '../../dataUtils/DataTypes';
 import { useEmojiVirtualization } from '../../hooks/useEmojiVirtualization';
+import { useGridTabStop } from '../../hooks/useFocus';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import { useRegisterRegion } from '../../hooks/useRegisterRegion';
 import { useMergedRefs } from '../../primitives/nativeProps';
@@ -74,6 +75,7 @@ export function EmojiList({
   const mergedRef = useMergedRefs(EmojiListRef, outerRef);
   const getEmojisByCategory = useGetEmojisByCategory();
   useRegisterRegion('grid', EmojiListRef);
+  useGridTabStop(EmojiListRef, scrollTop);
 
   // While searching, results are one section ranked by relevance: the
   // category nav is inert then, and grouping would bury the best match

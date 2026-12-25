@@ -19,6 +19,7 @@ for (const key of [
   'Node',
   'Element',
   'HTMLElement',
+  'MutationObserver',
   'getComputedStyle',
 ] as const) {
   Object.defineProperty(globalThis, key, {
