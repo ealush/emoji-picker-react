@@ -25,6 +25,18 @@ assert.strictEqual(typeof data.searchEmojis, 'function');
 assert.strictEqual(data.getEmojiByUnified('1f600')?.unified, '1f600');
 console.log('ok: data ESM named exports resolve');
 
+const { hasEmojiImage, getSupportedEmojiStyles } =
+  await import('emoji-picker-react/availability');
+assert.strictEqual(hasEmojiImage('1f600', 'facebook'), true);
+assert.strictEqual(getSupportedEmojiStyles('00a9-fe0f').length, 3);
+const { withNativeOnly } = await import('emoji-picker-react/data/native-only');
+const { default: en } = await import('emoji-picker-react/data/emojis-en');
+assert.ok(
+  data.searchEmojis('orca', { emojiData: withNativeOnly(en) }).length === 1,
+);
+assert.strictEqual(data.searchEmojis('orca', { emojiData: en }).length, 0);
+console.log('ok: availability and data/native-only ESM resolve');
+
 const main = await import('emoji-picker-react');
 assert.ok(main.default, 'main ESM default export missing');
 console.log('ok: main ESM default export resolves');

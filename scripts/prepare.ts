@@ -106,6 +106,12 @@ import {
   internalCategoryNames,
   keys,
 } from './constants';
+import {
+  imageSetsSource,
+  NATIVE_ONLY_ABOVE,
+  nativeOnlySource,
+  type SourceRecord,
+} from './imageMetadata';
 import { packDataset } from './packDataset';
 import { orderNames } from './emojiNames';
 import { assignPopularity, UsageRanking } from './popularity';
@@ -421,6 +427,7 @@ function processLanguage(lang: string) {
   // 4. Build Category Map
   const categories = buildLocalizedCategories(lang, messages);
 
+  const artless: Record<string, CleanEmoji[]> = {};
   // Filter emojis that don't have images in emoji-datasource
   const filteredEmojis = Object.keys(groupedEmojis).reduce(
     (acc, category) => {
@@ -448,6 +455,9 @@ function processLanguage(lang: string) {
           return true;
         }
 
+        // Never in the default datasets: apps add these themselves.
+        if (Number(emoji.a) > NATIVE_ONLY_ABOVE)
+          (artless[category] ??= []).push(emoji);
         return false;
       });
       return acc;
@@ -464,14 +474,27 @@ function processLanguage(lang: string) {
     emojis: filteredEmojis,
   };
 
+  nativeOnly[lang] = artless;
+
   // 7. Write to Disk
   writeEmojiFiles(lang, outputData);
 }
 
 // --- Execution ---
 
+const nativeOnly: Record<string, Record<string, CleanEmoji[]>> = {};
 const languages = getAvailableLanguages();
 languages.forEach(processLanguage);
+writeFileSync(
+  './src/data/nativeOnlyData.ts',
+  nativeOnlySource(nativeOnly),
+  'utf8',
+);
+writeFileSync(
+  './src/data/imageSets.ts',
+  imageSetsSource(emojiDataSource as SourceRecord[]),
+  'utf8',
+);
 writeLocaleType(languages);
 
 // The locales `cdnEmojiData(locale)` accepts: exactly the datasets written

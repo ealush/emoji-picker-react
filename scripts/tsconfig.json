@@ -17,6 +17,8 @@
       "emoji-picker-react/primitives": ["src/primitives/index.ts"],
       "emoji-picker-react/cdn": ["src/cdn.ts"],
       "emoji-picker-react/data": ["src/data.ts"],
+      "emoji-picker-react/availability": ["src/availability.ts"],
+      "emoji-picker-react/data/native-only": ["src/nativeOnly.ts"],
       "emoji-picker-react/data/emojis-*": ["src/data/emojis-*"],
       "@c/*": ["src/*"]
     },

@@ -24,6 +24,7 @@ import {
   useVariationsDisabledConfig,
 } from '../config/useConfig';
 import { DataEmoji } from '../dataUtils/DataTypes';
+import { ownImageUrl } from '../dataUtils/emojiSelectors';
 import {
   skinToneFromEmoji,
   emojiHasVariations,
@@ -282,13 +283,19 @@ export function emojiClickOutput(
       ? EmojiStyle.APPLE
       : activeEmojiStyle;
 
+  // '' is reachable only in an app that added native-only emojis.
+  const url = (style: EmojiStyleValue) =>
+    emoji.o
+      ? ownImageUrl(getEmojiUrl, unified, style)
+      : getEmojiUrl(unified, style);
+
   return {
     activeSkinTone,
     emoji: parseNativeEmoji(unified),
     getImageUrl(emojiStyle: EmojiStyleValue = imageStyle) {
-      return getEmojiUrl(unified, emojiStyle);
+      return url(emojiStyle);
     },
-    imageUrl: getEmojiUrl(unified, imageStyle),
+    imageUrl: url(imageStyle),
     isCustom: false,
     names,
     unified,

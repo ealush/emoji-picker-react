@@ -17,7 +17,7 @@ import { packEntry } from './packOutput';
 const BUDGET = {
   unpackedBytes: 25_000_000,
   packedBytes: 5_050_000,
-  files: 340,
+  files: 348,
 };
 
 type PackFile = { path: string; size: number };

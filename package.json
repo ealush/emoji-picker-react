@@ -48,6 +48,28 @@
       },
       "default": "./dist/cdn/index.js"
     },
+    "./availability": {
+      "import": {
+        "types": "./dist/availability.d.mts",
+        "default": "./dist/esm/availability.mjs"
+      },
+      "require": {
+        "types": "./dist/availability.d.ts",
+        "default": "./dist/availability.js"
+      },
+      "default": "./dist/availability.js"
+    },
+    "./data/native-only": {
+      "import": {
+        "types": "./dist/nativeOnly.d.mts",
+        "default": "./dist/esm/nativeOnly.mjs"
+      },
+      "require": {
+        "types": "./dist/nativeOnly.d.ts",
+        "default": "./dist/nativeOnly.js"
+      },
+      "default": "./dist/nativeOnly.js"
+    },
     "./data/emojis-*": {
       "import": {
         "types": "./dist/data/emojis-*.d.mts",
@@ -218,6 +240,22 @@
     {
       "path": "dist/esm/data.mjs",
       "limit": "29 KB"
+    },
+    {
+      "path": "dist/availability.js",
+      "limit": "2.8 KB"
+    },
+    {
+      "path": "dist/esm/availability.mjs",
+      "limit": "2.6 KB"
+    },
+    {
+      "path": "dist/nativeOnly.js",
+      "limit": "17.5 KB"
+    },
+    {
+      "path": "dist/esm/nativeOnly.mjs",
+      "limit": "17.2 KB"
     }
   ],
   "devDependencies": {

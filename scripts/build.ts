@@ -109,6 +109,8 @@ async function buildEsm() {
     join(repoRoot, 'src/primitives/index.ts'),
     join(repoRoot, 'src/data.ts'),
     join(repoRoot, 'src/cdn.ts'),
+    join(repoRoot, 'src/availability.ts'),
+    join(repoRoot, 'src/nativeOnly.ts'),
     // Bundled into shared .mjs chunks, so that the ESM files import nothing
     // but React and also load in a page without a bundler.
     ...COMMON.filter((arg) => arg !== '--external:shipstyles'),
@@ -155,6 +157,8 @@ async function buildDeclarations() {
     [join('primitives', 'index.d.ts'), join('primitives', 'index.d.mts')],
     ['data.d.ts', 'data.d.mts'],
     ['cdn.d.ts', 'cdn.d.mts'],
+    ['availability.d.ts', 'availability.d.mts'],
+    ['nativeOnly.d.ts', 'nativeOnly.d.mts'],
   ];
   for (const [dts, dmts] of entries) {
     const path = join(repoRoot, 'dist', dts);
@@ -178,6 +182,8 @@ async function buildDeclarations() {
     'picker',
     'EmojiPickerReact',
     'data/unpackDataset',
+    'data/imageSets',
+    'data/nativeOnlyData',
     'data/defaultEmojiData',
     'data/registerDefaultEmojiData',
     'cdn/cdnEmojiData',
@@ -221,6 +227,8 @@ async function main() {
   await buildCjs('src/primitives/index.ts', 'dist/primitives/index.js');
   await buildCjs('src/data.ts', 'dist/data/index.js');
   await buildCjs('src/cdn.ts', 'dist/cdn/index.js');
+  await buildCjs('src/availability.ts', 'dist/availability.js');
+  await buildCjs('src/nativeOnly.ts', 'dist/nativeOnly.js');
   markClientEntries();
   await buildDeclarations();
   console.log(
