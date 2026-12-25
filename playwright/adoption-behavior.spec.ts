@@ -1628,3 +1628,24 @@ for (const id of [
     );
   });
 }
+
+test('a reaction whose image fails leaves the bar, and returns on reload', async ({
+  page,
+}) => {
+  const broken = '**/1f44d.png';
+  await page.route(broken, (route) => route.abort());
+  await page.goto(
+    story('picker-dimensions-layout--reactions-menu-with-styles') +
+      '&args=emojiStyle:apple',
+  );
+  const images = page.locator('[data-epr-part="reaction"] img');
+  const liked = page.locator(
+    '[data-epr-part="reaction"] [data-epr-unified="1f44d"]',
+  );
+  await expect(images.first()).toBeVisible();
+  await expect(liked).toHaveCount(0);
+
+  await page.unroute(broken);
+  await page.reload();
+  await expect(liked).toHaveCount(1);
+});
