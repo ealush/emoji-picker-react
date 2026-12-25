@@ -3494,6 +3494,7 @@ No other data helpers are part of v5.
 - a query of several words that no name contains as a phrase matches the emojis whose names contain every word, in any order ("happy face", "heart red");
 - empty normalized query returns `[]`;
 - preserves stable dataset order among matches by default;
+- a query that matches nothing is read as a shortcode: surrounding colons are dropped, underscores are spaces, and spaces are ignored in an exact name, so `:heart_eyes:` and `thumbsup` find names spelled "heart eyes" and "thumbs up". This is not a shortcode list: codes unlike any name, such as `:white_check_mark:`, still find nothing;
 - with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, suggested emojis, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
 - returns canonical/base EmojiInfo records;
 - when `emojiData` is provided, names/search operate on that dataset;

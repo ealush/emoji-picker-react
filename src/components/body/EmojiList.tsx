@@ -12,7 +12,9 @@ import {
 } from '../../config/categoryConfig';
 import { useCategoriesConfig, useLabels } from '../../config/useConfig';
 import { DataEmojis } from '../../dataUtils/DataTypes';
+import { emojiCanonicalUnified } from '../../dataUtils/emojiUtils';
 import { useEmojiVirtualization } from '../../hooks/useEmojiVirtualization';
+import { useIsEmojiFiltered } from '../../hooks/useFilter';
 import { useGridTabStop } from '../../hooks/useFocus';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import { useRegisterRegion } from '../../hooks/useRegisterRegion';
@@ -24,8 +26,9 @@ import {
   useEmojiSizeState,
   useSearchTermState,
   useVisibleCategoriesState,
+  useFilterRef,
 } from '../context/PickerContext';
-import { useGetEmojisByCategory } from '../context/PickerDataContext';
+import { rankedBy, useGetEmojisByCategory } from '../context/PickerDataContext';
 
 import { EmojiCategory } from './EmojiCategory';
 import { MeasureEmoji } from './MeasureEmoji';
@@ -84,12 +87,18 @@ export function EmojiList({
   // them without re-measuring.
   // Configured order breaks ties between equally good matches. Kept
   // stable across scroll renders, so the section does not re-rank.
+  // Only the matches go on: the passes over this list (hidden, disallowed,
+  // identity) would otherwise run over the whole dataset on every query.
+  const isEmojiFiltered = useIsEmojiFiltered();
+  const filterRef = useFilterRef();
   const results = React.useMemo(
     () =>
       searchTerm
-        ? configured.flatMap((config) => emojisOf(getEmojisByCategory, config))
+        ? configured
+            .flatMap((config) => emojisOf(getEmojisByCategory, config))
+            .filter((emoji) => !isEmojiFiltered(emojiCanonicalUnified(emoji)))
         : NONE,
-    [searchTerm, configured, getEmojisByCategory],
+    [searchTerm, configured, getEmojisByCategory, isEmojiFiltered],
   );
   const sections = configured.map((config) => ({
     config,
@@ -99,7 +108,7 @@ export function EmojiList({
   if (searchTerm)
     sections.unshift({
       config: { category: SEARCH_RESULTS as Categories, name: searchResults },
-      rankBy: searchTerm,
+      rankBy: rankedBy.get(filterRef.current[searchTerm]) ?? searchTerm,
       emojis: results,
     });
 

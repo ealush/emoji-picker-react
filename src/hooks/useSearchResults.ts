@@ -9,11 +9,13 @@ import {
 } from '../config/categoryConfig';
 import { useCategoriesConfig } from '../config/useConfig';
 import {
+  emojiCanonicalUnified,
   emojiUnified,
   unifiedWithoutSkinTone,
 } from '../dataUtils/emojiUtils';
 
 import { useIsEmojiDisallowed } from './useDisallowedEmojis';
+import { useIsEmojiFiltered } from './useFilter';
 import { useIsEmojiHidden } from './useIsEmojiHidden';
 
 /**
@@ -30,6 +32,7 @@ export function useVisibleSearchResultCount(): number | null {
   const getEmojisByCategory = useGetEmojisByCategory();
   const isEmojiDisallowed = useIsEmojiDisallowed();
   const isEmojiHidden = useIsEmojiHidden();
+  const isEmojiFiltered = useIsEmojiFiltered();
 
   if (!searchTerm || !filterRef.current[searchTerm]) {
     return null;
@@ -42,7 +45,12 @@ export function useVisibleSearchResultCount(): number | null {
       customGroupFromCategoryConfig(categoryConfig),
     );
     for (const emoji of emojis) {
-      if (!isEmojiDisallowed(emoji) && !isEmojiHidden(emoji).hidden) {
+      // The match check first: it rules out most of the dataset cheaply.
+      if (
+        !isEmojiFiltered(emojiCanonicalUnified(emoji)) &&
+        !isEmojiDisallowed(emoji) &&
+        !isEmojiHidden(emoji).hidden
+      ) {
         visible.add(unifiedWithoutSkinTone(emojiUnified(emoji)));
       }
     }

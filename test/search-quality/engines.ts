@@ -5,10 +5,13 @@ import { resolve } from 'node:path';
 
 import { normalizeQuery } from '../../src/data-core/prepare';
 import {
+  hasJoinedName,
   matchesTerms,
   matchRecords,
+  matchShortcode,
   queryWords,
   searchEmojis,
+  shortcodeQuery,
   rankMatches,
 } from '../../src/data-core/search';
 import { registerDefaultEmojiData } from '../../src/data/defaultEmojiData';
@@ -93,7 +96,29 @@ export function pickerSearch(
   ];
   let found = collect([normalized]);
   if (!found.length) found = collect(queryWords(normalized));
-  return rankMatches(found, normalized, ({ id, names, p }) => ({
+  let searched = normalized;
+  const text = !found.length && shortcodeQuery(normalized);
+  if (text) {
+    searched = text;
+    found = collect([text]);
+    if (!found.length)
+      found = [
+        ...customs
+          .filter(({ names }) =>
+            hasJoinedName(
+              names.map((name) => name.toLowerCase()),
+              text,
+            ),
+          )
+          .map(({ id, names }) => ({ id, names, p: undefined })),
+        ...matchShortcode(text, options).map(({ unified, names }) => ({
+          id: unified,
+          names,
+          p: usage.get(unified),
+        })),
+      ];
+  }
+  return rankMatches(found, searched, ({ id, names, p }) => ({
     n: names,
     p,
     u: id,
