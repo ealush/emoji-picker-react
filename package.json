@@ -103,7 +103,7 @@
     "llms.txt",
     "llms-full.txt"
   ],
-  "description": "React emoji picker: batteries included, or BYOD (bring your own design, design language and design library). Shared keyboard navigation, localization and virtualization across styled, unstyled and composed UIs.",
+  "description": "Emoji picker for React with search, skin tones, custom emojis, reactions and 28 languages. Ready to use, or build your own from its parts.",
   "keywords": [
     "emoji-picker",
     "react-emoji-picker",
