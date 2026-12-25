@@ -55,18 +55,18 @@ Native-glyph detection is heuristic in every picker; see v5's
 
 ## Download size
 
-**Measured December 24, 2026.** A picker's first visit costs its JavaScript plus
+**Measured December 25, 2026.** A picker's first visit costs its JavaScript plus
 its emoji data. emoji-picker-react's default entry bundles the data and makes no
 request; `/cdn` and the other libraries' defaults fetch it at runtime. Feature
 sets and styling differ, so read the figures with the notes below.
 
 | Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
 | --- | --- | --- | --- | --- |
-| emoji-picker-react v5, main entry | 67.6 kB | None: English is bundled | — | 67.6 kB |
-| emoji-picker-react v5, `/cdn` entry | 41.1 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.mjs` on jsDelivr | 27.9 kB | 69.0 kB |
-| [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.1 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.6 kB |
-| [Frimousse][frimousse-readme] 0.4.0 | 8.3 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.4 kB, plus your CSS |
-| [emoji-picker-element][element-readme] 1.29.1 | 12.5 kB | `emoji-picker-element-data@^1/en/emojibase/data.json` on jsDelivr | 55.1 kB | 67.5 kB |
+| emoji-picker-react 5.5.0, main entry | 65.4 kB | None: English is bundled | — | 65.4 kB |
+| emoji-picker-react 5.5.0, `/cdn` entry | 39.1 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.mjs` on jsDelivr | 27.9 kB | 66.9 kB |
+| [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.3 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.8 kB |
+| [Frimousse][frimousse-readme] 0.4.0 | 8.5 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.5 kB, plus your CSS |
+| [emoji-picker-element][element-readme] 1.30.2 | 12.6 kB | `emoji-picker-element-data@^1/en/emojibase/data.json` on jsDelivr | 55.1 kB | 67.7 kB |
 
 What the figures include:
 
@@ -84,15 +84,20 @@ What the figures include:
   strict Content Security Policies. The `/cdn` entry needs
   `connect-src https://cdn.jsdelivr.net`.
 
-Method: each setup was a one-line application rendering the default picker with
-`react-dom/client`, bundled with esbuild 0.28.2 (`--bundle --minify
---format=esm --platform=browser`, React and React DOM external, code splitting
-off so deferred chunks count) and compressed with Node's brotli at quality 11.
-Data payloads are the files each library's source requests by default, measured
-from the npm packages jsDelivr serves: `@emoji-mart/data` 1.2.1,
-`emojibase-data` 18.0.0 and `emoji-picker-element-data` 1.9.0. These figures are
-about 1 kB above `npm run size`, which bundles with rolldown and leaves out the
-1 kB chunk the picker loads after it mounts.
+Method: every library was installed from npm and each setup was a small
+application rendering its picker (`<EmojiPicker />` for emoji-picker-react,
+`<Picker />` from `@emoji-mart/react`, the `<emoji-picker-element>` import, and
+for Frimousse the `Root`, `Search`, `Viewport`, `Loading`, `Empty` and `List`
+parts from its README) with `react-dom/client`. It was bundled with esbuild
+0.28.2 (`--bundle --minify --format=esm --platform=browser --jsx=automatic`,
+React and React DOM external, code splitting off so deferred chunks count) and
+compressed with Node's brotli at quality 11; 1 kB is 1000 bytes. Data payloads
+are the files each library's source requests by default, measured from the npm
+packages jsDelivr serves: `@emoji-mart/data` 1.2.1, `emojibase-data` 18.0.0 and
+`emoji-picker-element-data` 1.9.0. These figures are about 1 kB above
+`npm run size`, which bundles with rolldown and leaves out the 1 kB chunk the
+picker loads after it mounts. The capability table above was audited with
+emoji-picker-element 1.29.1.
 
 ## Capabilities in v5
 
