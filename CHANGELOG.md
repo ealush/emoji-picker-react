@@ -1,3 +1,16 @@
+## [5.4.2](https://github.com/ealush/emoji-picker-react/compare/5.4.1...5.4.2) (2026-12-25)
+
+### Bug Fixes
+
+* **a11y:** keep focus, highlight, tone and category visible in forced colors ([#674](https://github.com/ealush/emoji-picker-react/issues/674)) ([d9fdb65](https://github.com/ealush/emoji-picker-react/commit/d9fdb65892a7e411ca9ff73d5c76f976ae104e3c))
+* do not let a resting pointer take focus from an emoji ([#676](https://github.com/ealush/emoji-picker-react/issues/676)) ([4e8d2d8](https://github.com/ealush/emoji-picker-react/commit/4e8d2d89238ed7e0f31e32f6525ce3818ec1f86b))
+* release the picker's DOM after unmount in the CommonJS build ([#677](https://github.com/ealush/emoji-picker-react/issues/677)) ([17c5b23](https://github.com/ealush/emoji-picker-react/commit/17c5b23a5a4e43b3e167bb8309600e085260d9c1))
+* wait for the results before ArrowUp or ArrowRight enter the grid ([#678](https://github.com/ealush/emoji-picker-react/issues/678)) ([478193d](https://github.com/ealush/emoji-picker-react/commit/478193d26f50eae34ffd36de32ef858891d4172d))
+
+### Performance Improvements
+
+* build styles with shipstyles/core ([#680](https://github.com/ealush/emoji-picker-react/issues/680)) ([32d4f6e](https://github.com/ealush/emoji-picker-react/commit/32d4f6e70f35911ddb2aa5f06a36f235482a279b))
+
 ## [5.4.1](https://github.com/ealush/emoji-picker-react/compare/5.4.0...5.4.1) (2026-12-25)
 
 ### Bug Fixes
