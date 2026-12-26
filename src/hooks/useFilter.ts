@@ -4,6 +4,7 @@ import { scrollTo } from '../DomUtils/scrollTo';
 import { usePickerMainRef } from '../components/context/ElementRefContext';
 import {
   FilterState,
+  useClearedSearch,
   useFilterQueryOrderRef,
   useFilterRef,
   useNavigationRegistry,
@@ -78,6 +79,7 @@ function useApplySearch() {
   const [, setSearchTerm] = useSearchTermState();
   const PickerMainRef = usePickerMainRef();
   const registry = useNavigationRegistry();
+  const { request } = useClearedSearch();
   // A search frame pending at unmount must not schedule post-unmount
   // debounce work (the debounced state also clears its own timer, so
   // both stages of the pipeline die with the Root).
@@ -92,6 +94,7 @@ function useApplySearch() {
   return function applySearch(searchTerm: string) {
     // A new accepted filter obsoletes pending grid materialize/focus work.
     registry.invalidate();
+    const committed = request(searchTerm);
     // The scroll back to the top lands after the debounce; navigation in
     // the meantime (e.g. a category tab clicked right after clearing the
     // search) supersedes it instead of being yanked back to the top.
@@ -101,6 +104,7 @@ function useApplySearch() {
         return;
       }
       setSearchTerm(searchTerm).then(() => {
+        committed();
         if (registry.isCurrent(token)) {
           scrollTo(PickerMainRef.current, 0, () => registry.isCurrent(token));
         }

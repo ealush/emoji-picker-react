@@ -5,7 +5,7 @@ import { stylesheet } from '../Stylesheet/stylesheet';
 import { useLabels } from '../config/useConfig';
 import { useEmojiDataState } from '../hooks/useResolvedEmojiData';
 import { useAcceptedSearchValue } from '../hooks/useSearchController';
-import { useVisibleSearchResultCount } from '../hooks/useSearchResults';
+import { useShownResultCount } from '../hooks/useSearchResults';
 
 import { useDefaultAppearance } from './appearance';
 import { filterPrimitiveProps } from './nativeProps';
@@ -27,7 +27,7 @@ export const Empty = /* @__PURE__ */ React.forwardRef<
   const nativeProps = filterPrimitiveProps(rest as Record<string, unknown>, [
     'role',
   ]);
-  const resultCount = useVisibleSearchResultCount();
+  const resultCount = useShownResultCount();
   const search = useAcceptedSearchValue();
   const labels = useLabels();
   const { loading, error } = useEmojiDataState();
