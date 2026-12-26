@@ -45,4 +45,43 @@ describe('recents under an active skin tone', () => {
       ),
     ).toBe(false);
   });
+
+  it('drops a saved custom pick whose ID no longer belongs to any record', async () => {
+    window.localStorage.setItem(
+      'epr_suggested',
+      JSON.stringify([
+        {
+          unified: 'team-status-1f3fb',
+          original: 'team-status-1f3fb',
+          count: 1,
+        },
+      ]),
+    );
+
+    const { container } = render(
+      <EmojiPicker
+        autoFocusSearch={false}
+        customEmojis={[
+          { id: 'team-status', names: ['team status'], imgUrl: 't.png' },
+        ]}
+      />,
+    );
+
+    await vi.waitFor(() => {
+      expect(
+        container.querySelector('[data-epr-unified="team-status"]'),
+      ).not.toBeNull();
+    });
+
+    // Only the real custom-category cell; the stale history entry must not resolve.
+    expect(
+      container.querySelectorAll('[data-epr-unified="team-status"]'),
+    ).toHaveLength(1);
+    expect(
+      container.querySelector('[data-epr-unified="team-status-1f3fb"]'),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('rowgroup', { name: 'Frequently Used' }),
+    ).toBeNull();
+  });
 });
