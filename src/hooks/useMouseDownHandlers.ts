@@ -273,6 +273,7 @@ export function emojiClickOutput(
       imageUrl: emoji.imgUrl,
       isCustom: true,
       names,
+      sourceId: emoji.id,
       unified,
       unifiedWithoutSkinTone: unified,
     };

@@ -52,12 +52,17 @@ const snapshotCache = new WeakMap<
 >();
 const NO_CUSTOM: object = {};
 
-function customToRegularEmoji(emoji: CustomEmoji): DataEmoji {
+// `id` stays as the app passed it, for `sourceId`. Typed here, not on DataEmoji,
+// which `emojiByUnified` makes public.
+function customToRegularEmoji(
+  emoji: CustomEmoji,
+): DataEmoji & Pick<CustomEmoji, 'id'> {
   return {
     [EmojiProperties.name]: [...emoji.names],
     [EmojiProperties.unified]: emoji.id.toLowerCase(),
     [EmojiProperties.added_in]: '0',
     [EmojiProperties.imgUrl]: emoji.imgUrl,
+    id: emoji.id,
   };
 }
 
