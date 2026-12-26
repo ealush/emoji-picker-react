@@ -59,20 +59,20 @@ describe('skin tone menu keyboard access', () => {
     cell.focus();
     key(' ');
     await vi.waitFor(() =>
-      expect(focusedName()).toBe('thumbs up, Skin tone NEUTRAL'),
+      expect(focusedName()).toBe('thumbs up, Skin tone neutral'),
     );
     key('ArrowRight');
     await vi.waitFor(() =>
-      expect(focusedName()).toBe('thumbs up, Skin tone LIGHT'),
+      expect(focusedName()).toBe('thumbs up, Skin tone light'),
     );
     key('ArrowLeft');
     await vi.waitFor(() =>
-      expect(focusedName()).toBe('thumbs up, Skin tone NEUTRAL'),
+      expect(focusedName()).toBe('thumbs up, Skin tone neutral'),
     );
     // No wrap past the first option.
     key('ArrowLeft');
     await new Promise((resolve) => requestAnimationFrame(resolve));
-    expect(focusedName()).toBe('thumbs up, Skin tone NEUTRAL');
+    expect(focusedName()).toBe('thumbs up, Skin tone neutral');
 
     key('Escape');
     await vi.waitFor(() => expect(menuOptions()).toHaveLength(0));
@@ -93,11 +93,11 @@ describe('skin tone menu keyboard access', () => {
     cell.focus();
     key(' ');
     await vi.waitFor(() =>
-      expect(focusedName()).toBe('thumbs up, Skin tone NEUTRAL'),
+      expect(focusedName()).toBe('thumbs up, Skin tone neutral'),
     );
     key('ArrowRight');
     await vi.waitFor(() =>
-      expect(focusedName()).toBe('thumbs up, Skin tone LIGHT'),
+      expect(focusedName()).toBe('thumbs up, Skin tone light'),
     );
     // A native button turns Enter into a click.
     fireEvent.click(document.activeElement as Element);

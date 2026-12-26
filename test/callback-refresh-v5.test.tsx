@@ -134,14 +134,14 @@ describe('v5 callback refresh (default picker)', () => {
 
     // fireEvent: the stacked fan buttons have no jsdom layout for
     // userEvent hit-testing across two open/select cycles.
-    fireEvent.click(screen.getByLabelText('Skin tone NEUTRAL'));
-    fireEvent.click(screen.getByLabelText('Skin tone MEDIUM'));
+    fireEvent.click(screen.getByLabelText('Skin tone neutral'));
+    fireEvent.click(screen.getByLabelText('Skin tone medium'));
     expect(first).toHaveBeenCalledTimes(1);
 
     rerender(picker(second));
 
-    fireEvent.click(screen.getByLabelText('Skin tone MEDIUM'));
-    fireEvent.click(screen.getByLabelText('Skin tone DARK'));
+    fireEvent.click(screen.getByLabelText('Skin tone medium'));
+    fireEvent.click(screen.getByLabelText('Skin tone dark'));
     expect(first).toHaveBeenCalledTimes(1);
     expect(second).toHaveBeenCalledTimes(1);
   });

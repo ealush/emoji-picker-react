@@ -58,12 +58,12 @@ describe('skin tone menu option names', () => {
     const options = await openToneMenu('thumbs up');
     const names = options.map((option) => option.getAttribute('aria-label'));
     expect(names).toEqual([
-      'thumbs up, Skin tone NEUTRAL',
-      'thumbs up, Skin tone LIGHT',
-      'thumbs up, Skin tone MEDIUM_LIGHT',
+      'thumbs up, Skin tone neutral',
+      'thumbs up, Skin tone light',
+      'thumbs up, Skin tone medium-light',
       'thumbs up, tono medio',
-      'thumbs up, Skin tone MEDIUM_DARK',
-      'thumbs up, Skin tone DARK',
+      'thumbs up, Skin tone medium-dark',
+      'thumbs up, Skin tone dark',
     ]);
     expect(options[3].querySelector('img')?.alt).toBe('thumbs up, tono medio');
   });
@@ -84,12 +84,12 @@ describe('skin tone menu option names', () => {
     );
     const options = await openToneMenu('thumbs up');
     expect(options.map((option) => option.getAttribute('aria-label'))).toEqual([
-      'thumbs up, Skin tone NEUTRAL',
-      'thumbs up, Skin tone LIGHT',
-      'thumbs up, Skin tone MEDIUM_LIGHT',
-      'thumbs up, Skin tone MEDIUM',
-      'thumbs up, Skin tone MEDIUM_DARK',
-      'thumbs up, Skin tone DARK',
+      'thumbs up, Skin tone neutral',
+      'thumbs up, Skin tone light',
+      'thumbs up, Skin tone medium-light',
+      'thumbs up, Skin tone medium',
+      'thumbs up, Skin tone medium-dark',
+      'thumbs up, Skin tone dark',
     ]);
   });
 
@@ -117,12 +117,12 @@ describe('skin tone menu option names', () => {
     const options = await openToneMenu('people holding hands');
     const names = options.map((option) => option.getAttribute('aria-label'));
     expect(names).toEqual([
-      'people holding hands, Skin tone NEUTRAL',
-      'people holding hands, Skin tone LIGHT',
-      'people holding hands, Skin tone LIGHT, Skin tone MEDIUM_LIGHT',
-      'people holding hands, Skin tone LIGHT, Skin tone MEDIUM',
-      'people holding hands, Skin tone LIGHT, Skin tone MEDIUM_DARK',
-      'people holding hands, Skin tone LIGHT, Skin tone DARK',
+      'people holding hands, Skin tone neutral',
+      'people holding hands, Skin tone light',
+      'people holding hands, Skin tone light, Skin tone medium-light',
+      'people holding hands, Skin tone light, Skin tone medium',
+      'people holding hands, Skin tone light, Skin tone medium-dark',
+      'people holding hands, Skin tone light, Skin tone dark',
     ]);
   });
 });

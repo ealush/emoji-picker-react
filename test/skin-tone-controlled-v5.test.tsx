@@ -32,8 +32,8 @@ describe('controlled skinTone', () => {
         onSkinToneChange={onSkinToneChange}
       />,
     );
-    fireEvent.click(tone(container, 'Skin tone NEUTRAL'));
-    fireEvent.click(tone(container, 'Skin tone MEDIUM'));
+    fireEvent.click(tone(container, 'Skin tone neutral'));
+    fireEvent.click(tone(container, 'Skin tone medium'));
     expect(onSkinToneChange).toHaveBeenCalledWith(SkinTones.MEDIUM);
     expect(thumbsUp(container)?.getAttribute('data-epr-unified')).toBe('1f44d');
   });
@@ -44,8 +44,8 @@ describe('controlled skinTone', () => {
       return <EmojiPicker skinTone={tone} onSkinToneChange={setTone} />;
     }
     const { container } = render(<Controlled />);
-    fireEvent.click(tone(container, 'Skin tone NEUTRAL'));
-    fireEvent.click(tone(container, 'Skin tone MEDIUM'));
+    fireEvent.click(tone(container, 'Skin tone neutral'));
+    fireEvent.click(tone(container, 'Skin tone medium'));
     expect(thumbsUp(container)?.getAttribute('data-epr-unified')).toBe(
       '1f44d-1f3fd',
     );

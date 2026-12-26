@@ -347,7 +347,7 @@ test('every recipe looks right in each interaction state', async ({
       await safeClick(toneToggle);
       await expect
         .soft(
-          page.getByLabel('Skin tone MEDIUM', { exact: true }),
+          page.getByLabel('Skin tone medium', { exact: true }),
           `${id}: skin tone fan`,
         )
         .toBeVisible();

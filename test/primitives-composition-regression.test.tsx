@@ -150,13 +150,13 @@ describe('composition owns primitive presence', () => {
         ?.getAttribute('aria-label');
     const { container, rerender } = render(<EmojiPicker emojiData={data} />);
     // The first click opens the tone fan, the second chooses.
-    fireEvent.click(screen.getByRole('button', { name: 'Skin tone NEUTRAL' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Skin tone DARK' }));
-    expect(pressed(container)).toBe('Skin tone DARK');
+    fireEvent.click(screen.getByRole('button', { name: 'Skin tone neutral' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skin tone dark' }));
+    expect(pressed(container)).toBe('Skin tone dark');
     rerender(<EmojiPicker emojiData={data} open={false} />);
     expect(container.innerHTML).toBe('');
     rerender(<EmojiPicker emojiData={data} open />);
-    expect(pressed(container)).toBe('Skin tone DARK');
+    expect(pressed(container)).toBe('Skin tone dark');
   });
 });
 
