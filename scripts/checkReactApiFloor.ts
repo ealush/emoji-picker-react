@@ -34,10 +34,10 @@ export const ALLOWED = {
   text: `const safeReact: any = { ...React };
 const useExternalStore = safeReact.useSyncExternalStore;
 
-const useScrollValue: (store: ScrollStore) => number = useExternalStore
+const useScrollValue: (store: ScrollStore) => Position = useExternalStore
   ? (store) => useExternalStore(store.subscribe, store.get, serverScrollTop)
   : (store) => {
-      const [value, setValue] = useState(0);
+      const [value, setValue] = useState(TOP);
       useEffect(() => store.subscribe(() => setValue(store.get())), [store]);
       return value;
     };

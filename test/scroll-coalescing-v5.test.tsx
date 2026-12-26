@@ -2,6 +2,7 @@ import { act, fireEvent, renderHook } from '@testing-library/react';
 import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { onPickerScroll } from '../src/DomUtils/scrollTo';
 import { useOnScroll } from '../src/hooks/useOnScroll';
 
 const { closeAllOpenToggles } = vi.hoisted(() => ({
@@ -103,4 +104,134 @@ describe('v5 scroll commit coalescing', () => {
     });
     unmount();
   });
+
+  // The browser paints right after an animation frame and its microtasks, so
+  // the new position has to be rendered by then, not by a later task.
+  it('renders a jump by the picker itself before the frame is painted', async () => {
+    const scheduled: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+      scheduled.push(callback),
+    );
+    const scroller = document.createElement('div');
+    const bodyRef = { current: scroller };
+    const { result, unmount } = renderHook(() => useOnScroll(bodyRef));
+    const global = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const actEnvironment = global.IS_REACT_ACT_ENVIRONMENT;
+    global.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      scroller.scrollTop = 120;
+      onPickerScroll.get(scroller)?.();
+      scheduled.forEach((callback) => callback(0));
+      await Promise.resolve();
+      expect(result.current).toBe(120);
+    } finally {
+      global.IS_REACT_ACT_ENVIRONMENT = actEnvironment;
+      unmount();
+    }
+  });
+
+  it('keeps whichever came last, a jump or a scroll', () => {
+    const scheduled: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+      scheduled.push(callback),
+    );
+    const scroller = document.createElement('div');
+    const bodyRef = { current: scroller };
+    const { result, unmount } = renderHook(() => useOnScroll(bodyRef));
+    const jump = (top: number) =>
+      act(() => {
+        scroller.scrollTop = top;
+        onPickerScroll.get(scroller)?.();
+      });
+    const scroll = (top: number) => {
+      scroller.scrollTop = top;
+      fireEvent.scroll(scroller);
+      act(() => scheduled.splice(0).forEach((callback) => callback(0)));
+    };
+
+    jump(500);
+    expect(result.current).toBe(500);
+    scroll(120);
+    expect(result.current).toBe(120);
+    jump(500);
+    expect(result.current).toBe(500);
+    unmount();
+  });
+
+  it('renders only when the position moves, whoever reports it', () => {
+    const scheduled: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+      scheduled.push(callback),
+    );
+    const scroller = document.createElement('div');
+    const bodyRef = { current: scroller };
+    let renders = 0;
+    const { result, unmount } = renderHook(() => {
+      renders += 1;
+      return useOnScroll(bodyRef);
+    });
+    const jump = (...tops: number[]) =>
+      act(() => {
+        tops.forEach((top) => {
+          scroller.scrollTop = top;
+          onPickerScroll.get(scroller)?.();
+        });
+      });
+    const scroll = (top: number) => {
+      scroller.scrollTop = top;
+      fireEvent.scroll(scroller);
+      act(() => scheduled.splice(0).forEach((callback) => callback(0)));
+    };
+
+    scroll(120);
+    // Two jumps in one frame: the second wins.
+    jump(300, 500);
+    expect(result.current).toBe(500);
+
+    // The browser's own event for that jump.
+    const afterJump = renders;
+    scroll(500);
+    expect(renders).toBe(afterJump);
+
+    // A real scroll back to where the last scroll event had been.
+    scroll(120);
+    expect(result.current).toBe(120);
+    jump(500);
+    expect(result.current).toBe(500);
+    unmount();
+  });
+
+  // A scroll event and a jump can share a frame, in either order. The frame
+  // the scroll scheduled must not bring the older position back.
+  it.each(['before', 'after'])(
+    'keeps a jump made %s the pending scroll frame runs',
+    (when) => {
+      const scheduled: FrameRequestCallback[] = [];
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+        scheduled.push(callback),
+      );
+      const scroller = document.createElement('div');
+      const bodyRef = { current: scroller };
+      const { result, unmount } = renderHook(() => useOnScroll(bodyRef));
+      const frame = () =>
+        act(() => scheduled.splice(0).forEach((callback) => callback(0)));
+      const jump = () =>
+        act(() => {
+          scroller.scrollTop = 3000;
+          onPickerScroll.get(scroller)?.();
+        });
+
+      scroller.scrollTop = 100;
+      fireEvent.scroll(scroller);
+      if (when === 'before') {
+        jump();
+        frame();
+      } else {
+        frame();
+        jump();
+      }
+      expect(result.current).toBe(3000);
+      unmount();
+    },
+  );
 });

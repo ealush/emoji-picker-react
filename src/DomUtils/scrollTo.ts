@@ -13,6 +13,19 @@ import {
   queryScrollBody,
 } from './selectors';
 
+// The viewport's scroll state, told at once when the picker scrolls itself.
+// The browser's own scroll event comes a frame later, after the new position
+// has been painted without its rows.
+export const onPickerScroll = /* @__PURE__ */ new WeakMap<
+  Element,
+  () => void
+>();
+
+function setScrollTop(element: Element, top: number): void {
+  element.scrollTop = top;
+  onPickerScroll.get(element)?.();
+}
+
 export function scrollTo(
   root: NullableElement,
   top: number | (() => number) = 0,
@@ -26,7 +39,7 @@ export function scrollTo(
 
   requestAnimationFrame(() => {
     if (!shouldScroll || shouldScroll())
-      $eprBody.scrollTop = typeof top === 'function' ? top() : top;
+      setScrollTop($eprBody, typeof top === 'function' ? top() : top);
   });
 }
 
@@ -37,7 +50,7 @@ export function useScrollTo() {
     (top: number) => {
       requestAnimationFrame(() => {
         if (BodyRef.current) {
-          BodyRef.current.scrollTop = top;
+          setScrollTop(BodyRef.current, top);
         }
       });
     },
