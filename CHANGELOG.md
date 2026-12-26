@@ -1,3 +1,9 @@
+## [5.7.1](https://github.com/ealush/emoji-picker-react/compare/5.7.0...5.7.1) (2026-12-26)
+
+### Bug Fixes
+
+* draw rows in the frame of a category jump ([#707](https://github.com/ealush/emoji-picker-react/issues/707)) ([041eed2](https://github.com/ealush/emoji-picker-react/commit/041eed272b18ab750bc6c5d10771de23736a631c))
+
 ## [5.7.0](https://github.com/ealush/emoji-picker-react/compare/5.6.1...5.7.0) (2026-12-26)
 
 ### Features
