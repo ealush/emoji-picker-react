@@ -1,3 +1,9 @@
+## [5.7.2](https://github.com/ealush/emoji-picker-react/compare/5.7.1...5.7.2) (2026-12-26)
+
+### Bug Fixes
+
+* **search:** keep a finished IME word while a controlled value is late ([#713](https://github.com/ealush/emoji-picker-react/issues/713)) ([5fc6273](https://github.com/ealush/emoji-picker-react/commit/5fc627359a81fb61645a30cf79dc4ada9654962f))
+
 ## [5.7.1](https://github.com/ealush/emoji-picker-react/compare/5.7.0...5.7.1) (2026-12-26)
 
 ### Bug Fixes
