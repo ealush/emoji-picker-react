@@ -456,3 +456,43 @@ describe('controlled search: a proposal the box dropped is gone', () => {
     expect(input.value).toBe('ca');
   });
 });
+
+describe('controlled search: a key newer than the answer', () => {
+  it('builds the next grid key on a letter typed before the answer synced', async () => {
+    const proposals: string[] = [];
+    let apply!: (value: string) => void;
+    let typed = false;
+    function Parent() {
+      const [value, setValue] = React.useState('');
+      apply = setValue;
+      // Between the answer's commit and the picker's effects for it.
+      React.useLayoutEffect(() => {
+        if (value === 'a' && !typed) {
+          typed = true;
+          fireEvent.change(document.querySelector('input')!, {
+            target: { value: 'abz' },
+          });
+        }
+      }, [value]);
+      return (
+        <EmojiPicker
+          emojiData={data}
+          emojiStyle={EmojiStyle.NATIVE}
+          searchValue={value}
+          onSearchChange={(next) => proposals.push(next)}
+        />
+      );
+    }
+    render(<Parent />);
+    const input = (await screen.findByRole('textbox')) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'a' } });
+    fireEvent.change(input, { target: { value: 'ab' } });
+    act(() => apply('a'));
+    const button = document.querySelector<HTMLElement>(
+      '[role="grid"] button[data-epr-unified]',
+    )!;
+    button.focus();
+    fireEvent.keyDown(button, { key: 'c' });
+    expect(proposals).toEqual(['a', 'ab', 'abz', 'abzc']);
+  });
+});
