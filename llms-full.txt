@@ -4166,6 +4166,8 @@ npm ci
 npm run dev
 ```
 
+Open http://localhost:3000/emoji-picker-react/ (the `http://localhost:3000` that Next prints is a 404). `next dev` also writes `AGENTS.md` and `CLAUDE.md` here and edits `next-env.d.ts`; do not commit those.
+
 The root prepare script builds the library before the website installs its local copy (`file:..`, `install-links=true`). After library changes, rebuild the root and reinstall the website copy. The v5 feature branch is `master-v5`; before the v5 release the site identifies itself as a preview and explains that npm latest may still be v4. Publishing npm and promoting the site are separate maintainer actions.
 
 ## API examples

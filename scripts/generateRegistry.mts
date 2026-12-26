@@ -3,25 +3,81 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const registry = {
-  $schema: 'https://ui.shadcn.com/schema/registry-item.json',
-  name: 'emoji-picker',
-  type: 'registry:ui',
-  title: 'Emoji Picker React',
-  description:
-    'Composable emoji picker with keyboard navigation, localized labels, custom emoji and reactions.',
-  dependencies: ['emoji-picker-react@^5.0.0'],
-  files: [
-    {
-      path: 'registry/emoji-picker.tsx',
-      type: 'registry:ui',
-      content: fs.readFileSync(
-        path.join(root, 'registry/emoji-picker.tsx'),
-        'utf8',
-      ),
-    },
-  ],
+
+type Item = {
+  name: string;
+  title: string;
+  description: string;
+  files: string[];
+  /** False until the item is deployed at its live URL. */
+  published?: false;
+  /** The oldest release the item works with; any v5 when absent. */
+  since?: string;
 };
+
+// The autocomplete rules and state are the composer demo's own files
+// (demo/composer/src/autocomplete), copied unchanged.
+const AUTOCOMPLETE = [
+  'emoji-autocomplete.tsx',
+  'useEmojiAutocomplete.ts',
+  'findEmojiQuery.ts',
+];
+
+// Every item carries all the files it imports, so each installs on its own
+// from a direct URL; no registry namespace is assumed.
+const ITEMS: Item[] = [
+  {
+    name: 'emoji-picker',
+    title: 'Emoji Picker React',
+    description:
+      'Composable emoji picker with keyboard navigation, localized labels, custom emoji and reactions.',
+    files: ['emoji-picker.tsx'],
+  },
+  {
+    name: 'emoji-reactions',
+    title: 'Emoji reactions',
+    description:
+      'A compact reaction bar that expands into the full emoji picker.',
+    files: ['emoji-reactions.tsx'],
+    published: false,
+  },
+  {
+    name: 'emoji-autocomplete',
+    title: 'Emoji autocomplete',
+    description:
+      'A textarea that suggests emoji for :name, with keyboard selection and Escape to dismiss.',
+    files: AUTOCOMPLETE,
+    published: false,
+    // searchEmojis(query, { order: 'relevance' })
+    since: '5.5.0',
+  },
+  {
+    name: 'emoji-composer',
+    title: 'Emoji composer',
+    description:
+      'A message box with :name suggestions and an emoji picker button.',
+    files: ['emoji-composer.tsx', ...AUTOCOMPLETE, 'emoji-picker.tsx'],
+    published: false,
+    // searchEmojis(query, { order: 'relevance' })
+    since: '5.5.0',
+  },
+];
+
+const items = ITEMS.map(({ files, published, since, ...item }) => ({
+  $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+  name: item.name,
+  type: 'registry:ui',
+  title: item.title,
+  description: item.description,
+  dependencies: [`emoji-picker-react@^${since ?? '5.0.0'}`],
+  files: files.map((file) => ({
+    path: `registry/${file}`,
+    type: 'registry:ui',
+    content: fs.readFileSync(path.join(root, 'registry', file), 'utf8'),
+  })),
+  ...(published === false ? { meta: { published } } : {}),
+}));
+
 // The registry index, served flat beside its items as the shadcn registry
 // directory requires (`/r/registry.json` + `/r/{name}.json`). Index entries
 // list files without `content`; the item JSON carries the source.
@@ -29,27 +85,22 @@ const index = {
   $schema: 'https://ui.shadcn.com/schema/registry.json',
   name: 'emoji-picker-react',
   homepage: 'https://ealush.com/emoji-picker-react',
-  items: [
-    {
-      ...registry,
-      $schema: undefined,
-      files: registry.files.map(({ path: file, type }) => ({
-        path: file,
-        type,
-      })),
-    },
-  ],
+  items: items.map((item) => ({
+    ...item,
+    $schema: undefined,
+    files: item.files.map(({ path: file, type }) => ({ path: file, type })),
+  })),
 };
+
 const out = path.join(root, 'website/public/r');
 fs.mkdirSync(out, { recursive: true });
-fs.writeFileSync(
-  path.join(out, 'emoji-picker.json'),
-  JSON.stringify(registry, null, 2) + '\n',
-);
-fs.writeFileSync(
-  path.join(out, 'registry.json'),
-  JSON.stringify(index, null, 2) + '\n',
-);
+const write = (file: string, value: unknown) =>
+  fs.writeFileSync(
+    path.join(out, file),
+    JSON.stringify(value, null, 2) + '\n',
+  );
+for (const item of items) write(`${item.name}.json`, item);
+write('registry.json', index);
 console.log(
-  'registry: generated website/public/r/emoji-picker.json and registry.json',
+  `registry: generated ${items.map((item) => `${item.name}.json`).join(', ')} and registry.json in website/public/r`,
 );
