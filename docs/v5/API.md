@@ -121,7 +121,7 @@ When nothing matches a query of several words as a phrase, the results match eve
 
 Among equally good matches, more used emojis come first, so `heart` lists ❤️ before 💘 and 😍. The bundled datasets mark the 100 most used emojis with `p`: 1 for the top 10, 2 for the next 20, 3 for the rest. Usage comes from a snapshot of [emojitracker](https://emojitracker.com/) by Emojipedia, without flags and holiday emojis, whose use follows the news and the calendar. Emojis without `p` come after ranked ones; to rank emojis in your own dataset, set `p` the same way. The user's own suggestions and recents come before both: among equally good matches they lead, in their suggested order. Remaining ties keep the configured category order, and custom emojis rank with the rest. Enter from the search input selects the first result. The results section's `data-epr-category` is `search`; a custom `CategoryHeader` receives `{ id: 'search', name: labels.searchResults }`. When nothing matches, the picker may correct a mistyped word: the name then reads `Search results (rocket)`, the announced count starts with it, and the ID and `data-epr-category` stay the same. `searchEmojis` from `emoji-picker-react/data` keeps dataset order unless given `order: 'relevance'`, which lists matches as above.
 
-To keep your own order instead, pass `searchOrder="configured"`. The results are still one list, but nothing is ranked: `suggestedEmojis` (or the user's recents) come first, then the categories as configured, each in its dataset's order. Use it when your app ranks the emojis itself, for example by its own shortcode names:
+To keep your own order instead, pass `searchOrder="configured"`. The results are still one list, but nothing is ranked: the matches follow your categories, each in its dataset's order. `suggestedEmojis` (or the user's recents) come first, as long as `suggested` is the first category, which is the default. Use it when your app ranks the emojis itself, for example by its own shortcode names:
 
 ```tsx
 <EmojiPicker searchOrder="configured" suggestedEmojis={ranked} emojiData={withOwnNames} />
@@ -441,7 +441,15 @@ export function OwnSearchBox() {
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
-      <Picker.Root searchValue={search} style={{ height: 400 }}>
+      <Picker.Root
+        searchValue={search}
+        onSearchChange={(value) => {
+          // Escape on an emoji clears the search, and that emoji may go away.
+          setSearch(value);
+          if (!value) box.current?.focus();
+        }}
+        style={{ height: 400 }}
+      >
         <Picker.Viewport>
           <Picker.List />
         </Picker.Viewport>
