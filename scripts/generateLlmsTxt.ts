@@ -130,6 +130,11 @@ const DOCS: Array<[string, string, string]> = [
     'prop and payload mapping, size comparison, CSP',
   ],
   [
+    'docs/v5/MIGRATING_FROM_FRIMOUSSE.md',
+    'Migrating from Frimousse',
+    'part, callback, styling attribute and data mapping',
+  ],
+  [
     'website/README.md',
     'Website examples',
     'typed customization, locale loading and composition',

@@ -1,0 +1,88 @@
+body {
+  font-family: sans-serif;
+  margin: 16px;
+}
+
+/* Basic: both libraries need a height on the root. */
+.basic-picker {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  height: 360px;
+}
+.basic-picker [frimousse-viewport],
+.basic-picker [data-epr-part='viewport'] {
+  flex: 1;
+}
+
+/* Fully styled grid: Frimousse's attributes, then data-epr-part. */
+.grid-picker {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  height: 360px;
+  background: rgb(24, 24, 27);
+  color: rgb(250, 250, 250);
+}
+.grid-viewport {
+  flex: 1;
+}
+.grid-picker [frimousse-search],
+.grid-picker [data-epr-part='search-input'] {
+  background: rgb(39, 39, 42);
+  color: inherit;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px;
+}
+.grid-picker .grid-header {
+  background: rgb(24, 24, 27);
+  color: rgb(161, 161, 170);
+  font-size: 12px;
+  padding: 6px;
+}
+.grid-picker .grid-cell {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 22px;
+}
+.grid-picker [data-epr-part='emoji'] {
+  --epr-emoji-size: 24px;
+  --epr-emoji-padding: 6px;
+}
+.grid-picker [data-active].grid-cell,
+.grid-picker [data-epr-part='emoji'].grid-cell:hover,
+.grid-picker [data-epr-part='emoji'].grid-cell:focus-visible {
+  background: rgb(63, 63, 70);
+}
+.grid-preview {
+  padding: 8px;
+}
+
+.editor-picker {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  height: 320px;
+  border: 1px solid #ccc;
+}
+.editor-picker [frimousse-viewport],
+.editor-picker [data-epr-part='viewport'] {
+  flex: 1;
+}
+.basic-picker [data-epr-part='emoji']:hover,
+.basic-picker [data-epr-highlighted] {
+  background: rgb(228, 228, 231);
+}
+.grid-picker [data-epr-part='emoji'].grid-cell[data-epr-highlighted] {
+  background: rgb(63, 63, 70);
+}
+
+/* keepSearchFocus highlight, and Frimousse's equivalent. */
+[data-epr-highlighted],
+.editor-picker [frimousse-emoji][data-active] {
+  outline: 2px solid rgb(37, 99, 235);
+}

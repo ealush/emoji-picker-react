@@ -2,6 +2,8 @@
 
 emoji-picker-react runs **offline, under a strict Content Security Policy, with no CDN**. The emoji data for 28 languages is in the package, native emoji are the default, and the injected styles accept your policy's `nonce`. A React component replaces emoji-mart's web component, so the picker sits in your DOM where your CSS reaches it.
 
+The `before` and `after` forms of a basic picker and of custom emojis are built and driven in a browser by [`tools/migrate/verify`](../../tools/migrate/verify/run.ts).
+
 Reasons teams switch, as of emoji-mart 5.6.0 (last published April 2024) and `@emoji-mart/react` 1.1.1:
 
 - **React 19.** `@emoji-mart/react` declares `react: ^16.8 || ^17 || ^18`, so a React 19 install fails with `ERESOLVE` unless you pass `--legacy-peer-deps`. emoji-picker-react supports React 16.8 through 19.
@@ -11,22 +13,22 @@ Reasons teams switch, as of emoji-mart 5.6.0 (last published April 2024) and `@e
 
 ## Size
 
-Measured 2026-12-24 with `npm run compare:sizes` (esbuild, minified, gzip -9, React external). The script installs each library from npm into a scratch directory, bundles the smallest working picker for each, and prints this table. Run it to check the numbers with your versions.
+Measured 2026-12-25 with `npm run compare:sizes` (esbuild, minified, gzip -9, React external). The script installs each library from npm into a scratch directory, bundles the smallest working picker for each, and prints this table. Run it to check the numbers with your versions.
 
 | Picker                               | Initial JS (gz) | Deferred JS (gz) | Fetched at runtime (gz) | Install size |
 | ------------------------------------ | --------------- | ---------------- | ----------------------- | ------------ |
-| emoji-picker-react `<EmojiPicker />` | 74.8 KB         | 1.2 KB           | —                       | 20.2 MB      |
-| emoji-picker-react primitives        | 39.2 KB         | 32.1 KB          | —                       | 20.2 MB      |
+| emoji-picker-react `<EmojiPicker />` | 72.3 KB         | 1.2 KB           | —                       | 20.6 MB      |
+| emoji-picker-react primitives        | 36.7 KB         | 32.1 KB          | —                       | 20.6 MB      |
 | emoji-mart with `data` (offline)     | 105.9 KB        | —                | —                       | 29.6 MB      |
 | emoji-mart default                   | 27.0 KB         | —                | 79.2 KB from jsDelivr   | 1.6 MB       |
 | frimousse                            | 9.0 KB          | —                | 92.7 KB from jsDelivr   | 0.3 MB       |
 
-Versions: emoji-picker-react after 5.3.0 (unreleased), emoji-mart 5.6.0 with `@emoji-mart/react` 1.1.1 and `@emoji-mart/data` 1.2.1, frimousse 0.4.0.
+Versions: emoji-picker-react 5.5.0, emoji-mart 5.6.0 with `@emoji-mart/react` 1.1.1 and `@emoji-mart/data` 1.2.1, frimousse 0.4.0.
 
 How to read it:
 
 - **Initial JS** is the entry chunk and its static imports. **Deferred JS** loads from your own bundle after first render. **Fetched at runtime** is data the default configuration downloads from a third-party CDN.
-- Against offline emoji-mart, the batteries-included picker ships less JavaScript, and the primitives entry renders with 39.2 KB and streams its English dataset from your own bundle.
+- Against offline emoji-mart, the batteries-included picker ships less JavaScript, and the primitives entry renders with 36.7 KB and streams its English dataset from your own bundle.
 - A CDN-backed picker ships less JavaScript, then downloads its data from a third party on every cold cache, which an offline or CSP-restricted app cannot allow.
 - **Install size** is disk space in `node_modules`, not bundle size. emoji-picker-react installs 28 locale datasets, and a bundle includes only the one you import.
 

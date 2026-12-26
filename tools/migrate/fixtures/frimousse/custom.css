@@ -1,0 +1,34 @@
+.my-picker {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  height: 360px;
+}
+.my-picker [frimousse-viewport],
+.my-picker [data-epr-part='viewport'] {
+  flex: 1;
+}
+/* Single-class rules, as an app would write them. */
+.my-row {
+  padding-inline: 8px;
+}
+.my-cell {
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  --epr-emoji-size: 24px;
+  --epr-emoji-padding: 4px;
+}
+.my-picker {
+  --epr-emoji-size: 24px;
+  --epr-emoji-padding: 4px;
+}
+.my-header {
+  padding: 6px 8px;
+  font-size: 12px;
+  background: white;
+}
+/* We have no Row: inset the grid from its container instead. */
+.my-picker [data-epr-part='viewport'] {
+  padding-inline: 8px;
+}
