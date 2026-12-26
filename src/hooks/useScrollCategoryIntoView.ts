@@ -20,6 +20,10 @@ import { normalizeQuery } from '../data-core/prepare';
 // search matches the input and the target is laid out, with a safety cap;
 // a newer jump supersedes this one.
 const MAX_WAIT_MS = 3000;
+// A section the app has only just configured is in the DOM a frame or two
+// later. An id that names no section stops here.
+const MAX_MISSING_FRAMES = 10;
+const USER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
 // CSS.escape is missing in some embedded WebViews and older test DOMs; a
 // quoted attribute value only needs backslashes and quotes escaped.
@@ -31,6 +35,30 @@ function escapeAttributeValue(value: string): string {
 
 function searchInputValue(input: HTMLInputElement | null): string | undefined {
   return input ? normalizeQuery(input.value) : undefined;
+}
+
+// Waits some frames for a section that is not in the DOM yet. Anything the
+// user does in the picker meanwhile drops the jump.
+function missingSectionWait(rootRef: React.RefObject<HTMLElement | null>) {
+  let frames = 0;
+  let root: HTMLElement | null = null;
+  const wait = { dropped: false, again, end };
+  function note() {
+    wait.dropped = true;
+  }
+  function again(attempt: () => void): boolean {
+    if (frames++ >= MAX_MISSING_FRAMES) return false;
+    if (!root) {
+      root = rootRef.current;
+      USER_INPUT.forEach((type) => root?.addEventListener(type, note, true));
+    }
+    requestAnimationFrame(attempt);
+    return true;
+  }
+  function end() {
+    USER_INPUT.forEach((type) => root?.removeEventListener(type, note, true));
+  }
+  return wait;
 }
 
 export function useScrollCategoryIntoView() {
@@ -46,18 +74,25 @@ export function useScrollCategoryIntoView() {
     // An explicit jump supersedes pending scroll/focus work (e.g. the
     // post-search scroll to top).
     registry.invalidate();
-    const generation = registry.currentGeneration();
+    const generation = registry.currentJump();
     const deadline = Date.now() + MAX_WAIT_MS;
+    const wait = missingSectionWait(PickerMainRef);
+    const isWanted = () =>
+      !!BodyRef.current && !wait.dropped && registry.isCurrentJump(generation);
 
     const attempt = () => {
-      if (!registry.isCurrent(generation) || !BodyRef.current) {
-        return;
+      if (!isWanted()) {
+        return wait.end();
       }
       // Group names are user-controlled; escape for the attribute selector.
-      const $category = BodyRef.current.querySelector(
+      const $category = BodyRef.current!.querySelector(
         `[data-epr-category="${escapeAttributeValue(category)}"]`,
       ) as NullableElement;
 
+      if (!$category && wait.again(attempt)) {
+        return;
+      }
+      wait.end();
       if (!$category) {
         return;
       }
@@ -82,10 +117,10 @@ export function useScrollCategoryIntoView() {
         PickerMainRef.current,
         () => $category.offsetTop,
         () =>
-          registry.isCurrent(generation) &&
+          registry.isCurrentJump(generation) &&
           !!BodyRef.current?.contains($category),
       );
     };
-    attempt();
+    registry.afterRender(attempt);
   };
 }

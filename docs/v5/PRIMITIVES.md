@@ -136,7 +136,10 @@ All public hooks require Root:
   An object dataset works synchronously; a stable loader is loaded on demand.
 - `useCategoryNavigation()` returns category IDs/names, `activeCategory` and
   `jumpToCategory(id)`. Use the returned IDs, including custom group identities.
-  Group order/membership changes cancel pending navigation completions.
+  A jump may be asked for in the same handler that changes `categories`: it
+  lands on the new list, also on a section the change adds. A later jump, a
+  search, a reactions transition or new emoji data replaces a pending jump.
+  Group order/membership changes cancel other pending navigation completions.
 - `usePickerMode()` returns `reactionsOpen`, `canExpand`, `expand()` and
   `collapse()`. Expansion respects `allowExpandReactions`. Supply Reactions
   and Panel if your composition uses collapse.
