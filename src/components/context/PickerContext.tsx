@@ -91,6 +91,14 @@ const PickerServicesContext =
     requestNativeProbe: () => undefined,
   });
 
+// Whether the committed result belongs to a search that has been cleared.
+// Its own slice: only what shows a result count rerenders for it.
+const ClearedSearchContext = /* @__PURE__ */ React.createContext<{
+  stale: boolean;
+  // Notes a requested term; call the answer once that term is committed.
+  request: (term: string) => () => void;
+}>({ stale: false, request: () => () => {} });
+
 const SearchSliceContext = /* @__PURE__ */ React.createContext<{
   searchTerm: [string, (term: string) => Promise<string>];
   suggestedUpdateState: [number, (term: number) => void];
@@ -401,6 +409,7 @@ export function PickerContextProvider({ children }: Props) {
   );
 
   const searchTerm = useSliceValue(useDebouncedState('', 100));
+  const clearedSearch = useClearedSearchValue();
   const suggestedUpdateState = useSliceValue(
     useDebouncedState(Date.now(), 200),
   );
@@ -509,19 +518,21 @@ export function PickerContextProvider({ children }: Props) {
     <PickerServicesContext.Provider value={servicesValue}>
       <NativeSupportContext.Provider value={nativeSupport}>
         <SearchSliceContext.Provider value={searchValue}>
-          <SearchInputSliceContext.Provider value={searchInputValue}>
-            <ReactionsSliceContext.Provider value={reactionsValue}>
-              <VariationSliceContext.Provider value={variationValue}>
-                <SkinToneSliceContext.Provider value={skinToneValue}>
-                  <ViewportSliceContext.Provider value={viewportValue}>
-                    <LoadSliceContext.Provider value={loadValue}>
-                      {children}
-                    </LoadSliceContext.Provider>
-                  </ViewportSliceContext.Provider>
-                </SkinToneSliceContext.Provider>
-              </VariationSliceContext.Provider>
-            </ReactionsSliceContext.Provider>
-          </SearchInputSliceContext.Provider>
+          <ClearedSearchContext.Provider value={clearedSearch}>
+            <SearchInputSliceContext.Provider value={searchInputValue}>
+              <ReactionsSliceContext.Provider value={reactionsValue}>
+                <VariationSliceContext.Provider value={variationValue}>
+                  <SkinToneSliceContext.Provider value={skinToneValue}>
+                    <ViewportSliceContext.Provider value={viewportValue}>
+                      <LoadSliceContext.Provider value={loadValue}>
+                        {children}
+                      </LoadSliceContext.Provider>
+                    </ViewportSliceContext.Provider>
+                  </SkinToneSliceContext.Provider>
+                </VariationSliceContext.Provider>
+              </ReactionsSliceContext.Provider>
+            </SearchInputSliceContext.Provider>
+          </ClearedSearchContext.Provider>
         </SearchSliceContext.Provider>
       </NativeSupportContext.Provider>
     </PickerServicesContext.Provider>
@@ -594,6 +605,27 @@ export function useIsActiveEmoji(unified?: string): boolean {
 export function useReactionsModeState() {
   const reactionsModeState = React.useContext(ReactionsSliceContext);
   return reactionsModeState;
+}
+
+function useClearedSearchValue() {
+  const clears = React.useRef(0);
+  const [stale, setStale] = React.useState(false);
+  const request = React.useCallback((term: string) => {
+    if (!term) {
+      clears.current += 1;
+      setStale(true);
+    }
+    // A term asked for before the last clear does not lift it.
+    const asked = clears.current;
+    return () => {
+      if (asked === clears.current) setStale(false);
+    };
+  }, []);
+  return React.useMemo(() => ({ stale, request }), [stale, request]);
+}
+
+export function useClearedSearch() {
+  return React.useContext(ClearedSearchContext);
 }
 
 export function useSearchTermState() {

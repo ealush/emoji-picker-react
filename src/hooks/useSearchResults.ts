@@ -1,4 +1,5 @@
 import {
+  useClearedSearch,
   useFilterRef,
   useSearchTermState,
 } from '../components/context/PickerContext';
@@ -8,6 +9,7 @@ import {
   customGroupFromCategoryConfig,
 } from '../config/categoryConfig';
 import { useCategoriesConfig } from '../config/useConfig';
+import { normalizeQuery } from '../data-core/prepare';
 import {
   emojiCanonicalUnified,
   emojiUnified,
@@ -17,6 +19,7 @@ import {
 import { useIsEmojiDisallowed } from './useDisallowedEmojis';
 import { useIsEmojiFiltered } from './useFilter';
 import { useIsEmojiHidden } from './useIsEmojiHidden';
+import { useAcceptedSearchValue } from './useSearchController';
 
 /**
  * Number of distinct emojis the list actually shows for the active search,
@@ -56,4 +59,16 @@ export function useVisibleSearchResultCount(): number | null {
     }
   }
   return visible.size;
+}
+
+/**
+ * The count to show with the search text. The text clears before the list
+ * does: an empty search has no count, and a cleared search's count does not
+ * come back under the next text.
+ */
+export function useShownResultCount(): number | null {
+  const count = useVisibleSearchResultCount();
+  const search = useAcceptedSearchValue();
+  const { stale } = useClearedSearch();
+  return !stale && normalizeQuery(search) ? count : null;
 }

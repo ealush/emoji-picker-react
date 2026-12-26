@@ -32,7 +32,7 @@ import {
   useSetSearchValue,
   useClearSearchValue,
 } from '../hooks/useSearchController';
-import { useVisibleSearchResultCount } from '../hooks/useSearchResults';
+import { useShownResultCount } from '../hooks/useSearchResults';
 import { EmojiClickData, SkinTones } from '../types/exposedTypes';
 
 import { useRootScope } from './scope';
@@ -115,7 +115,7 @@ export type SearchState = {
 export function useSearchState(): SearchState {
   useRootScope('useSearchState');
   const search = useAcceptedSearchValue();
-  const resultCount = useVisibleSearchResultCount();
+  const resultCount = useShownResultCount();
   return React.useMemo(() => ({ search, resultCount }), [search, resultCount]);
 }
 

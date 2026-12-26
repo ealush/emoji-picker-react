@@ -14,7 +14,7 @@ import { useCloseAllOpenToggles } from '../hooks/useCloseAllOpenToggles';
 import { useRegisterRegion } from '../hooks/useRegisterRegion';
 import { useEmojiDataState } from '../hooks/useResolvedEmojiData';
 import { useSearchInputController } from '../hooks/useSearchController';
-import { useVisibleSearchResultCount } from '../hooks/useSearchResults';
+import { useShownResultCount } from '../hooks/useSearchResults';
 
 import {
   composeHandlers,
@@ -59,7 +59,7 @@ export const SearchInput = /* @__PURE__ */ React.forwardRef<
   const label = useSearchLabelConfig();
   const placeholder = useSearchPlaceHolderConfig();
   const autoFocus = useAutoFocusSearchConfig();
-  const resultCount = useVisibleSearchResultCount();
+  const resultCount = useShownResultCount();
   const correctedHeading = useCorrectedHeading(labels.searchResults);
   const { loading, error } = useEmojiDataState();
   const controller = useSearchInputController();
