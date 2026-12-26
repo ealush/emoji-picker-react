@@ -1,3 +1,10 @@
+## [5.6.1](https://github.com/ealush/emoji-picker-react/compare/5.6.0...5.6.1) (2026-12-26)
+
+### Bug Fixes
+
+* **a11y:** read skin tones by plain names ([#700](https://github.com/ealush/emoji-picker-react/issues/700)) ([106baed](https://github.com/ealush/emoji-picker-react/commit/106baed440ef62da5dcc93026ae95a23afa6d1b7))
+* do not show "no results" while the search text is empty ([#701](https://github.com/ealush/emoji-picker-react/issues/701)) ([6e9ef2e](https://github.com/ealush/emoji-picker-react/commit/6e9ef2eaf73d4c7c7c24e0dad8b0d5d1b9dd10ba))
+
 ## [5.6.0](https://github.com/ealush/emoji-picker-react/compare/5.5.0...5.6.0) (2026-12-25)
 
 ### Features
