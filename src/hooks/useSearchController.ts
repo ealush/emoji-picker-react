@@ -193,6 +193,9 @@ export function useSearchInputController() {
   const compositionEchoRef = React.useRef<string | null>(null);
   const displayRef = React.useRef(display);
   displayRef.current = display;
+  // The accepted value the display last answered to. A finished composition
+  // moves it forward, so only a later parent value replaces the new text.
+  const syncedRef = React.useRef<string | null>(null);
 
   // Reconcile display with the accepted value whenever it changes
   // externally — but never while an IME composition owns the DOM value.
@@ -202,8 +205,11 @@ export function useSearchInputController() {
   // second commit per keystroke (the update bails out, but Profiler and
   // cascading-effect checks still observe it), doubling render work.
   React.useEffect(() => {
-    if (!composing && accepted !== displayRef.current) {
-      setDisplay(accepted);
+    if (!composing && accepted !== syncedRef.current) {
+      syncedRef.current = accepted;
+      if (accepted !== displayRef.current) {
+        setDisplay(accepted);
+      }
     }
   }, [accepted, composing, setDisplay]);
 
@@ -248,11 +254,13 @@ export function useSearchInputController() {
     const raw = event.currentTarget.value;
     setComposing(false);
     if (isControlled) {
+      // An ordinary typed edit: the text stays while a late parent answers.
+      // Putting the old prop back here lost it to the next composition.
+      syncedRef.current = accepted;
+      setDisplay(raw);
       emit(raw);
-      recordProposal(null);
-      // Reconcile to whatever the parent supplies, exactly as an ordinary
-      // controlled input would after composition.
-      setDisplay(searchValue ?? '');
+      recordProposal(raw);
+      reconcileControlled();
       compositionEchoRef.current = raw;
       queueMicrotask(() => {
         if (compositionEchoRef.current === raw) {

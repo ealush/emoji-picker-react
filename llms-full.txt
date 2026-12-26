@@ -1928,6 +1928,8 @@ function ControlledPicker() {
 }
 ```
 
+Set the value directly in `onSearchChange`, as for any controlled input. With a value that arrives later (a timer, a transition, a router), typed letters can be lost and Enter can insert the wrong emoji, so keep the value immediate and delay the slow work instead.
+
 Uncontrolled:
 
 ```tsx

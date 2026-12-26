@@ -191,12 +191,24 @@ describe('primitive adoption contracts', () => {
     );
     expect(ref.current).toBe(screen.getByRole('textbox'));
     expect(ref.current).toHaveClass('my-input');
+    const shown = () =>
+      Array.from(
+        document.querySelectorAll('[role="grid"] [data-epr-unified]'),
+        (cell) => cell.getAttribute('data-epr-unified'),
+      );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 250)));
+    const filtered = shown();
     fireEvent.compositionStart(ref.current!);
     fireEvent.change(ref.current!, { target: { value: '猫' } });
     expect(emit).not.toHaveBeenCalled();
     fireEvent.compositionEnd(ref.current!, { data: '猫' });
     expect(emit).toHaveBeenCalledExactlyOnceWith('猫');
-    expect(ref.current).toHaveValue('cat');
+    expect(ref.current).toHaveValue('猫');
+    await vi.waitFor(() => expect(ref.current).toHaveValue('cat'), {
+      timeout: 2000,
+    });
+    expect(emit).toHaveBeenCalledExactlyOnceWith('猫');
+    expect(shown()).toEqual(filtered);
   });
 
   it('updates custom active cell markup without rerendering unrelated cells', () => {
