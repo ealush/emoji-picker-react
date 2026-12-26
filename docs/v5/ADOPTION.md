@@ -91,7 +91,13 @@ Emoji names/categories come from any of the 28 bundled datasets or your own data
 npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-picker.json
 ```
 
-The registry item depends on `emoji-picker-react@^5.0.0`. The registry component styles its search input, tabs, emoji cells, headers, tone button and variations menu with your shadcn theme classes (`bg-popover`, `bg-accent`, `border-input`, …) through `components` and `[data-epr-part]` variants, so it follows light, dark and custom themes. The picker keeps behavior and cell geometry. Wrap it in your existing Popover:
+Three more items install the same way:
+
+- A reaction bar that expands into the full picker: `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-reactions.json`
+- A textarea with `:name` suggestions (emoji-picker-react 5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
+- A message box with suggestions and a picker button (5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
+
+The `emoji-picker` item depends on `emoji-picker-react@^5.0.0`. The registry component styles its search input, tabs, emoji cells, headers, tone button and variations menu with your shadcn theme classes (`bg-popover`, `bg-accent`, `border-input`, …) through `components` and `[data-epr-part]` variants, so it follows light, dark and custom themes. The picker keeps behavior and cell geometry. Wrap it in your existing Popover:
 
 ```tsx
 <Popover open={open} onOpenChange={setOpen}>

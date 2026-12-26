@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useState } from 'react';
 
 import styles from '@/styles/Home.module.css';
@@ -26,6 +27,11 @@ export function App() {
     text: 'Copies a component into your project that uses your theme’s tokens.',
     install:
       'npx shadcn@latest add popover https://ealush.com/emoji-picker-react/r/emoji-picker.json',
+    more: [
+      ['emoji-reactions', 'A reaction bar that expands into the full picker.'],
+      ['emoji-autocomplete', 'A textarea with :name suggestions.'],
+      ['emoji-composer', 'A message box with suggestions and a picker button.'],
+    ],
     code: `import { EmojiPicker } from '@/components/ui/emoji-picker';
 import {
   Popover,
@@ -140,6 +146,22 @@ export function InstallSection() {
             <code>{path.code}</code>
           </pre>
         </div>
+        {path.more?.map(([item, text]) => {
+          const command = `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/${item}.json`;
+          return (
+            <React.Fragment key={item}>
+              <p className={styles.sectionText}>{text}</p>
+              <div className={styles.command}>
+                <code>{command}</code>
+                <CopyButton
+                  text={command}
+                  label={`${item} install command`}
+                  className={styles.commandCopy}
+                />
+              </div>
+            </React.Fragment>
+          );
+        })}
         <h3 className={styles.docsTitle}>Read the docs</h3>
         <ul className={styles.docs}>
           {DOCS.map(([title, file, text]) => (

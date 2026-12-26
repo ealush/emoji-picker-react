@@ -10,7 +10,7 @@ type Item = {
   description: string;
   files: string[];
   /** False until the item is deployed at its live URL. */
-  published?: false;
+  published?: boolean;
   /** The oldest release the item works with; any v5 when absent. */
   since?: string;
 };
@@ -39,7 +39,7 @@ const ITEMS: Item[] = [
     description:
       'A compact reaction bar that expands into the full emoji picker.',
     files: ['emoji-reactions.tsx'],
-    published: false,
+    published: true,
   },
   {
     name: 'emoji-autocomplete',
@@ -47,7 +47,7 @@ const ITEMS: Item[] = [
     description:
       'A textarea that suggests emoji for :name, with keyboard selection and Escape to dismiss.',
     files: AUTOCOMPLETE,
-    published: false,
+    published: true,
     // searchEmojis(query, { order: 'relevance' })
     since: '5.5.0',
   },
@@ -57,7 +57,7 @@ const ITEMS: Item[] = [
     description:
       'A message box with :name suggestions and an emoji picker button.',
     files: ['emoji-composer.tsx', ...AUTOCOMPLETE, 'emoji-picker.tsx'],
-    published: false,
+    published: true,
     // searchEmojis(query, { order: 'relevance' })
     since: '5.5.0',
   },
@@ -75,7 +75,7 @@ const items = ITEMS.map(({ files, published, since, ...item }) => ({
     type: 'registry:ui',
     content: fs.readFileSync(path.join(root, 'registry', file), 'utf8'),
   })),
-  ...(published === false ? { meta: { published } } : {}),
+  ...(published === undefined ? {} : { meta: { published } }),
 }));
 
 // The registry index, served flat beside its items as the shadcn registry
@@ -95,10 +95,7 @@ const index = {
 const out = path.join(root, 'website/public/r');
 fs.mkdirSync(out, { recursive: true });
 const write = (file: string, value: unknown) =>
-  fs.writeFileSync(
-    path.join(out, file),
-    JSON.stringify(value, null, 2) + '\n',
-  );
+  fs.writeFileSync(path.join(out, file), JSON.stringify(value, null, 2) + '\n');
 for (const item of items) write(`${item.name}.json`, item);
 write('registry.json', index);
 console.log(

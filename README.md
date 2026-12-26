@@ -76,6 +76,12 @@ npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-picker.json
 
 Then `import { EmojiPicker } from '@/components/ui/emoji-picker'` and wrap it in your Popover ([setup and focus behavior](docs/v5/ADOPTION.md#shadcn-registry)).
 
+Three more items install the same way:
+
+- A reaction bar that expands into the full picker: `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-reactions.json`
+- A textarea with `:name` suggestions (emoji-picker-react 5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
+- A message box with suggestions and a picker button (5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
+
 Requires **React 16.8 or later** and **Node 18 or later** in your build toolchain. (Contributors to this repository use Node 24; see [CONTRIBUTING.md](CONTRIBUTING.md).)
 
 ### Without the bundled dataset: `emoji-picker-react/cdn`
