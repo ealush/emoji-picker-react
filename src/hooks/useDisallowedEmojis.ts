@@ -38,13 +38,17 @@ export function useIsEmojiDisallowed() {
       emoji: DataEmoji,
       renderedUnified = emojiUnified(emoji, activeSkinTone),
     ) {
+      const unified = emojiUnified(emoji);
+      if (isCustomEmoji(emoji)) {
+        if (unicodeToHide.has(withoutFe0f(unified))) return true;
+        return false;
+      }
       if (
         unicodeToHide.has(
-          withoutFe0f(unifiedWithoutSkinTone(emojiUnified(emoji))),
+          withoutFe0f(unifiedWithoutSkinTone(unified)),
         )
       )
         return true;
-      if (isCustomEmoji(emoji)) return false;
       const version = addedIn(emoji);
       // Added by withNativeOnly: no default image exists, and native text
       // needs a positive verdict, so neither shows an empty cell.
