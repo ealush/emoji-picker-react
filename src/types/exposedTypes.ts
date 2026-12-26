@@ -9,6 +9,8 @@ export type EmojiClickData = {
   imageUrl: string;
   getImageUrl: (emojiStyle?: EmojiStyleValue) => string;
   isCustom: boolean;
+  /** The id you passed in `customEmojis`, unchanged. Undefined for standard emojis. */
+  sourceId?: string;
 };
 
 export type CategoryConfig = {

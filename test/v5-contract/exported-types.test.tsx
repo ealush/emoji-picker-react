@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import EmojiPicker, {
   SkinTones,
+  emojiByUnified,
   type CustomEmoji,
   type EmojiClickHandler,
   type EmojiData,
@@ -16,18 +17,35 @@ import EmojiPicker, {
   type SkinToneChangeHandler,
   type SkinTonesValue,
 } from '../../src';
+import { getEmojiByUnified, searchEmojis } from '../../src/data';
 import * as Picker from '../../src/primitives';
 
 // Compile-time contract for the public type surface both entries export
 // (docs/v5/API.md). Vitest never type-checks; `npm run check:compat` does.
+
+// `sourceId` must not give the public emoji types a new key.
+type NoIdKey<T> =
+  Extract<keyof NonNullable<T>, 'id' | 'sourceId'> extends never ? true : false;
+const noNewEmojiKey: [
+  NoIdKey<ReturnType<typeof emojiByUnified>>,
+  NoIdKey<EmojiData['emojis'][string][number]>,
+  NoIdKey<ReturnType<typeof getEmojiByUnified>>,
+  NoIdKey<ReturnType<typeof searchEmojis>[number]>,
+] = [true, true, true, true];
 
 const labels: Partial<PickerLabels> = { searchPlaceholder: 'Buscar' };
 const preview: Partial<PreviewConfig> = { showPreview: false };
 const customs: CustomEmoji[] = [
   { id: 'party', names: ['party'], imgUrl: '/party.png', group: 'team' },
 ];
-const onEmojiClick: EmojiClickHandler = (data, _event, api?: OnEmojiClickApi) => {
+const onEmojiClick: EmojiClickHandler = (
+  data,
+  _event,
+  api?: OnEmojiClickApi,
+) => {
   const unified: string = data.unified;
+  const sourceId: string | undefined = data.sourceId;
+  void sourceId;
   void unified;
   api?.collapseToReactions();
 };
