@@ -1,6 +1,6 @@
 # Migrating from Frimousse
 
-[Frimousse](https://github.com/liveblocks/frimousse) and `emoji-picker-react/primitives` are both composable, unstyled pickers, so the move is mostly part by part. The `before` and `after` components below are compiled, built and driven in a browser by [`tools/migrate/verify`](../../tools/migrate/verify/run.ts), against frimousse 0.4.0 and emoji-picker-react 5.6.0.
+[Frimousse](https://github.com/liveblocks/frimousse) and `emoji-picker-react/primitives` are both composable, unstyled pickers, so the move is mostly part by part. The `before` and `after` components below are compiled, built and driven in a browser by [`tools/migrate/verify`](../../tools/migrate/verify/run.ts), against frimousse 0.4.0 and emoji-picker-react 5.6.1.
 
 ## Should you migrate?
 
@@ -230,6 +230,8 @@ The styles for this example:
 
 ```css
 .grid-picker {
+  --epr-emoji-size: 24px;
+  --epr-emoji-padding: 6px;
   display: flex;
   flex-direction: column;
   width: fit-content;
@@ -261,10 +263,6 @@ The styles for this example:
   background: transparent;
   font-size: 22px;
 }
-.grid-picker [data-epr-part='emoji'] {
-  --epr-emoji-size: 24px;
-  --epr-emoji-padding: 6px;
-}
 .grid-picker [data-epr-part='emoji'].grid-cell:hover,
 .grid-picker [data-epr-part='emoji'].grid-cell:focus-visible {
   background: rgb(63, 63, 70);
@@ -279,7 +277,7 @@ The styles for this example:
 
 Spread every managed prop onto your element, and keep the `className` you receive: append yours to it.
 
-**Cell size** is `--epr-emoji-size` + 2 × `--epr-emoji-padding`; the defaults are 30px and 5px, so 40px. For a 28px cell set 20px and 4px. A size set only on your cell does not move its neighbours, so set the variables to match.
+**Cell size** is `--epr-emoji-size` + 2 × `--epr-emoji-padding`; the defaults are 30px and 5px, so 40px. For a 28px cell set 20px and 4px. The grid places cells by these variables on the root, so set them on the picker (`.grid-picker` above), not on your cell.
 
 There is no `Row` component: the grid owns row layout. Put a row's side inset on the list's container instead, for example `[data-epr-part='viewport'] { padding-inline: 4px }`.
 
@@ -488,7 +486,7 @@ The styles for this example:
 
 Three things changed that the types do not tell you:
 
-- **Escape.** Each press does one thing: it drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler. After typing and arrowing that is three presses. The picker calls `preventDefault` on the first two, so check `event.defaultPrevented`.
+- **Escape.** Each press does one thing: it closes an open skin tone menu, drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler. After typing and arrowing that is three presses. The picker calls `preventDefault` on every press it uses, so check `event.defaultPrevented`.
 - **Arrow keys.** With `keepSearchFocus`, Left and Right still move the text caret until an emoji is highlighted; in Frimousse they always move the highlight.
 - **Skin tone.** `onSkinToneChange` reports the built-in `SkinTone` control's choice, so controlled state needs no render prop.
 
@@ -507,7 +505,7 @@ Your app still owns the popover, its placement, outside-click dismissal, and car
 | `<Search />` (only the input)         | `<SearchInput />`                                  | Use it inside your own wrapper. Our `<Search />` adds an icon and a clear button.                                                                                             |
 | `Empty` with `({ search }) => …`      | `Empty` with `({ search }) => …`                   | Same shape.                                                                                                                                                                   |
 | `Loading`                             | `Loading` and `LoadError`                          |                                                                                                                                                                               |
-| `columns` (default 9)                 | `columns`                                          |                                                                                                                                                                               |
+| `columns` (default 9)                 | `columns`                                          | No default: the grid fits the width. Pass `9` to match.                                                                                                                       |
 | `sticky={false}`                      | none                                               | Category headers are always sticky.                                                                                                                                           |
 | `components.Emoji`, `.CategoryHeader` | `List components` or `Root components`             | `category.label` becomes `category.name`.                                                                                                                                     |
 | `components.Row`                      | none                                               |                                                                                                                                                                               |

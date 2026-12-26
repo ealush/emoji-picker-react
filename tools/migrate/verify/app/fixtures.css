@@ -17,6 +17,8 @@ body {
 
 /* Fully styled grid: Frimousse's attributes, then data-epr-part. */
 .grid-picker {
+  --epr-emoji-size: 24px;
+  --epr-emoji-padding: 6px;
   display: flex;
   flex-direction: column;
   width: fit-content;
@@ -48,10 +50,6 @@ body {
   border-radius: 8px;
   background: transparent;
   font-size: 22px;
-}
-.grid-picker [data-epr-part='emoji'] {
-  --epr-emoji-size: 24px;
-  --epr-emoji-padding: 6px;
 }
 .grid-picker [data-active].grid-cell,
 .grid-picker [data-epr-part='emoji'].grid-cell:hover,

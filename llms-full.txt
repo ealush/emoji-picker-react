@@ -250,14 +250,17 @@ Locale datasets translate emoji names and category names. `labels` translates co
 
 Keep the managed ARIA props. Test keyboard selection, search and IME input, focus restoration and nested Escape inside the real host popover or dialog: Escape closes an open variation or tone menu before reaching the host, and clears a non-empty search; with nothing to undo it reaches the host untouched. Custom emojis with duplicate names share an accessible name; scope test queries to a category.
 
-A host popover or dialog that should close on Escape must skip events the picker already used: `if (event.key === 'Escape' && !event.defaultPrevented) close();`. Each press does one thing: it drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler.
+A host popover or dialog that should close on Escape must skip events the picker already used (5.1.1 and later): `if (event.key === 'Escape' && !event.defaultPrevented) close();`. Each press does one thing: it drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler. Make that check in React `onKeyDown` or in a listener on an element or `document`, not in a `window` capture listener: the picker handles Escape in one, so yours, added before the picker mounted, would run first, with `defaultPrevented` still `false`.
 
-**Autocomplete in your own input** (for example `:rock`): in 5.5.0 and later, pass `order: 'relevance'` to `searchEmojis`. Without it, and in earlier releases, `searchEmojis` returns matches in dataset order, so slicing the first 8 can leave out the obvious one: rank before you slice (exact `name` first, then names that start with the query), or use a picker, which ranks. The dataset stores no shortcodes: in 5.5.0 and later a query that finds nothing is read as one, so `thumbsup` finds 👍; earlier releases need `thumbs up`.
+**Autocomplete in your own input** (for example `:rock`): in 5.5.0 and later, pass `order: 'relevance'` to `searchEmojis`. Without it, and in earlier releases, `searchEmojis` returns matches in dataset order, so slicing the first 8 can leave out the obvious one: rank before you slice (exact `name` first, then names that start with the query), or use a picker (5.2.0 or later), which ranks. The dataset stores no shortcodes: in 5.5.0 and later a query that finds nothing is read as one, so `thumbsup` finds 👍; earlier releases need `thumbs up`.
 
 ```ts
-// Without the order option
-const rank = (name: string) => (name === q ? 0 : name.startsWith(q) ? 1 : 2);
-const suggestions = [...searchEmojis(q)]
+// Without the order option. `q` is what the user typed, such as `:rock`;
+// releases before 5.5.0 do not strip the colon themselves.
+const term = q.trim().replace(/^:|:$/g, '').toLowerCase();
+const rank = (name: string) =>
+  name === term ? 0 : name.startsWith(term) ? 1 : 2;
+const suggestions = [...searchEmojis(term)]
   .sort((a, b) => rank(a.name) - rank(b.name))
   .slice(0, 8);
 ```
@@ -4229,7 +4232,7 @@ With the default native style, the picker needs no `img-src`, `connect-src` or `
 
 # Migrating from Frimousse
 
-[Frimousse](https://github.com/liveblocks/frimousse) and `emoji-picker-react/primitives` are both composable, unstyled pickers, so the move is mostly part by part. The `before` and `after` components below are compiled, built and driven in a browser by [`tools/migrate/verify`](../../tools/migrate/verify/run.ts), against frimousse 0.4.0 and emoji-picker-react 5.6.0.
+[Frimousse](https://github.com/liveblocks/frimousse) and `emoji-picker-react/primitives` are both composable, unstyled pickers, so the move is mostly part by part. The `before` and `after` components below are compiled, built and driven in a browser by [`tools/migrate/verify`](../../tools/migrate/verify/run.ts), against frimousse 0.4.0 and emoji-picker-react 5.6.1.
 
 ## Should you migrate?
 
@@ -4459,6 +4462,8 @@ The styles for this example:
 
 ```css
 .grid-picker {
+  --epr-emoji-size: 24px;
+  --epr-emoji-padding: 6px;
   display: flex;
   flex-direction: column;
   width: fit-content;
@@ -4490,10 +4495,6 @@ The styles for this example:
   background: transparent;
   font-size: 22px;
 }
-.grid-picker [data-epr-part='emoji'] {
-  --epr-emoji-size: 24px;
-  --epr-emoji-padding: 6px;
-}
 .grid-picker [data-epr-part='emoji'].grid-cell:hover,
 .grid-picker [data-epr-part='emoji'].grid-cell:focus-visible {
   background: rgb(63, 63, 70);
@@ -4508,7 +4509,7 @@ The styles for this example:
 
 Spread every managed prop onto your element, and keep the `className` you receive: append yours to it.
 
-**Cell size** is `--epr-emoji-size` + 2 × `--epr-emoji-padding`; the defaults are 30px and 5px, so 40px. For a 28px cell set 20px and 4px. A size set only on your cell does not move its neighbours, so set the variables to match.
+**Cell size** is `--epr-emoji-size` + 2 × `--epr-emoji-padding`; the defaults are 30px and 5px, so 40px. For a 28px cell set 20px and 4px. The grid places cells by these variables on the root, so set them on the picker (`.grid-picker` above), not on your cell.
 
 There is no `Row` component: the grid owns row layout. Put a row's side inset on the list's container instead, for example `[data-epr-part='viewport'] { padding-inline: 4px }`.
 
@@ -4717,7 +4718,7 @@ The styles for this example:
 
 Three things changed that the types do not tell you:
 
-- **Escape.** Each press does one thing: it drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler. After typing and arrowing that is three presses. The picker calls `preventDefault` on the first two, so check `event.defaultPrevented`.
+- **Escape.** Each press does one thing: it closes an open skin tone menu, drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler. After typing and arrowing that is three presses. The picker calls `preventDefault` on every press it uses, so check `event.defaultPrevented`.
 - **Arrow keys.** With `keepSearchFocus`, Left and Right still move the text caret until an emoji is highlighted; in Frimousse they always move the highlight.
 - **Skin tone.** `onSkinToneChange` reports the built-in `SkinTone` control's choice, so controlled state needs no render prop.
 
@@ -4736,7 +4737,7 @@ Your app still owns the popover, its placement, outside-click dismissal, and car
 | `<Search />` (only the input)         | `<SearchInput />`                                  | Use it inside your own wrapper. Our `<Search />` adds an icon and a clear button.                                                                                             |
 | `Empty` with `({ search }) => …`      | `Empty` with `({ search }) => …`                   | Same shape.                                                                                                                                                                   |
 | `Loading`                             | `Loading` and `LoadError`                          |                                                                                                                                                                               |
-| `columns` (default 9)                 | `columns`                                          |                                                                                                                                                                               |
+| `columns` (default 9)                 | `columns`                                          | No default: the grid fits the width. Pass `9` to match.                                                                                                                       |
 | `sticky={false}`                      | none                                               | Category headers are always sticky.                                                                                                                                           |
 | `components.Emoji`, `.CategoryHeader` | `List components` or `Root components`             | `category.label` becomes `category.name`.                                                                                                                                     |
 | `components.Row`                      | none                                               |                                                                                                                                                                               |

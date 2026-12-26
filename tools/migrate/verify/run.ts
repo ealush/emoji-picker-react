@@ -1,5 +1,5 @@
 // Installs the migration fixtures into a scratch app, type-checks and builds
-// them, then drives every before/after pair in Chromium.
+// them, then drives every before/after pair in Chromium, Firefox and WebKit.
 //
 //   npx tsx tools/migrate/verify/run.ts [path/to/emoji-picker-react.tgz]
 //

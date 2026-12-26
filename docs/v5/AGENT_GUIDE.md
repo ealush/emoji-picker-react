@@ -170,14 +170,17 @@ Locale datasets translate emoji names and category names. `labels` translates co
 
 Keep the managed ARIA props. Test keyboard selection, search and IME input, focus restoration and nested Escape inside the real host popover or dialog: Escape closes an open variation or tone menu before reaching the host, and clears a non-empty search; with nothing to undo it reaches the host untouched. Custom emojis with duplicate names share an accessible name; scope test queries to a category.
 
-A host popover or dialog that should close on Escape must skip events the picker already used: `if (event.key === 'Escape' && !event.defaultPrevented) close();`. Each press does one thing: it drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler.
+A host popover or dialog that should close on Escape must skip events the picker already used (5.1.1 and later): `if (event.key === 'Escape' && !event.defaultPrevented) close();`. Each press does one thing: it drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler. Make that check in React `onKeyDown` or in a listener on an element or `document`, not in a `window` capture listener: the picker handles Escape in one, so yours, added before the picker mounted, would run first, with `defaultPrevented` still `false`.
 
-**Autocomplete in your own input** (for example `:rock`): in 5.5.0 and later, pass `order: 'relevance'` to `searchEmojis`. Without it, and in earlier releases, `searchEmojis` returns matches in dataset order, so slicing the first 8 can leave out the obvious one: rank before you slice (exact `name` first, then names that start with the query), or use a picker, which ranks. The dataset stores no shortcodes: in 5.5.0 and later a query that finds nothing is read as one, so `thumbsup` finds 👍; earlier releases need `thumbs up`.
+**Autocomplete in your own input** (for example `:rock`): in 5.5.0 and later, pass `order: 'relevance'` to `searchEmojis`. Without it, and in earlier releases, `searchEmojis` returns matches in dataset order, so slicing the first 8 can leave out the obvious one: rank before you slice (exact `name` first, then names that start with the query), or use a picker (5.2.0 or later), which ranks. The dataset stores no shortcodes: in 5.5.0 and later a query that finds nothing is read as one, so `thumbsup` finds 👍; earlier releases need `thumbs up`.
 
 ```ts
-// Without the order option
-const rank = (name: string) => (name === q ? 0 : name.startsWith(q) ? 1 : 2);
-const suggestions = [...searchEmojis(q)]
+// Without the order option. `q` is what the user typed, such as `:rock`;
+// releases before 5.5.0 do not strip the colon themselves.
+const term = q.trim().replace(/^:|:$/g, '').toLowerCase();
+const rank = (name: string) =>
+  name === term ? 0 : name.startsWith(term) ? 1 : 2;
+const suggestions = [...searchEmojis(term)]
   .sort((a, b) => rank(a.name) - rank(b.name))
   .slice(0, 8);
 ```
