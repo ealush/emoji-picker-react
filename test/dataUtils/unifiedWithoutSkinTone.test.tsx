@@ -134,4 +134,98 @@ describe('unifiedWithoutSkinTone', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
     expect(screen.getByRole('status')).toHaveTextContent('0');
   });
+
+  it('hides a custom emoji only by its exact id, not a skin-tone-stripped prefix', async () => {
+    render(
+      <ElementRefContextProvider>
+        <PickerConfigProvider
+          emojiStyle={EmojiStyle.NATIVE}
+          categories={[Categories.CUSTOM]}
+          customEmojis={[
+            {
+              id: 'party-team-1f3fb',
+              names: ['party team'],
+              imgUrl: 'https://example.com/a.png',
+            },
+          ]}
+          hiddenEmojis={['party-team-1f3fb']}
+        >
+          <PickerDataProvider>
+            <PickerContextProvider>
+              <SearchCountProbe />
+            </PickerContextProvider>
+          </PickerDataProvider>
+        </PickerConfigProvider>
+      </ElementRefContextProvider>,
+    );
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'party' },
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(screen.getByRole('status')).toHaveTextContent('0');
+  });
+
+  it('does not hide a custom emoji when hiddenEmojis contains only its skin-tone-stripped prefix', async () => {
+    render(
+      <ElementRefContextProvider>
+        <PickerConfigProvider
+          emojiStyle={EmojiStyle.NATIVE}
+          categories={[Categories.CUSTOM]}
+          customEmojis={[
+            {
+              id: 'party-team-1f3fb',
+              names: ['party team'],
+              imgUrl: 'https://example.com/a.png',
+            },
+          ]}
+          hiddenEmojis={['party-team']}
+        >
+          <PickerDataProvider>
+            <PickerContextProvider>
+              <SearchCountProbe />
+            </PickerContextProvider>
+          </PickerDataProvider>
+        </PickerConfigProvider>
+      </ElementRefContextProvider>,
+    );
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'party' },
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(screen.getByRole('status')).toHaveTextContent('1');
+  });
+
+  it('counts distinct custom IDs that differ only by a skin-tone-like suffix as separate results', async () => {
+    render(
+      <ElementRefContextProvider>
+        <PickerConfigProvider
+          emojiStyle={EmojiStyle.NATIVE}
+          categories={[Categories.CUSTOM]}
+          customEmojis={[
+            {
+              id: 'party-team',
+              names: ['party team'],
+              imgUrl: 'https://example.com/a.png',
+            },
+            {
+              id: 'party-team-1f3fb',
+              names: ['party team alt'],
+              imgUrl: 'https://example.com/b.png',
+            },
+          ]}
+        >
+          <PickerDataProvider>
+            <PickerContextProvider>
+              <SearchCountProbe />
+            </PickerContextProvider>
+          </PickerDataProvider>
+        </PickerConfigProvider>
+      </ElementRefContextProvider>,
+    );
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'party' },
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(screen.getByRole('status')).toHaveTextContent('2');
+  });
 });

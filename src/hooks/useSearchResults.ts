@@ -15,6 +15,7 @@ import {
   emojiUnified,
   unifiedWithoutSkinTone,
 } from '../dataUtils/emojiUtils';
+import { isCustomEmoji } from '../typeRefinements/typeRefinements';
 
 import { useIsEmojiDisallowed } from './useDisallowedEmojis';
 import { useIsEmojiFiltered } from './useFilter';
@@ -54,7 +55,11 @@ export function useVisibleSearchResultCount(): number | null {
         !isEmojiDisallowed(emoji) &&
         !isEmojiHidden(emoji).hidden
       ) {
-        visible.add(unifiedWithoutSkinTone(emojiUnified(emoji)));
+        visible.add(
+          isCustomEmoji(emoji)
+            ? emojiUnified(emoji)
+            : unifiedWithoutSkinTone(emojiUnified(emoji)),
+        );
       }
     }
   }
