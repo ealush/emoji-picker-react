@@ -8,7 +8,7 @@ starts with installed-version discovery; the contracts below remain authoritativ
 
 ## 1. Check the installed version first
 
-Everything below exists from `emoji-picker-react@5.0.0`, except the `emoji-picker-react/cdn` entry and `cdnEmojiData`, which need 5.3.0 or later (check `package.json` exports for `./cdn`). A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
+Everything below exists from `emoji-picker-react@5.0.0`, except: `keepSearchFocus` needs 5.1.0; the `emoji-picker-react/cdn` entry and `cdnEmojiData` need 5.3.0 (check `package.json` exports for `./cdn`); and `searchEmojis`' `order` option and its reading of shortcodes are in 5.5.0 and later. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
 
 1. Read the app's `package.json`, lockfile, and `node_modules/emoji-picker-react/package.json` (`version`, `exports`).
 2. Read `node_modules/emoji-picker-react/llms-full.txt`: the full reference for that exact version, usable offline. `llms.txt` is a short index.
@@ -95,6 +95,22 @@ Adapt `Input` and `Button` props to the installed design library.
 
 **Inputs.** `SearchInput as={Input}` infers `Input`'s own props, including required ones. `Input` must forward the supplied props and ref to a native `<input>`. Root owns the value: use `searchValue` / `onSearchChange` on Root, never `value`, `defaultValue` or a second controller on SearchInput. Libraries whose ref lands on a wrapper (MUI `TextField`) need an adapter: `inputRef` for the ref, `slotProps.htmlInput` for native props. See the copyable adapter in [ADOPTION.md](ADOPTION.md#inputs-with-a-wrapper-ref-including-mui).
 
+**Controlled search.** Set an accepted value synchronously in `onSearchChange`, as for any controlled React input; rejecting a proposal or setting a different value is fine. Never await a request or a timer before setting it. Keep the text in state at once and delay the slow work:
+
+```tsx
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+
+export function Picker({ onQuery }: { onQuery: (query: string) => void }) {
+  const [text, setText] = React.useState('');
+  React.useEffect(() => {
+    const timer = setTimeout(() => onQuery(text), 300);
+    return () => clearTimeout(timer);
+  }, [text, onQuery]);
+  return <EmojiPicker searchValue={text} onSearchChange={setText} />;
+}
+```
+
 **Cells, headers and controls.** `components` on Root or EmojiPicker replaces `Emoji`, `CategoryHeader`, `CategoryButton`, `SkinToneButton`, `ClearButton` and `ExpandButton`. Each receives managed props plus metadata: `emoji` (with `isActive`), `category` (with `isActive` on buttons) or `tone`. Remove the metadata and spread **all** remaining props, including `className` and the inline position `style`, onto one native element. Keep component identities stable (define them at module scope). Add a visible focus style. Design-library buttons often need `minWidth: 0` and compatible padding to fit the managed cell.
 
 **Custom UI from hooks** (inside Root): `useActiveEmoji()` for previews, `useSkinTone()` for tone menus (respects controlled `skinTone`), `useSearchState()` (read-only) and `useSearchActions()` (`setValue`, `clear`) for search UI, `useCategoryNavigation()` (`categories`, `activeCategory`, `jumpToCategory`) for tabs, `usePickerMode()` (`reactionsOpen`, `expand`, `collapse`) for reactions, `useEmojiDataState()` (`loading`, `error`, `retry`) for loading UI.
@@ -153,6 +169,18 @@ Per-library snippets (plain CSS, CSS Modules, Tailwind, shadcn/ui, Emotion, styl
 Locale datasets translate emoji names and category names. `labels` translates controls and announcements; `previewConfig.defaultCaption` sets the preview caption. Complete localization covers every visible and announced string in your composition: see [INTERNATIONALIZATION.md](../../INTERNATIONALIZATION.md).
 
 Keep the managed ARIA props. Test keyboard selection, search and IME input, focus restoration and nested Escape inside the real host popover or dialog: Escape closes an open variation or tone menu before reaching the host, and clears a non-empty search; with nothing to undo it reaches the host untouched. Custom emojis with duplicate names share an accessible name; scope test queries to a category.
+
+A host popover or dialog that should close on Escape must skip events the picker already used: `if (event.key === 'Escape' && !event.defaultPrevented) close();`. Each press does one thing: it drops the keyboard highlight if the arrow keys set one, then clears a non-empty search, then reaches your handler.
+
+**Autocomplete in your own input** (for example `:rock`): in 5.5.0 and later, pass `order: 'relevance'` to `searchEmojis`. Without it, and in earlier releases, `searchEmojis` returns matches in dataset order, so slicing the first 8 can leave out the obvious one: rank before you slice (exact `name` first, then names that start with the query), or use a picker, which ranks. The dataset stores no shortcodes: in 5.5.0 and later a query that finds nothing is read as one, so `thumbsup` finds 👍; earlier releases need `thumbs up`.
+
+```ts
+// Without the order option
+const rank = (name: string) => (name === q ? 0 : name.startsWith(q) ? 1 : 2);
+const suggestions = [...searchEmojis(q)]
+  .sort((a, b) => rank(a.name) - rank(b.name))
+  .slice(0, 8);
+```
 
 For autocomplete-style pickers where the user should keep typing while choosing, pass `keepSearchFocus`: the arrow keys move a highlight (`aria-activedescendant`, `[data-epr-highlighted]`) while focus stays in the search input, and Enter selects it. See [API.md](API.md#4a-keep-focus-in-search).
 

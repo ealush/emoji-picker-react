@@ -43,6 +43,24 @@ Theme the built-in look via [CSS variables](CSS_VARIABLES.md). With `unstyled`, 
 | `onSearchChange`        | `(value: string) => void`                                | Emitted synchronously with each user search edit (committed, or proposed when `searchValue` is controlled). |
 | `onReactionsModeChange` | `(reactionsOpen: boolean) => void`                       | Callback triggered when the picker transitions between reactions mode and the full picker. |
 
+### Controlled search
+
+Set an accepted `searchValue` synchronously in `onSearchChange`, as for any controlled React input. You may also reject a proposal or set a different value. For slow work, keep the text in state at once and delay the work:
+
+```tsx
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+
+export function Picker({ onQuery }: { onQuery: (query: string) => void }) {
+  const [text, setText] = React.useState('');
+  React.useEffect(() => {
+    const timer = setTimeout(() => onQuery(text), 300);
+    return () => clearTimeout(timer);
+  }, [text, onQuery]);
+  return <EmojiPicker searchValue={text} onSearchChange={setText} />;
+}
+```
+
 ## Search & Categories
 
 | Prop                     | Type                     | Default                   | Description                                                          |
