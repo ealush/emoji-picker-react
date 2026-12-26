@@ -37,7 +37,7 @@ test.describe('Advanced Interactions', () => {
 
     // Tab to Skin Tone
     await page.keyboard.press('Tab');
-    await expect(page.getByLabel('Skin tone NEUTRAL')).toBeFocused();
+    await expect(page.getByLabel('Skin tone neutral')).toBeFocused();
 
     // Tab to Category Navigation
     await page.keyboard.press('Tab');
@@ -52,9 +52,7 @@ test.describe('Advanced Interactions', () => {
     await page.keyboard.press('Enter');
 
     // Verify Animals & Nature header is visible (category was selected)
-    await expect(
-      categoryLabel(page, 'Animals & Nature'),
-    ).toBeVisible();
+    await expect(categoryLabel(page, 'Animals & Nature')).toBeVisible();
   });
 
   /**

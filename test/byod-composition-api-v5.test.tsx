@@ -157,8 +157,8 @@ describe('BYOD composition API', () => {
     const cell = screen.getByRole('gridcell', { name: 'cat face' });
     fireEvent.click(cell);
     expect(selected.mock.calls[0][0].unified).toBe('1f431');
-    fireEvent.click(screen.getByRole('button', { name: 'Skin tone NEUTRAL' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Skin tone MEDIUM' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skin tone neutral' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skin tone medium' }));
     expect(toneChanged).toHaveBeenCalledWith(Picker.SkinTones.MEDIUM);
     const medium = container.querySelector('[data-custom-tone="1f3fd"]');
     expect(medium).toHaveAttribute('aria-pressed', 'true');
@@ -330,10 +330,11 @@ describe('BYOD composition API', () => {
     const changed = vi.fn();
     const { rerender } = render(
       <Picker.Root emojiData={data} searchValue="face" onSearchChange={changed}>
-<Picker.Reactions /><Picker.Panel>
-        <Actions />
-      </Picker.Panel>
-</Picker.Root>,
+        <Picker.Reactions />
+        <Picker.Panel>
+          <Actions />
+        </Picker.Panel>
+      </Picker.Root>,
     );
     fireEvent.click(screen.getByText('Set search'));
     expect(changed).toHaveBeenLastCalledWith('cat');
@@ -343,10 +344,11 @@ describe('BYOD composition API', () => {
     expect(screen.getByTestId('accepted-search')).toHaveTextContent('face');
     rerender(
       <Picker.Root emojiData={data} searchValue="cat" onSearchChange={changed}>
-<Picker.Reactions /><Picker.Panel>
-        <Actions />
-      </Picker.Panel>
-</Picker.Root>,
+        <Picker.Reactions />
+        <Picker.Panel>
+          <Actions />
+        </Picker.Panel>
+      </Picker.Root>,
     );
     expect(screen.getByTestId('accepted-search')).toHaveTextContent('cat');
     await act(async () => new Promise((resolve) => setTimeout(resolve, 150)));

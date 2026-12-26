@@ -75,8 +75,9 @@ export type PickerLabels = {
   skinToneDark: string;
 };
 
-// English defaults, identical to the v4 strings so existing queries and
-// snapshots keep matching.
+// English defaults. They match the v4 strings so existing queries and
+// snapshots keep matching, except the skin tones, which are plain words
+// because screen readers read them.
 export const DEFAULT_LABELS: PickerLabels = {
   searchPlaceholder: DEFAULT_SEARCH_PLACEHOLDER,
   searchLabel: DEFAULT_SEARCH_INPUT_LABEL,
@@ -91,12 +92,12 @@ export const DEFAULT_LABELS: PickerLabels = {
   loading: 'Loading…',
   loadingError: 'Could not load emojis.',
   retryLoading: 'Try again',
-  skinToneNeutral: 'Skin tone NEUTRAL',
-  skinToneLight: 'Skin tone LIGHT',
-  skinToneMediumLight: 'Skin tone MEDIUM_LIGHT',
-  skinToneMedium: 'Skin tone MEDIUM',
-  skinToneMediumDark: 'Skin tone MEDIUM_DARK',
-  skinToneDark: 'Skin tone DARK',
+  skinToneNeutral: 'Skin tone neutral',
+  skinToneLight: 'Skin tone light',
+  skinToneMediumLight: 'Skin tone medium-light',
+  skinToneMedium: 'Skin tone medium',
+  skinToneMediumDark: 'Skin tone medium-dark',
+  skinToneDark: 'Skin tone dark',
 };
 
 export const SKIN_TONE_LABEL_KEYS: Record<SkinTones, keyof PickerLabels> = {

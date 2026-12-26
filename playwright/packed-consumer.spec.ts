@@ -205,12 +205,12 @@ test('skin tone menu options announce their tone', async ({ page }) => {
     announced.push(await page.getByTestId('focused-name').innerText());
   }
   expect(announced).toEqual([
-    'thumbs up, Skin tone NEUTRAL',
-    'thumbs up, Skin tone LIGHT',
-    'thumbs up, Skin tone MEDIUM_LIGHT',
-    'thumbs up, Skin tone MEDIUM',
-    'thumbs up, Skin tone MEDIUM_DARK',
-    'thumbs up, Skin tone DARK',
+    'thumbs up, Skin tone neutral',
+    'thumbs up, Skin tone light',
+    'thumbs up, Skin tone medium-light',
+    'thumbs up, Skin tone medium',
+    'thumbs up, Skin tone medium-dark',
+    'thumbs up, Skin tone dark',
   ]);
 
   await expectSelfContained(page, seen);
@@ -304,23 +304,23 @@ test('the skin tone menu works from the keyboard', async ({ page }) => {
 
   // Space opens the menu and focus moves into it; arrows walk the tones
   // and stop at the last one.
-  await press(' ', 'thumbs up, Skin tone NEUTRAL');
-  for (const tone of ['LIGHT', 'MEDIUM_LIGHT', 'MEDIUM', 'MEDIUM_DARK']) {
+  await press(' ', 'thumbs up, Skin tone neutral');
+  for (const tone of ['light', 'medium-light', 'medium', 'medium-dark']) {
     await press('ArrowRight', `thumbs up, Skin tone ${tone}`);
   }
-  await press('ArrowRight', 'thumbs up, Skin tone DARK');
-  await press('ArrowRight', 'thumbs up, Skin tone DARK');
-  await press('ArrowLeft', 'thumbs up, Skin tone MEDIUM_DARK');
+  await press('ArrowRight', 'thumbs up, Skin tone dark');
+  await press('ArrowRight', 'thumbs up, Skin tone dark');
+  await press('ArrowLeft', 'thumbs up, Skin tone medium-dark');
 
   // Escape closes the menu and returns to the emoji that opened it.
   await press('Escape', 'thumbs up');
   await expect(menu).not.toBeVisible();
 
   // Enter on a tone selects it and returns focus to the emoji.
-  await press(' ', 'thumbs up, Skin tone NEUTRAL');
-  await press('ArrowRight', 'thumbs up, Skin tone LIGHT');
-  await press('ArrowRight', 'thumbs up, Skin tone MEDIUM_LIGHT');
-  await press('ArrowRight', 'thumbs up, Skin tone MEDIUM');
+  await press(' ', 'thumbs up, Skin tone neutral');
+  await press('ArrowRight', 'thumbs up, Skin tone light');
+  await press('ArrowRight', 'thumbs up, Skin tone medium-light');
+  await press('ArrowRight', 'thumbs up, Skin tone medium');
   await page.keyboard.press('Enter');
   await expectSelected(page, '👍🏽');
   await expect(menu).not.toBeVisible();

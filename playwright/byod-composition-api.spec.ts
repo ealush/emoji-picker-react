@@ -36,10 +36,10 @@ test('MUI owns interactive controls across reactions, grid, tones and custom act
   await expect(input).toHaveValue('');
   await expect(input).toBeFocused();
   await page
-    .getByRole('button', { name: 'Skin tone NEUTRAL', exact: true })
+    .getByRole('button', { name: 'Skin tone neutral', exact: true })
     .click();
   const medium = page.getByRole('button', {
-    name: 'Skin tone MEDIUM',
+    name: 'Skin tone medium',
     exact: true,
   });
   await expect(medium).toHaveClass(/MuiButton/);

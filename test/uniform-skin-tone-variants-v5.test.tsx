@@ -166,12 +166,12 @@ describe('skin tone menu of a multi-person emoji', () => {
       return found;
     });
     expect(options.map((option) => option.getAttribute('aria-label'))).toEqual([
-      'men with bunny ears, Skin tone NEUTRAL',
-      'men with bunny ears, Skin tone LIGHT',
-      'men with bunny ears, Skin tone MEDIUM_LIGHT',
-      'men with bunny ears, Skin tone MEDIUM',
-      'men with bunny ears, Skin tone MEDIUM_DARK',
-      'men with bunny ears, Skin tone DARK',
+      'men with bunny ears, Skin tone neutral',
+      'men with bunny ears, Skin tone light',
+      'men with bunny ears, Skin tone medium-light',
+      'men with bunny ears, Skin tone medium',
+      'men with bunny ears, Skin tone medium-dark',
+      'men with bunny ears, Skin tone dark',
     ]);
   });
 });

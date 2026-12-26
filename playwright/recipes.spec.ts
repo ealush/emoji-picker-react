@@ -254,12 +254,19 @@ for (const recipe of [
   'team-chat-composer',
   'teams-fluent-2',
 ]) {
-  test(`${recipe}: explicitly composed tone control remains usable`, async ({ page }) => {
+  test(`${recipe}: explicitly composed tone control remains usable`, async ({
+    page,
+  }) => {
     await openStory(page, `recipes-examples-${recipe}--css`);
     const tone = page.locator('[data-epr-part="skin-tone"]');
     await expect(tone).toHaveCount(1);
-    await tone.getByRole('button', { name: 'Skin tone NEUTRAL', exact: true }).click();
-    const medium = tone.getByRole('button', { name: 'Skin tone MEDIUM', exact: true });
+    await tone
+      .getByRole('button', { name: 'Skin tone neutral', exact: true })
+      .click();
+    const medium = tone.getByRole('button', {
+      name: 'Skin tone medium',
+      exact: true,
+    });
     await expect(medium).toBeVisible();
     await medium.click();
     await expect(medium).toHaveAttribute('aria-pressed', 'true');

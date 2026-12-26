@@ -31,8 +31,8 @@ describe('SkinTone primitive', () => {
     ).not.toBeNull();
     expect(container.querySelector('footer .mine')).not.toBeNull();
 
-    fireEvent.click(tone(container, 'Skin tone NEUTRAL'));
-    fireEvent.click(tone(container, 'Skin tone DARK'));
+    fireEvent.click(tone(container, 'Skin tone neutral'));
+    fireEvent.click(tone(container, 'Skin tone dark'));
     expect(onSkinToneChange).toHaveBeenCalledWith(SkinTones.DARK);
     expect(
       container.querySelector('[data-epr-unified="1f44d-1f3ff"]'),

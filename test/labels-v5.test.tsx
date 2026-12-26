@@ -16,7 +16,7 @@ describe('labels', () => {
     const { container } = render(<EmojiPicker />);
     expect(byLabel(container, 'Type to search for an emoji')).not.toBeNull();
     expect(byLabel(container, 'Category navigation')).not.toBeNull();
-    expect(byLabel(container, 'Skin tone NEUTRAL')).not.toBeNull();
+    expect(byLabel(container, 'Skin tone neutral')).not.toBeNull();
   });
 
   it('localizes every rendered string', () => {

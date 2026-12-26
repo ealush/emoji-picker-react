@@ -116,8 +116,8 @@ test('category navigation and scrolling work together', async ({ page }) => {
 test('skin tone selection updates the picker', async ({ page }) => {
   await page.goto(storyUrl('picker-skin-tones--skin-tone-change'));
 
-  await page.getByLabel('Skin tone NEUTRAL').click();
-  await page.getByLabel('Skin tone MEDIUM', { exact: true }).click();
+  await page.getByLabel('Skin tone neutral').click();
+  await page.getByLabel('Skin tone medium', { exact: true }).click();
 
   await waitForEmojisToLoad(page);
   await expect(page.locator('#storybook-root')).toHaveScreenshot(
@@ -139,7 +139,7 @@ for (const direction of ['ltr', 'rtl'] as const) {
       input.evaluate((element) => element.getBoundingClientRect().width);
     const closedWidth = await width();
 
-    await page.getByLabel('Skin tone NEUTRAL', { exact: true }).click();
+    await page.getByLabel('Skin tone neutral', { exact: true }).click();
     await expect.poll(width).toBeLessThan(closedWidth - 100);
 
     const tones = page.locator('[data-epr-part="skin-tone-button"]');
@@ -160,7 +160,7 @@ for (const direction of ['ltr', 'rtl'] as const) {
       })
       .toBeGreaterThanOrEqual(10);
 
-    await page.getByLabel('Skin tone MEDIUM', { exact: true }).click();
+    await page.getByLabel('Skin tone medium', { exact: true }).click();
     await expect.poll(width).toBeGreaterThan(closedWidth - 1);
     await expect(input).toBeFocused();
   });
@@ -355,6 +355,6 @@ test('a11y landmarks and labels exist for core controls', async ({ page }) => {
     page.getByRole('tablist', { name: 'Category navigation' }),
   ).toBeVisible();
   await expect(page.getByLabel('Type to search for an emoji')).toBeVisible();
-  await expect(page.getByLabel('Skin tone NEUTRAL')).toBeVisible();
+  await expect(page.getByLabel('Skin tone neutral')).toBeVisible();
   await expect(page.getByLabel('grinning face', { exact: true })).toBeVisible();
 });

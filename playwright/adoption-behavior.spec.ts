@@ -648,7 +648,7 @@ for (const mode of ['light', 'dark']) {
     await search.focus();
     await search.press('ArrowRight');
     const neutral = page.getByRole('button', {
-      name: 'Skin tone NEUTRAL',
+      name: 'Skin tone neutral',
       exact: true,
     });
     await expect(neutral).toBeFocused();
@@ -1753,10 +1753,10 @@ for (const id of [
       await page.waitForTimeout(600);
       await oneStop();
     }
-    const tones = page.getByLabel('Skin tone NEUTRAL');
+    const tones = page.getByLabel('Skin tone neutral');
     if (await tones.count()) {
       await tones.click();
-      await page.getByLabel('Skin tone DARK', { exact: true }).click();
+      await page.getByLabel('Skin tone dark', { exact: true }).click();
       await oneStop();
     }
     // Narrower columns remount cells into other rows; the stop follows the

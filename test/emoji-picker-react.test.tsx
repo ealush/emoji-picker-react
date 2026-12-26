@@ -150,10 +150,10 @@ describe('EmojiPicker', () => {
     const onSkinToneChange = vi.fn();
     renderPicker({ onSkinToneChange });
 
-    const neutralTone = screen.getByLabelText('Skin tone NEUTRAL');
+    const neutralTone = screen.getByLabelText('Skin tone neutral');
     await userEvent.click(neutralTone);
 
-    const mediumTone = screen.getByLabelText('Skin tone MEDIUM');
+    const mediumTone = screen.getByLabelText('Skin tone medium');
     await userEvent.click(mediumTone);
 
     expect(onSkinToneChange).toHaveBeenCalledWith(SkinTones.MEDIUM);
@@ -173,9 +173,9 @@ describe('EmojiPicker', () => {
       screen.queryByRole('tablist', { name: 'Category navigation' }),
     ).toBeNull();
     // Emojis themselves still render.
-    expect(
-      await screen.findAllByLabelText('grinning face'),
-    ).not.toHaveLength(0);
+    expect(await screen.findAllByLabelText('grinning face')).not.toHaveLength(
+      0,
+    );
   });
 
   it('hides search when searchDisabled is set', () => {
@@ -189,7 +189,7 @@ describe('EmojiPicker', () => {
   it('hides skin tones when skinTonesDisabled is set', () => {
     renderPicker({ skinTonesDisabled: true });
 
-    expect(screen.queryByLabelText('Skin tone NEUTRAL')).toBeNull();
+    expect(screen.queryByLabelText('Skin tone neutral')).toBeNull();
   });
 
   it.each([
