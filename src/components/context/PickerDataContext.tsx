@@ -274,10 +274,12 @@ export function useGetEmojisByCategory() {
 
     return suggested
       .map((s) => {
-        const identity = resolveEntryId(
-          s.unified?.toLowerCase?.() ?? s.unified,
-          (id) => emojiByUnified(id),
-        );
+        const original = s.unified;
+        const lowered = original?.toLowerCase?.();
+        let identity = resolveEntryId(original, (id) => emojiByUnified(id));
+        if (!identity && lowered && lowered !== original) {
+          identity = resolveEntryId(lowered, (id) => emojiByUnified(id));
+        }
         if (!identity) return undefined;
         const emoji = emojiByUnified(identity);
         if (!emoji) return undefined;
