@@ -11,6 +11,7 @@ import {
   useSearchValueConfig,
 } from '../../config/useConfig';
 import { useFilter } from '../../hooks/useFilter';
+import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import {
   useActiveSkinToneState,
   useEmojiSizeState,
@@ -154,9 +155,29 @@ export const NavigationInvalidation = /* @__PURE__ */ React.memo(
       const next = [reactionsMode, emojiData, emojiSize, inventoryKey];
       if (next.every((value, index) => value === prevSnapshot.current[index]))
         return;
+      // A jump asked for together with a new category list still has to
+      // arrive. A reactions transition or new data cancels it too.
+      const [mode, data] = prevSnapshot.current;
       prevSnapshot.current = next;
-      registry.invalidate();
+      registry.invalidate(mode === reactionsMode && data === emojiData);
     }, [registry, reactionsMode, emojiData, emojiSize, inventoryKey]);
+
+    // A category jump reads offsets, so it runs from an effect: after the
+    // commit that holds the app's own changes from the same moment. A browser
+    // may run an animation frame before that commit.
+    const [asked, ask] = React.useState<{ run: () => void }>();
+    useIsomorphicLayoutEffect(() => {
+      const atOnce = registry.afterRender;
+      const afterCommit = (run: () => void) => ask({ run });
+      registry.afterRender = afterCommit;
+      // The registry outlives this component while the picker is closed.
+      return () => {
+        if (registry.afterRender === afterCommit) registry.afterRender = atOnce;
+      };
+    }, [registry]);
+    React.useEffect(() => {
+      asked?.run();
+    }, [asked]);
 
     return null;
   },

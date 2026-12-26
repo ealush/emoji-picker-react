@@ -30,6 +30,12 @@ export class NavigationRegistry {
   private regions: RegisteredRegion[] = [];
   private singletons = new Set<string>();
   private generation = 0;
+  private jumps = 0;
+  /**
+   * Runs the work once React has rendered the updates made along with the
+   * call. The Root provides it; without one the work runs at once.
+   */
+  afterRender: (run: () => void) => void = (run) => run();
   private disposed = false;
 
   /**
@@ -85,8 +91,21 @@ export class NavigationRegistry {
    * transition and Root unmount. Completions holding a stale token MUST NOT
    * move focus or scroll.
    */
-  invalidate(): void {
+  invalidate(keepJumps?: boolean): void {
     this.generation += 1;
+    if (!keepJumps) this.jumps += 1;
+  }
+
+  /**
+   * Category jumps read their target's offset when they scroll, so a change
+   * of the layout alone does not obsolete them.
+   */
+  currentJump(): number {
+    return this.jumps;
+  }
+
+  isCurrentJump(token: number): boolean {
+    return !this.disposed && token === this.jumps;
   }
 
   isCurrent(token: number): boolean {
@@ -103,6 +122,7 @@ export class NavigationRegistry {
   revive(): void {
     this.disposed = false;
     this.generation += 1;
+    this.jumps += 1;
   }
 
   dispose(): void {
