@@ -33,25 +33,25 @@ function Header({ category, ...props }: CategoryHeaderRenderProps) {
 const components = { Emoji: Cell, CategoryHeader: Header };
 
 // Frimousse's useSkinTone('👋') also returns these; ours returns [tone, setTone].
-const WAVES: [SkinTones, string][] = [
-  [SkinTones.NEUTRAL, '👋'],
-  [SkinTones.LIGHT, '👋🏻'],
-  [SkinTones.MEDIUM_LIGHT, '👋🏼'],
-  [SkinTones.MEDIUM, '👋🏽'],
-  [SkinTones.MEDIUM_DARK, '👋🏾'],
-  [SkinTones.DARK, '👋🏿'],
+const WAVES: [SkinTones, string, string][] = [
+  [SkinTones.NEUTRAL, '👋', 'none'],
+  [SkinTones.LIGHT, '👋🏻', 'light'],
+  [SkinTones.MEDIUM_LIGHT, '👋🏼', 'medium-light'],
+  [SkinTones.MEDIUM, '👋🏽', 'medium'],
+  [SkinTones.MEDIUM_DARK, '👋🏾', 'medium-dark'],
+  [SkinTones.DARK, '👋🏿', 'dark'],
 ];
 function ToneMenu() {
   const [skinTone, setSkinTone] = useSkinTone();
   return (
     <div role="radiogroup" aria-label="Skin tone" className="tones">
-      {WAVES.map(([tone, emoji]) => (
+      {WAVES.map(([tone, emoji, name]) => (
         <button
           key={tone}
           type="button"
           role="radio"
           aria-checked={tone === skinTone}
-          aria-label={tone}
+          aria-label={name}
           onClick={() => setSkinTone(tone)}
         >
           {emoji}

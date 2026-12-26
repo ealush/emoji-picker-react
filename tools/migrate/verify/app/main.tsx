@@ -1,4 +1,4 @@
-// One page per fixture: ?library=frimousse&fixture=basic&version=before
+// One page per fixture: ?library=frimousse&fixture=BasicPicker&version=before
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 

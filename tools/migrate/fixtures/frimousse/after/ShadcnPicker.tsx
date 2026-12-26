@@ -110,7 +110,7 @@ export function EmojiPickerFooter({
   return (
     <div
       className={cn(
-        'flex w-full min-w-0 items-center gap-1 border-t p-2',
+        'flex w-full min-w-0 items-center gap-1 border-t p-2 [contain:inline-size]',
         className,
       )}
       data-slot="emoji-picker-footer"

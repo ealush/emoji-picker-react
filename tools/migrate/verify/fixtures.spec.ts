@@ -312,6 +312,45 @@ test('after CustomPicker: viewport padding insets without clipping', async ({
   ).toBeLessThanOrEqual(0);
 });
 
+for (const version of ['before', 'after'] as const) {
+  test(`${version} CustomPicker: tones are named in words`, async ({
+    page,
+  }) => {
+    await open(page, 'frimousse', version, 'CustomPicker');
+    for (const name of ['none', 'medium-light', 'dark'])
+      await expect(
+        page.getByRole('radio', { name, exact: true }),
+      ).toBeVisible();
+  });
+
+  test(`${version} ShadcnPicker: a long name does not widen the picker`, async ({
+    page,
+  }) => {
+    await open(page, 'frimousse', version, 'ShadcnPicker');
+    const picker = page.locator('[data-slot="emoji-picker"]');
+    await cell(page, /^grinning face$/i).hover();
+    const name = page.locator('[data-slot="emoji-picker-footer"] span');
+    await expect(name).toHaveText(/grinning face/i);
+    const width = async () => (await picker.boundingBox())!.width;
+    const before = await width();
+    // Longer than any English name: a translated or custom one can be.
+    await name.evaluate((node) => {
+      node.textContent = 'a very long emoji name '.repeat(8);
+    });
+    expect(await width()).toBe(before);
+  });
+
+  test(`${version} GridPicker: cells touch`, async ({ page }) => {
+    await open(page, 'frimousse', version, 'GridPicker');
+    const cells = page.locator('.grid-cell').filter({ visible: true });
+    await expect(cells.first()).toBeVisible();
+    const a = (await cells.nth(0).boundingBox())!;
+    const b = (await cells.nth(1).boundingBox())!;
+    expect(Math.round(a.width)).toBe(36);
+    expect(Math.round(b.x - a.x)).toBe(36);
+  });
+}
+
 // Tailwind's preflight must not strip the built-in search box.
 test('after TailwindSearch: preflight leaves the search box padding', async ({
   page,
