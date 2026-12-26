@@ -77,19 +77,33 @@ interface PendingProposal {
   accepted: string;
 }
 
-// Last controlled emission per Root, stamped with the accepted value at
-// emit time. Lets a grid keystroke build on an in-flight proposal when
+// Per Root, shared by the input and grid type-to-search: the last controlled
+// emission, stamped with the accepted value at emit time, and the one quiet
+// deadline that reconciles it. Lets a grid keystroke build on an in-flight proposal when
 // the parent commit lags behind machine-speed typing, while an
 // acceptance-stamp mismatch always falls back to the accepted value.
-const pendingProposals = new WeakMap<
-  object,
-  { current: PendingProposal | null }
->();
+interface Proposals {
+  current: PendingProposal | null;
+  timer: ReturnType<typeof setTimeout> | null;
+  // Mounted users of the timer: it dies only with the last of them.
+  users: number;
+  // As last rendered, for a deadline whose scheduler has since unmounted.
+  accepted: string;
+  composing: boolean;
+}
 
-function pendingFor(registry: object): { current: PendingProposal | null } {
+const pendingProposals = new WeakMap<object, Proposals>();
+
+function pendingFor(registry: object): Proposals {
   let ref = pendingProposals.get(registry);
   if (!ref) {
-    ref = { current: null };
+    ref = {
+      current: null,
+      timer: null,
+      users: 0,
+      accepted: '',
+      composing: false,
+    };
     pendingProposals.set(registry, ref);
   }
   return ref;
@@ -116,31 +130,29 @@ function useControlledReconcile() {
   const searchValue = useSearchValueConfig();
   const [composing] = useSearchComposingState();
   const [, setDisplay] = useSearchDisplayState();
-  const acceptedRef = React.useRef(searchValue ?? '');
-  acceptedRef.current = searchValue ?? '';
-  const composingRef = React.useRef(composing);
-  composingRef.current = composing;
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const registry = useNavigationRegistry();
+  const shared = pendingFor(registry);
+  shared.accepted = searchValue ?? '';
+  shared.composing = composing;
 
-  React.useEffect(
-    () => () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
+  React.useEffect(() => {
+    shared.users++;
+    return () => {
+      if (--shared.users === 0 && shared.timer !== null) {
+        clearTimeout(shared.timer);
       }
-    },
-    [],
-  );
+    };
+  }, [shared]);
 
   return React.useCallback(() => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
+    if (shared.timer !== null) {
+      clearTimeout(shared.timer);
     }
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      const pending = pendingFor(registry).current;
-      pendingFor(registry).current = null;
-      if (composingRef.current) {
+    shared.timer = setTimeout(() => {
+      shared.timer = null;
+      const pending = shared.current;
+      shared.current = null;
+      if (shared.composing) {
         return;
       }
       // Wipe only a still-outstanding proposal: if the parent moved on
@@ -148,11 +160,11 @@ function useControlledReconcile() {
       // Reconcile through React state, never by writing the DOM
       // directly: a DOM-only write desyncs state from the input, and the
       // dead proposal resurfaces on the next Search rerender.
-      if (pending !== null && pending.accepted === acceptedRef.current) {
-        setDisplay(acceptedRef.current);
+      if (pending !== null && pending.accepted === shared.accepted) {
+        setDisplay(shared.accepted);
       }
     }, RECONCILE_AFTER_QUIET_MS);
-  }, [registry, setDisplay]);
+  }, [shared, setDisplay]);
 }
 function useCommitSearch(): (raw: string) => void {
   const [, setCommitted] = useSearchCommittedState();
@@ -218,10 +230,12 @@ export function useSearchInputController() {
     if (!composing && accepted !== syncedRef.current) {
       syncedRef.current = accepted;
       if (accepted !== displayRef.current) {
+        // What the box drops, a later grid key must not build on.
+        recordProposal(null);
         setDisplay(accepted);
       }
     }
-  }, [accepted, composing, setDisplay]);
+  }, [accepted, composing, setDisplay, recordProposal]);
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const raw = event.target.value;

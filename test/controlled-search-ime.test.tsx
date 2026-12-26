@@ -9,6 +9,7 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import EmojiPicker, { EmojiStyle } from '../src';
+import * as Picker from '../src/primitives';
 import { Categories } from '../src/config/categoryConfig';
 import { EmojiData } from '../src/types/exposedTypes';
 
@@ -168,6 +169,9 @@ describe('controlled search: finished composition', () => {
     const t = await mount();
     t.start('dog');
     t.end();
+    // React calls onChange only for a value it has not seen: age its record,
+    // so that the echo reaches the picker's own guard.
+    t.input.value = 'do';
     t.type('dog');
     expect(t.proposals).toEqual(['dog']);
     await quiet();
@@ -325,4 +329,130 @@ describe.each([
       expect(t.input.value).toBe('cats');
     },
   );
+});
+
+describe('controlled search: one quiet time for the input and the grid', () => {
+  const gridKey = (key: string) => {
+    const button = document.querySelector<HTMLElement>(
+      '[role="grid"] button[data-epr-unified]',
+    )!;
+    button.focus();
+    fireEvent.keyDown(button, { key });
+  };
+
+  it.each(['typed', 'composed'])(
+    'keeps a grid key that follows a %s edit for its own 500 ms',
+    async (how) => {
+      const t = await mount();
+      if (how === 'typed') t.type('do');
+      else t.compose('do');
+      await wait(300);
+      gridKey('g');
+      expect(t.input.value).toBe('dog');
+      // Past the first edit's deadline, well inside the grid key's.
+      await wait(300);
+      expect(t.input.value).toBe('dog');
+      await quiet();
+      expect(t.input.value).toBe('');
+    },
+  );
+
+  it('keeps a typed edit that follows a grid key', async () => {
+    const t = await mount();
+    gridKey('d');
+    await wait(300);
+    t.type('do');
+    await wait(300);
+    expect(t.input.value).toBe('do');
+    await quiet();
+    expect(t.input.value).toBe('');
+  });
+
+  // Parts mount and leave on their own in a composed picker.
+  async function mountParts() {
+    let show!: (parts: { search: boolean; list: boolean }) => void;
+    function Parent() {
+      const [parts, setParts] = React.useState({ search: true, list: true });
+      show = setParts;
+      return (
+        <Picker.Root
+          emojiData={data}
+          emojiStyle={EmojiStyle.NATIVE}
+          searchValue=""
+          onSearchChange={() => undefined}
+        >
+          {parts.search && <Picker.SearchInput />}
+          {parts.list && (
+            <Picker.Viewport>
+              <Picker.List />
+            </Picker.Viewport>
+          )}
+        </Picker.Root>
+      );
+    }
+    render(<Parent />);
+    const input = () => screen.getByRole('textbox') as HTMLInputElement;
+    await screen.findByRole('textbox');
+    await screen.findAllByRole('gridcell');
+    return {
+      input,
+      show: (parts: { search: boolean; list: boolean }) =>
+        act(() => show(parts)),
+    };
+  }
+
+  it('still returns a grid key to the prop after the grid leaves', async () => {
+    const t = await mountParts();
+    gridKey('d');
+    t.show({ search: true, list: false });
+    await quiet();
+    expect(t.input().value).toBe('');
+  });
+
+  it('returns a typed edit to the prop when the input leaves and returns', async () => {
+    const t = await mountParts();
+    fireEvent.change(t.input(), { target: { value: 'do' } });
+    t.show({ search: false, list: true });
+    t.show({ search: true, list: true });
+    await quiet();
+    expect(t.input().value).toBe('');
+  });
+});
+
+describe('controlled search: a proposal the box dropped is gone', () => {
+  it('does not build a grid key on a word rejected by hide and show', async () => {
+    const proposals: string[] = [];
+    let show!: (visible: boolean) => void;
+    const Activity = (React as any).Activity;
+    function Parent() {
+      const [visible, setVisible] = React.useState(true);
+      show = setVisible;
+      return (
+        <Activity mode={visible ? 'visible' : 'hidden'}>
+          <EmojiPicker
+            emojiData={data}
+            emojiStyle={EmojiStyle.NATIVE}
+            searchValue="c"
+            onSearchChange={(next) => proposals.push(next)}
+          />
+        </Activity>
+      );
+    }
+    render(<Parent />);
+    const input = (await screen.findByRole('textbox')) as HTMLInputElement;
+    fireEvent.compositionStart(input);
+    fireEvent.change(input, { target: { value: 'catx' } });
+    fireEvent.compositionEnd(input);
+    act(() => show(false));
+    act(() => show(true));
+    await quiet();
+    expect(input.value).toBe('c');
+    const button = document.querySelector<HTMLElement>(
+      '[role="grid"] button[data-epr-unified]',
+    )!;
+    button.focus();
+    fireEvent.keyDown(button, { key: 'a' });
+    expect(proposals).toEqual(['catx', 'ca']);
+    expect(input.value).toBe('ca');
+  });
 });
