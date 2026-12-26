@@ -14,7 +14,7 @@ import {
   Search,
   Viewport,
 } from '../../src/primitives';
-import { Categories } from '../../src/types/exposedTypes';
+import { Categories, EmojiStyle } from '../../src/types/exposedTypes';
 import type { EmojiData } from '../../src/types/exposedTypes';
 
 const meta = {
@@ -270,6 +270,39 @@ export function SearchDebounce() {
 
 export function ImeSearch() {
   return <ControlledSearchHarness initial="" accept />;
+}
+
+// A screen that is slow to render, so a transition commits late.
+const SlowScreen = React.memo(function SlowScreen({ value }: { value: string }) {
+  const end = performance.now() + 80;
+  while (performance.now() < end);
+  return <output hidden>{value}</output>;
+});
+
+function LateSearch({ transition }: { transition: boolean }) {
+  const [value, setValue] = React.useState('');
+  return (
+    <>
+      <EmojiPicker
+        emojiStyle={EmojiStyle.NATIVE}
+        searchValue={value}
+        onSearchChange={(next) =>
+          transition
+            ? React.startTransition(() => setValue(next))
+            : setValue(next)
+        }
+      />
+      {transition && <SlowScreen value={value} />}
+    </>
+  );
+}
+
+export function ImeSearchDirect() {
+  return <LateSearch transition={false} />;
+}
+
+export function ImeSearchTransition() {
+  return <LateSearch transition />;
 }
 
 export function ImeSearchRejected() {

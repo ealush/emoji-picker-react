@@ -359,6 +359,8 @@ test.describe('v5 acceptance', () => {
     });
 
     await expect(page.getByTestId('last-search-proposal')).toHaveText('にこ');
+    // The word stays like a typed edit, then returns to the ignored prop.
+    await expect(search).toHaveValue('にこ');
     await expect(search).toHaveValue('cat');
     // Outlast the 100 ms derived-filter delay before asserting no commit.
     await page.waitForTimeout(300);

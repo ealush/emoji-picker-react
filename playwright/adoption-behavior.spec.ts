@@ -1968,3 +1968,32 @@ test('grid row numbers match the visual rows when scrolled, searched and narrowe
     .evaluate((main) => (main.style.width = '262px'));
   await expect.poll(wrong).toEqual([]);
 });
+
+for (const parent of ['direct', 'transition']) {
+  test(`two IME words committed back to back both stay (${parent} parent)`, async ({
+    page,
+    browserName,
+  }) => {
+    // Only Chromium can drive a real composition, through CDP.
+    test.skip(browserName !== 'chromium');
+    await page.goto(story(`v5-acceptance--ime-search-${parent}`));
+    const search = page.getByLabel('Type to search for an emoji');
+    await search.click();
+    const cdp = await page.context().newCDPSession(page);
+    const word = async (draft: string, text: string) => {
+      await cdp.send('Input.imeSetComposition', {
+        text: draft,
+        selectionStart: draft.length,
+        selectionEnd: draft.length,
+      });
+      await cdp.send('Input.insertText', { text });
+    };
+    // No gap: the next composition starts before a late parent answers.
+    await word('にほん', '日本');
+    await word('ご', '語');
+    await expect(search).toHaveValue('日本語');
+    // Outlast the quiet time: the parent's value is the same text.
+    await page.waitForTimeout(700);
+    await expect(search).toHaveValue('日本語');
+  });
+}

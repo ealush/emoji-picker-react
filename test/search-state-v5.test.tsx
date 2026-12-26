@@ -498,10 +498,15 @@ describe('v5 IME composition', () => {
     fireEvent.compositionEnd(input);
 
     expect(proposals).toEqual(['dog']);
-    // Rejected composition reconciles the input to the parent value.
-    expect(input.value).toBe('');
+    // The word stays, as a typed edit would; ignored, it returns to the
+    // parent value after the quiet time, and nothing is ever filtered.
+    expect(input.value).toBe('dog');
     await settle(300);
     expect(gridUnified(U.cat)).not.toBeNull();
+    await settle(400);
+    expect(input.value).toBe('');
+    expect(gridUnified(U.cat)).not.toBeNull();
+    expect(proposals).toEqual(['dog']);
   });
 });
 
