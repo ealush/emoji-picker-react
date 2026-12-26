@@ -83,6 +83,7 @@ export function TiptapComposer({ label }: { label: string }) {
       {
         textBeforeCaret,
         offset: from,
+        textRemains: !editor.isEmpty,
         left: caret.left - box.left,
         top,
         space: box.top + top - 26,

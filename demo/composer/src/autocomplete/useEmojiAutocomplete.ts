@@ -38,15 +38,24 @@ export type EmojiAutocomplete<Item> = {
    * The user typed or deleted: the only call that opens the list. `position`
    * is the caret's place in the document, so a dismissal sticks to one
    * colon. Pass null when there is no single caret (selection, blur, IME
-   * composition, code).
+   * composition, code). `textRemains` says the editor is not empty, so an
+   * empty `textBeforeCaret` is the caret at the start, not an emptied box.
    */
-  update: (textBeforeCaret: string | null, position?: number) => void;
+  update: (
+    textBeforeCaret: string | null,
+    position?: number,
+    textRemains?: boolean,
+  ) => void;
   /**
    * The caret moved, or text changed without typing (undo, paste, drop).
    * Never opens the list; closes it unless the same query is still at the
    * same caret.
    */
-  move: (textBeforeCaret: string | null, position?: number) => void;
+  move: (
+    textBeforeCaret: string | null,
+    position?: number,
+    textRemains?: boolean,
+  ) => void;
   /** Returns true when the list used the key; skip the editor's handling. */
   onKeyDown: (event: EmojiAutocompleteKeyEvent) => boolean;
   accept: (index: number) => void;
@@ -72,10 +81,12 @@ export function useEmojiAutocomplete<Item>(
   // Where the colon that Escape dismissed sits. It stays closed until a new
   // colon is typed, so Enter goes back to meaning what it meant.
   const dismissed = React.useRef(-1);
-  const last = React.useRef<[string | null, number]>([null, 0]);
+  const last = React.useRef<[string | null, number, boolean?]>([null, 0]);
   // What was last typed up to the caret: tells a typed colon from one that
   // Backspace reached.
   const typed = React.useRef('');
+  // Where the caret was last: a typed colon moves it on, Backspace back.
+  const caretAt = React.useRef(0);
 
   const actions = React.useMemo(() => {
     function set(next: Open<Item> | null) {
@@ -91,19 +102,35 @@ export function useEmojiAutocomplete<Item>(
     // A colon just typed is a new one, even at the same offset, and so is one
     // that arrives in an emptied box, letters and all.
     // Null is a selection: what is typed over it is new.
-    function noteTyped(textBeforeCaret: string | null) {
+    function noteTyped(
+      textBeforeCaret: string | null,
+      at: number,
+      textRemains?: boolean,
+    ) {
+      // The caret is at the start of the text: nothing was typed or emptied.
+      if (textBeforeCaret === '' && textRemains) {
+        caretAt.current = at;
+        return;
+      }
       const before = typed.current;
       typed.current = textBeforeCaret ?? '';
       if (textBeforeCaret === null) return;
+      const forward = at > caretAt.current;
+      caretAt.current = at;
       const newColon =
-        textBeforeCaret.endsWith(':') && !before.startsWith(textBeforeCaret);
+        textBeforeCaret.endsWith(':') &&
+        (forward || !before.startsWith(textBeforeCaret));
       if (textBeforeCaret === '' || newColon) dismissed.current = -1;
     }
 
-    function update(textBeforeCaret: string | null, position?: number) {
+    function update(
+      textBeforeCaret: string | null,
+      position?: number,
+      textRemains?: boolean,
+    ) {
       const at = position ?? textBeforeCaret?.length ?? 0;
-      last.current = [textBeforeCaret, at];
-      noteTyped(textBeforeCaret);
+      last.current = [textBeforeCaret, at, textRemains];
+      noteTyped(textBeforeCaret, at, textRemains);
       const found =
         textBeforeCaret === null ? null : findEmojiQuery(textBeforeCaret);
       if (!found) return set(null);
@@ -113,9 +140,14 @@ export function useEmojiAutocomplete<Item>(
       if (stateRef.current?.key !== key) open(found, key);
     }
 
-    function move(textBeforeCaret: string | null, position?: number) {
+    function move(
+      textBeforeCaret: string | null,
+      position?: number,
+      textRemains?: boolean,
+    ) {
       const at = position ?? textBeforeCaret?.length ?? 0;
-      if (!textBeforeCaret) noteTyped(textBeforeCaret);
+      if (!textBeforeCaret) noteTyped(textBeforeCaret, at, textRemains);
+      else caretAt.current = at;
       // A refresh must not reopen what the caret has left.
       const [text, caret] = last.current;
       if (text !== textBeforeCaret || caret !== at) last.current = [null, 0];

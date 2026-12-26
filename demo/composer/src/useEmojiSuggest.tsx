@@ -12,6 +12,8 @@ export type CaretContext = {
   textBeforeCaret: string;
   /** Identifies this colon, so a dismissal sticks to it. */
   offset: number;
+  /** False only for an empty editor. */
+  textRemains: boolean;
   left: number;
   top: number;
   /** Room in the window above the list's anchor, in pixels. */
@@ -60,6 +62,7 @@ export function useEmojiSuggest(options: {
       (typed ? update : move)(
         context && context.textBeforeCaret,
         context?.offset,
+        context?.textRemains,
       );
     },
     [update, move],
