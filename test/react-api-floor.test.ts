@@ -5,12 +5,27 @@ import { describe, expect, it } from 'vitest';
 
 import { ALLOWED, floorViolations } from '../scripts/checkReactApiFloor';
 
-const source = readFileSync(join(__dirname, '../src', ALLOWED.file), 'utf8');
+// A Windows checkout may give the file CRLF line endings.
+const source = readFileSync(
+  join(__dirname, '../src', ALLOWED.file),
+  'utf8',
+).replace(/\r\n/g, '\n');
 
 describe('the React floor exception', () => {
   it('allows the guarded read the file has today', () => {
     expect(source).toContain(ALLOWED.text);
     expect(floorViolations(ALLOWED.file, source)).toEqual([]);
+  });
+
+  it('allows the same read in a checkout with CRLF line endings', () => {
+    const crlf = source.replace(/\n/g, '\r\n');
+    expect(floorViolations(ALLOWED.file, crlf)).toEqual([]);
+    expect(
+      floorViolations(
+        ALLOWED.file,
+        `${crlf}\r\nuseExternalStore(subscribe, get);`,
+      ),
+    ).not.toEqual([]);
   });
 
   it.each([

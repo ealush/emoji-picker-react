@@ -45,8 +45,10 @@ const useScrollValue: (store: ScrollStore) => Position = useExternalStore
 };
 
 export function floorViolations(file: string, content: string): string[] {
+  // ALLOWED.text has LF endings; a Windows checkout may not.
+  const source = content.replace(/\r\n/g, '\n');
   const checked =
-    file === ALLOWED.file ? content.replace(ALLOWED.text, '') : content;
+    file === ALLOWED.file ? source.replace(ALLOWED.text, '') : source;
   // What the exception declares must not be reachable any other way.
   const rules: typeof denied =
     file === ALLOWED.file
