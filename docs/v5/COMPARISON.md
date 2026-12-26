@@ -63,7 +63,7 @@ sets and styling differ, so read the figures with the notes below.
 | Setup | JavaScript, min+brotli | Default data fetched at runtime | Data, brotli | First visit, total |
 | --- | --- | --- | --- | --- |
 | emoji-picker-react 5.5.0, main entry | 65.4 kB | None: English is bundled | — | 65.4 kB |
-| emoji-picker-react 5.5.0, `/cdn` entry | 39.1 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.mjs` on jsDelivr | 27.9 kB | 66.9 kB |
+| emoji-picker-react 5.5.0, `/cdn` entry | 39.1 kB | `emoji-picker-react@<installed version>/dist/data/emojis-en.mjs` on jsDelivr | 31.7 kB | 70.8 kB |
 | [Emoji Mart][mart-readme] 5.6.0 + React wrapper 1.1.1 | 24.3 kB | `@emoji-mart/data@latest/sets/15/native.json` on jsDelivr | 57.5 kB | 81.8 kB |
 | [Frimousse][frimousse-readme] 0.4.0 | 8.5 kB, unstyled | `emojibase-data@latest` English data and messages on jsDelivr | 68.0 kB | 76.5 kB, plus your CSS |
 | [emoji-picker-element][element-readme] 1.30.2 | 12.6 kB | `emoji-picker-element-data@^1/en/emojibase/data.json` on jsDelivr | 55.1 kB | 67.7 kB |
@@ -92,9 +92,11 @@ parts from its README) with `react-dom/client`. It was bundled with esbuild
 0.28.2 (`--bundle --minify --format=esm --platform=browser --jsx=automatic`,
 React and React DOM external, code splitting off so deferred chunks count) and
 compressed with Node's brotli at quality 11; 1 kB is 1000 bytes. Data payloads
-are the files each library's source requests by default, measured from the npm
-packages jsDelivr serves: `@emoji-mart/data` 1.2.1, `emojibase-data` 18.0.0 and
-`emoji-picker-element-data` 1.9.0. These figures are about 1 kB above
+are the files each library's source requests by default. Their figures are the
+bytes jsDelivr sent for them with Brotli on December 26, 2026:
+`emoji-picker-react` 5.7.1 (5.5.0 is the same size), `@emoji-mart/data` 1.2.1,
+`emojibase-data` 18.0.0 and `emoji-picker-element-data` 1.9.0. The JavaScript
+figures are about 1 kB above
 `npm run size`, which bundles with rolldown and leaves out the 1 kB chunk the
 picker loads after it mounts. The capability table above was audited with
 emoji-picker-element 1.29.1.
