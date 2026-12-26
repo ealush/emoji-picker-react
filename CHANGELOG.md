@@ -1,3 +1,13 @@
+## [5.7.0](https://github.com/ealush/emoji-picker-react/compare/5.6.1...5.7.0) (2026-12-26)
+
+### Features
+
+* return a custom emoji's own id as sourceId ([#705](https://github.com/ealush/emoji-picker-react/issues/705)) ([ceaf8cf](https://github.com/ealush/emoji-picker-react/commit/ceaf8cf41b414faa0695c05b52f03d03e90c5267))
+
+### Bug Fixes
+
+* let a category jump land after categories change ([#706](https://github.com/ealush/emoji-picker-react/issues/706)) ([a0adaf5](https://github.com/ealush/emoji-picker-react/commit/a0adaf545c37dfd4fe123eef51c365cc433bfd4c))
+
 ## [5.6.1](https://github.com/ealush/emoji-picker-react/compare/5.6.0...5.6.1) (2026-12-26)
 
 ### Bug Fixes
