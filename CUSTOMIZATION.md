@@ -9,7 +9,7 @@ Pass the `customEmojis` prop to inject image-based emojis. Each entry uses this 
 
 ```ts
 {
-  id: string;      // Unique ID
+  id: string;      // Unique ID, not case-sensitive; callbacks return it in lowercase
   names: string[]; // Search keywords
   imgUrl: string;  // Image source
   group?: string;  // Optional section; see grouping below
