@@ -832,7 +832,7 @@ describe('v5 search IME behavior', () => {
     expect(document.querySelector('[data-epr-unified="1f436"]')).not.toBeNull();
   });
 
-  it('controlled IME reconciles DOM to the parent value after composition regardless of acceptance', async () => {
+  it('controlled IME reconciles an ignored composition to the parent value', async () => {
     const proposals: string[] = [];
     renderPicker({ searchValue: '', onSearchChange: (v) => proposals.push(v) });
     const input = (await screen.findByRole('textbox')) as HTMLInputElement;
@@ -840,7 +840,10 @@ describe('v5 search IME behavior', () => {
     fireEvent.change(input, { target: { value: 'dog' } });
     fireEvent.compositionEnd(input);
     expect(proposals).toEqual(['dog']);
-    expect(input.value).toBe('');
+    expect(input.value).toBe('dog');
+    await vi.waitFor(() => expect(input.value).toBe(''), { timeout: 2000 });
+    expect(proposals).toEqual(['dog']);
+    expect(document.querySelector('[data-epr-unified="1f431"]')).not.toBeNull();
   });
 });
 
