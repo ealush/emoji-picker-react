@@ -20,7 +20,7 @@ function Text({ text }: { text: string }) {
     <p dir="auto">
       {text.split(/(:[a-z]+:)/).map((part, index) => {
         const emoji = teamEmoji(part.slice(1, -1));
-        return emoji && part.startsWith(':') ? (
+        return emoji && part.startsWith(':') && part.endsWith(':') ? (
           <img key={index} className="inline" src={emoji.imgUrl} alt={part} />
         ) : (
           part

@@ -42,6 +42,8 @@ export function Popover({
     const place = () => {
       // The sheet shrinks the app: keep the message being reacted to in view.
       if (matchMedia('(max-width: 520px)').matches) {
+        // Coordinates from a wider window would override the sheet.
+        node.style.top = node.style.left = '';
         trigger.current!.closest('.message')?.scrollIntoView({ block: 'end' });
         return;
       }
@@ -62,9 +64,17 @@ export function Popover({
     observer.observe(node);
     place();
     window.addEventListener('resize', place);
+    // Follow the button when the messages scroll under it. Not the picker's
+    // own scrolling, and not on phones, where the sheet does not move.
+    const scrolled = (event: Event) => {
+      if (node.contains(event.target as Node)) return;
+      if (!matchMedia('(max-width: 520px)').matches) place();
+    };
+    document.addEventListener('scroll', scrolled, true);
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', place);
+      document.removeEventListener('scroll', scrolled, true);
     };
   }, [open]);
 

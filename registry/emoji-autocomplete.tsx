@@ -129,7 +129,7 @@ export const EmojiTextarea = React.forwardRef<
         ? selectionStart
         : null;
     if (caret === null) report(null);
-    else report(text.slice(0, caret), caret);
+    else report(text.slice(0, caret), caret, text !== '');
   }
 
   return (

@@ -91,6 +91,7 @@ export function TextareaComposer({
       {
         textBeforeCaret: node.value.slice(0, node.selectionStart),
         offset: node.selectionStart,
+        textRemains: node.value !== '',
         ...caret,
         space: card.top + caret.top - 26,
       },

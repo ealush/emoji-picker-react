@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import {
   acceptance,
@@ -322,6 +322,77 @@ test('reactions already there can be added to and taken back', async ({
   await expect(chip).toHaveText('🎉3');
 });
 
+test('Escape still holds after the caret goes Home and back', async ({
+  page,
+}) => {
+  for (const box of [chat(page), reply(page)]) {
+    if (!(await box.isVisible())) await forum(page);
+    await box.click();
+    await box.press('ControlOrMeta+a');
+    await box.pressSequentially(':he');
+    await expect(list(page)).toBeVisible();
+    await box.press('Escape');
+    await box.press('Home');
+    await box.press('End');
+    await box.pressSequentially('a');
+    await expect(list(page)).toBeHidden();
+    // Emptying the box ends the dismissal.
+    await box.press('ControlOrMeta+a');
+    await box.press('Backspace');
+    await box.pressSequentially(':he');
+    await expect(list(page)).toBeVisible();
+  }
+});
+
+test('only a whole :name: becomes the team image', async ({ page }) => {
+  await chat(page).pressSequentially(':shipit!');
+  await chat(page).press('Escape');
+  await chat(page).press('Enter');
+  const sent = page.getByRole('listitem').last().locator('p[dir="auto"]');
+  await expect(sent).toHaveText(':shipit!');
+  await expect(sent.locator('img')).toHaveCount(0);
+});
+
+const reactToMaya = (page: Page) =>
+  page.getByRole('button', { name: "React to Maya's message" });
+
+test('a picker opened wide becomes a full sheet when narrowed', async ({
+  page,
+}) => {
+  await reactToMaya(page).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 780 });
+  await expect(async () => {
+    const box = (await dialog.boundingBox())!;
+    expect(Math.round(box.x)).toBe(0);
+    expect(Math.round(box.width)).toBe(390);
+    expect(Math.round(box.y + box.height)).toBe(780);
+  }).toPass({ timeout: 5000 });
+});
+
+test('the reaction picker follows its button when the messages scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 500 });
+  const trigger = reactToMaya(page);
+  await trigger.click();
+  const dialog = page.getByRole('dialog');
+  // The offset between them, which holds wherever the button goes.
+  const gap = async () => {
+    const [a, b] = [await trigger.boundingBox(), await dialog.boundingBox()];
+    return Math.round(a!.y - b!.y);
+  };
+  await expect(dialog).toBeVisible();
+  const before = await gap();
+  const from = (await trigger.boundingBox())!.y;
+  await page.locator('.messages:visible').evaluate((list) => {
+    list.scrollTop += list.scrollTop > 30 ? -30 : 30;
+  });
+  expect((await trigger.boundingBox())!.y).not.toBe(from);
+  await expect.poll(gap).toBe(before);
+});
+
 test('recents survive a reload', async ({ page }) => {
   await chat(page).pressSequentially(':heart red');
   await chat(page).press('Enter');
@@ -356,7 +427,10 @@ test.describe('phone width, simulated touch', () => {
       .getByRole('dialog')
       .getByRole('button', { name: 'party popper' })
       .tap();
-    await expect(page.locator('.chip[data-unified="1f389"]')).toBeVisible();
+    const maya = page.getByRole('listitem').filter({ hasText: 'onboarding' });
+    const party = maya.locator('.chip[data-unified="1f389"]');
+    await expect(party).toHaveText('🎉4');
+    await expect(party).toHaveAttribute('aria-pressed', 'true');
     // Expanded, the sheet leaves the message being reacted to in view.
     const jonah = page.getByRole('listitem').filter({ hasText: 'friendlier' });
     await jonah.getByRole('button', { name: /React to Jonah/ }).tap();

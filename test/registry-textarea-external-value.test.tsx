@@ -71,6 +71,36 @@ describe('registry textarea, text changed under an open list', () => {
     expect(options()).not.toHaveLength(0);
   });
 
+  it('dismissed stays dismissed when the caret goes Home and back', async () => {
+    const { area, type, options } = setup();
+    const caret = (at: number) =>
+      act(async () => {
+        area.setSelectionRange(at, at);
+        fireEvent.keyUp(area, { key: at ? 'End' : 'Home' });
+      });
+    await type(':he');
+    fireEvent.keyDown(area, { key: 'Escape' });
+    await caret(0);
+    await caret(3);
+    await type(':hea');
+    expect(options()).toHaveLength(0);
+    // A colon typed at Home is a new one, though it sits where the old did.
+    await caret(0);
+    await act(async () => {
+      fireEvent.input(area, {
+        target: { value: '::hea', selectionStart: 1, selectionEnd: 1 },
+        inputType: 'insertText',
+      });
+    });
+    await act(async () => {
+      fireEvent.input(area, {
+        target: { value: ':sm :hea', selectionStart: 3, selectionEnd: 3 },
+        inputType: 'insertText',
+      });
+    });
+    expect(options()).not.toHaveLength(0);
+  });
+
   it('a refused letter: the list is for the query in the field', async () => {
     const { area, type, enter, options } = setup((next) =>
       next.length <= 8 ? next : null,
