@@ -1,0 +1,5 @@
+.pack/
+dist/
+public/emojis-he.json
+test-results/
+node_modules/
