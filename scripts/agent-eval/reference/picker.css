@@ -1,0 +1,9 @@
+.panel [data-epr-part='search-input'] {
+  border-radius: 999px;
+  background: #27272a;
+  color: white;
+}
+.panel [data-epr-part='emoji']:hover,
+.panel [data-epr-part='emoji']:focus-visible {
+  background: #4f46e5;
+}
