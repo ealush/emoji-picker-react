@@ -197,6 +197,16 @@ export function useSearchInputController() {
   // moves it forward, so only a later parent value replaces the new text.
   const syncedRef = React.useRef<string | null>(null);
 
+  // Hiding (<Activity>) clears the quiet timer but keeps refs: forget the
+  // synced value so showing again compares with the prop. Not the effect
+  // below, whose cleanup would also run on every composing change.
+  React.useEffect(
+    () => () => {
+      syncedRef.current = null;
+    },
+    [],
+  );
+
   // Reconcile display with the accepted value whenever it changes
   // externally — but never while an IME composition owns the DOM value.
   // Draft edits must not trigger this effect: they reconcile only after

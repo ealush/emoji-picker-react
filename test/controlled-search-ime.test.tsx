@@ -228,3 +228,101 @@ describe('controlled search: finished composition', () => {
     expect(t.input.value).toBe('cat');
   });
 });
+
+// React 19.2+: hiding runs effect cleanups (the quiet timer among them) and
+// keeps state and refs, so showing again must compare with the prop anew.
+describe.each([
+  ['plain', React.Fragment],
+  ['StrictMode', React.StrictMode],
+])('controlled search hidden by <Activity> (%s)', (_, Mode) => {
+  const Activity = (React as any).Activity;
+
+  async function mountHideable() {
+    const proposals: string[] = [];
+    let apply!: (value: string) => void;
+    let show!: (visible: boolean) => void;
+    function Parent() {
+      const [value, setValue] = React.useState('cat');
+      const [visible, setVisible] = React.useState(true);
+      apply = setValue;
+      show = setVisible;
+      return (
+        <Activity mode={visible ? 'visible' : 'hidden'}>
+          <EmojiPicker
+            emojiData={data}
+            emojiStyle={EmojiStyle.NATIVE}
+            searchValue={value}
+            onSearchChange={(next) => proposals.push(next)}
+          />
+        </Activity>
+      );
+    }
+    render(
+      <Mode>
+        <Parent />
+      </Mode>,
+    );
+    const input = (await screen.findByRole('textbox')) as HTMLInputElement;
+    const type = (value: string) =>
+      fireEvent.change(input, { target: { value } });
+    return {
+      input,
+      proposals,
+      type,
+      start: (value: string) => {
+        fireEvent.compositionStart(input);
+        type(value);
+      },
+      end: () => fireEvent.compositionEnd(input),
+      set: (value: string) => act(() => apply(value)),
+      show: (visible: boolean) => act(() => show(visible)),
+    };
+  }
+
+  it.each(['typed', 'composed'])(
+    'does not keep an ignored %s edit after hide and show',
+    async (how) => {
+      const t = await mountHideable();
+      if (how === 'typed') {
+        t.type('catx');
+      } else {
+        t.start('catx');
+        t.end();
+      }
+      t.show(false);
+      t.show(true);
+      await quiet();
+      expect(t.input.value).toBe('cat');
+      expect(t.proposals).toEqual(['catx']);
+    },
+  );
+
+  it('leaves a draft alone when hidden and shown during composition', async () => {
+    const t = await mountHideable();
+    t.start('catx');
+    t.show(false);
+    t.show(true);
+    expect(t.input.value).toBe('catx');
+    t.end();
+    expect(t.input.value).toBe('catx');
+    expect(t.proposals).toEqual(['catx']);
+    await quiet();
+    expect(t.input.value).toBe('cat');
+  });
+
+  it.each(['while hidden', 'after it is shown'])(
+    'takes a late answer that arrives %s',
+    async (when) => {
+      const t = await mountHideable();
+      t.start('cats');
+      t.end();
+      t.show(false);
+      if (when === 'while hidden') t.set('cats');
+      t.show(true);
+      if (when !== 'while hidden') t.set('cats');
+      expect(t.input.value).toBe('cats');
+      await quiet();
+      expect(t.input.value).toBe('cats');
+    },
+  );
+});
