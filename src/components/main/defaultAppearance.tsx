@@ -26,15 +26,19 @@ export function defaultRootClassName(
   theme: ThemeValue | undefined,
   className?: string,
   unstyled?: boolean,
+  fitContent?: boolean,
 ): string {
+  // `height="auto"`: structural CSS caps it at the default height.
+  const fit = fitContent && 'epr-fit-content';
   // `unstyled` drops the branded chrome and color tokens entirely. Layout,
   // geometry and behavior come from Root's structural sheet, so the picker
   // stays fully functional while every color, border and font is the
   // consumer's (style it through className and [data-epr-part] selectors).
   if (unstyled) {
-    return cx(className);
+    return cx(fit, className);
   }
   return cx(
+    fit,
     styles.main,
     styles.baseVariables,
     theme === Theme.DARK && styles.darkTheme,

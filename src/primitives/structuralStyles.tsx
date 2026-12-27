@@ -35,6 +35,19 @@ const boxSizingReset =
   // leaves, so colorScheme="dark" is not dark controls on a transparent
   // root. Zero specificity: any consumer background wins.
   ':where(.epr-appearance-default){background-color:var(--epr-bg-color)}' +
+  // The default picker's `height="auto"`: as tall as its results, up to the
+  // default height. Zero specificity: any max-height of the app's wins.
+  // Without a limit the full list would render at once.
+  ':where(.epr-fit-content){max-height:450px}' +
+  // It never drops below one row: clearing a search that had no results
+  // leaves the list empty until the sections are back.
+  ':where(.epr-fit-content [data-epr-part=viewport]){min-height:var(--epr-emoji-fullsize)}' +
+  // Without data (loading, load error) it holds the full height instead of
+  // jumping to it later: a basis it shrinks from, so nothing scrolls.
+  '.epr-fit-content [data-epr-part=viewport][data-epr-hold]{flex-basis:450px}' +
+  // One row of results is shorter than the skin tone menu that opens below
+  // it; while the menu is open the list keeps room for it.
+  ':where([data-epr-open]~[data-epr-part=list]){min-height:calc(var(--epr-category-label-height) + var(--epr-emoji-fullsize) + var(--epr-emoji-variation-picker-height) + 10px)}' +
   // `columns`: the picker hugs that many emoji columns (plus the stable
   // scrollbar gutter) unless the consumer sizes it; any width rule wins.
   // In layout the content box spans the row (columns spread evenly); a

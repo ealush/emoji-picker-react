@@ -54,6 +54,39 @@ export const UnlayeredLifecycle = () => <StyleLifecycle layered={false} />;
 
 export const SixColumns = () => <EmojiPicker columns={6} />;
 
+// An `undefined` max-height, as a wrapper passes it on, keeps the default cap.
+export const FitContentHeight = () => (
+  <EmojiPicker height="auto" style={{ maxHeight: undefined }} />
+);
+
+export const FitContentOwnLimit = () => (
+  <>
+    <style>{'.short-picker { max-height: 300px }'}</style>
+    <EmojiPicker height="auto" className="short-picker" />
+  </>
+);
+
+// A limit from a cascade layer, as Tailwind v4 writes `max-h-*`: it wins with
+// `cssLayer`, ordered before the layer that holds the limit.
+export const FitContentLayeredLimit = () => (
+  <>
+    <style>
+      {'@layer epr, limits; @layer limits { .layered { max-height: 300px } }'}
+    </style>
+    <EmojiPicker height="auto" cssLayer="epr" className="layered" />
+  </>
+);
+
+const failsToLoad = () => Promise.reject(new Error('no data'));
+export const FitContentLoadError = () => (
+  <EmojiPicker height="auto" emojiData={failsToLoad} />
+);
+
+const neverLoads = () => new Promise<never>(() => {});
+export const FitContentLoading = () => (
+  <EmojiPicker height="auto" emojiData={neverLoads} />
+);
+
 const fixtureImage = () =>
   'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="15" cy="15" r="12" fill="gold"/></svg>';
 export const PreloadTimerColumns = () => (

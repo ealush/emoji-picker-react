@@ -598,6 +598,22 @@ Styling is opt-in in both directions:
 
 The intrinsic grid width remains present during an empty search, data loading or a load error.
 
+## 11b. Height that fits the results
+
+```tsx
+<EmojiPicker height="auto" />
+<EmojiPicker height="auto" style={{ maxHeight: '60vh' }} />
+```
+
+With `height="auto"` the picker is as tall as its content: a search with one row of results shrinks it to that row, and clearing the search grows it back. It never grows past 450px (the default height) unless your own `max-height` sets another limit, in `style` or in a class (see below for `@layer`); beyond the limit the grid scrolls as usual. When the skin tone menu opens below a single row, the picker grows just enough to show it and shrinks back when it closes. While the emoji data loads, and when it fails to load, the picker holds the default height, or your limit when that is smaller. Older versions than 5.8.0 render the full list with `height="auto"`.
+
+- The height changes when new results are shown, without animation. The top edge stays put in normal page flow; a popover anchored by its bottom edge moves its search field instead, so anchor it by the top.
+- A class limit inside a cascade `@layer`, which is how Tailwind v4 writes `max-h-*`, does not win on its own: unlayered CSS beats every layer. The simplest way is `style={{ maxHeight }}`. To use the class, set `cssLayer="epr"` and declare the layer order above `@import 'tailwindcss'`: `@layer theme, base, epr, components, utilities;`. Below the import, or without that line, the picker stays at 450px.
+- A percentage `max-height` only works inside a parent with a definite height. Without one, CSS ignores it, nothing limits the picker and the full list renders.
+- The 450px cap belongs to the `height` prop. `style={{ height: 'auto' }}` is left as written.
+
+A primitives composition does the same with native styles: `<Root style={{ height: 'auto', maxHeight: 450 }}>`. Keep the max-height: without a limit the full list renders at once, and development builds warn. A composition does not hold its height while data loads; give `Viewport` a `minHeight` for that.
+
 ## 12. Data API
 
 The data entry point is defined in [DATA_API.md](./DATA_API.md):
