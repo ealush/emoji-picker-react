@@ -31,24 +31,42 @@ export enum MOUSE_EVENT_SOURCE {
   PICKER = 'picker',
 }
 
+// A dataset may come from a network or a file: only strings are used.
+function stringsOf(
+  labels: Partial<PickerLabels> | undefined,
+): Partial<PickerLabels> {
+  return Object.fromEntries(
+    Object.entries(labels ?? {}).filter(
+      ([, value]) => typeof value === 'string',
+    ),
+  );
+}
+
 /**
- * Resolved user-facing strings: English defaults, then the legacy
- * individual props, then `labels` (highest precedence).
+ * Resolved user-facing strings: English defaults, then the dataset's
+ * translations (`emojiData.labels`), then the legacy individual props,
+ * then `labels` (highest precedence).
  */
 export function useLabels(): PickerLabels {
   const {
     labels,
+    emojiData,
     searchPlaceHolder,
     searchPlaceholder,
     searchLabel,
     searchClearButtonLabel,
   } = usePickerConfig();
+  const datasetLabels = emojiData?.labels;
   return React.useMemo(() => {
-    const legacyPlaceholder = [searchPlaceHolder, searchPlaceholder].find(
-      (p) => p !== undefined && p !== DEFAULT_SEARCH_PLACEHOLDER,
+    // 'Search' yields to the other spelling, and still beats the dataset.
+    const given = [searchPlaceHolder, searchPlaceholder].filter(
+      (p) => p !== undefined,
     );
+    const legacyPlaceholder =
+      given.find((p) => p !== DEFAULT_SEARCH_PLACEHOLDER) ?? given[0];
     return {
       ...DEFAULT_LABELS,
+      ...stringsOf(datasetLabels),
       ...defined({
         searchPlaceholder: legacyPlaceholder,
         searchLabel,
@@ -58,6 +76,7 @@ export function useLabels(): PickerLabels {
     };
   }, [
     labels,
+    datasetLabels,
     searchPlaceHolder,
     searchPlaceholder,
     searchLabel,

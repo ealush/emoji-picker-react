@@ -103,7 +103,9 @@ describe.each(datasets)('search over %s', (_, emojiData, matches) => {
       fireEvent.change(view.container.querySelector('input')!, {
         target: { value: 'fire engine' },
       });
-      await waitFor(() => expect(status()).toMatch(matches ? /1/ : /no/i));
+      // A translated dataset announces in its own language.
+      const none = emojiData?.labels?.searchResultsNone ?? 'No results found';
+      await waitFor(() => expect(status()).toMatch(matches ? /1/ : none));
       await waitFor(() => expect(count()).toBe(matches));
     },
   );
