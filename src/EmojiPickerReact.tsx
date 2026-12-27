@@ -82,7 +82,12 @@ function EmojiPicker(props: PickerProps) {
         appearance={unstyled ? 'none' : 'default'}
         components={components}
         {...(behaviorProps as RootBehaviorProps)}
-        className={defaultRootClassName(theme, className, unstyled)}
+        className={defaultRootClassName(
+          theme,
+          className,
+          unstyled,
+          height === 'auto',
+        )}
         style={defaultRootStyle({
           width,
           height,

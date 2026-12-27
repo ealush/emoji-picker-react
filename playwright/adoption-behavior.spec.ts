@@ -373,6 +373,109 @@ test('columns keep their width through an empty query, loading and load failure'
     .toBeLessThan(1);
 });
 
+test('height="auto" fits short results and keeps room for the skin tone menu', async ({
+  page,
+}) => {
+  await page.goto(story('picker-columns--fit-content-height'));
+  const root = page.locator('[data-epr-part="root"]');
+  const viewport = page.locator('[data-epr-part="viewport"]');
+  const menu = page.locator('[data-epr-part="variation-picker"]');
+  const height = async () => (await root.boundingBox())!.height;
+  await page.getByRole('gridcell').first().waitFor();
+  const full = await height();
+  expect(Math.abs(full - 452)).toBeLessThan(1);
+
+  const search = page.getByRole('textbox');
+  await search.fill('waving hand');
+  const cell = page.getByRole('gridcell', { name: 'waving hand', exact: true });
+  await expect(cell).toBeVisible();
+  await expect.poll(height).toBeLessThan(full - 100);
+  const oneRow = await height();
+  expect(
+    await viewport.evaluate((el) => el.scrollHeight - el.clientHeight),
+  ).toBeLessThanOrEqual(1);
+
+  // The menu opens below the only row; the picker grows to show all of it.
+  await search.press('ArrowDown');
+  await expect(cell).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(menu).toBeVisible();
+  await expect
+    .poll(async () =>
+      menu.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const body = el.parentElement!.getBoundingClientRect();
+        return body.bottom - box.bottom;
+      }),
+    )
+    .toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('Escape');
+  await expect(menu).not.toBeVisible();
+  await expect.poll(height).toBe(oneRow);
+
+  await search.fill('');
+  await expect.poll(height).toBe(full);
+});
+
+test('height="auto" never collapses below the empty result while typing', async ({
+  page,
+}) => {
+  await page.goto(story('picker-columns--fit-content-height'));
+  const root = page.locator('[data-epr-part="root"]');
+  const height = async () => Math.round((await root.boundingBox())!.height);
+  await page.getByRole('gridcell').first().waitFor();
+  const search = page.getByRole('textbox');
+  await search.fill('zzqq');
+  await expect.poll(height).toBeLessThan(300);
+  const empty = await height();
+  await root.evaluate((el) => {
+    const seen = ((window as any).heights = [] as number[]);
+    new ResizeObserver(() =>
+      seen.push(Math.round(el.getBoundingClientRect().height)),
+    ).observe(el);
+  });
+  await search.fill('');
+  await expect.poll(height).toBe(452);
+  const seen: number[] = await page.evaluate(() => (window as any).heights);
+  expect(Math.min(...seen)).toBeGreaterThanOrEqual(empty);
+});
+
+for (const [state, part] of [
+  ['loading', 'loading'],
+  ['load-error', 'load-error'],
+]) {
+  test(`height="auto" holds the full height in the ${state} state, with nothing to scroll`, async ({
+    page,
+  }) => {
+    await page.goto(story(`picker-columns--fit-content-${state}`));
+    await expect(page.locator(`[data-epr-part="${part}"]`)).toBeVisible();
+    const box = await page.locator('[data-epr-part="root"]').boundingBox();
+    expect(Math.round(box!.height)).toBe(452);
+    const viewport = page.locator('[data-epr-part="viewport"]');
+    expect(
+      await viewport.evaluate((el) => el.scrollHeight - el.clientHeight),
+    ).toBe(0);
+  });
+}
+
+test('height="auto" leaves a layered max-height in charge with cssLayer', async ({
+  page,
+}) => {
+  await page.goto(story('picker-columns--fit-content-layered-limit'));
+  await page.getByRole('gridcell').first().waitFor();
+  const box = await page.locator('[data-epr-part="root"]').boundingBox();
+  expect(Math.round(box!.height)).toBe(302);
+});
+
+test('height="auto" leaves an app max-height from a class in charge', async ({
+  page,
+}) => {
+  await page.goto(story('picker-columns--fit-content-own-limit'));
+  await page.getByRole('gridcell').first().waitFor();
+  const box = await page.locator('[data-epr-part="root"]').boundingBox();
+  expect(Math.round(box!.height)).toBe(302);
+});
+
 test('the text font token can inherit the host font', async ({ page }) => {
   await page.goto(story('picker-columns--six-columns'));
   const root = page.locator('[data-epr-part="root"]');

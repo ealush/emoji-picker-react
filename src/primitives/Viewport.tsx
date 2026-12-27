@@ -18,6 +18,7 @@ import { useEmojiPreviewEvents } from '../hooks/useEmojiPreviewEvents';
 import { useMouseDownHandlers } from '../hooks/useMouseDownHandlers';
 import { useOnScroll } from '../hooks/useOnScroll';
 import { useSingletonClaim } from '../hooks/useRegisterRegion';
+import { useEmojiDataState } from '../hooks/useResolvedEmojiData';
 
 import { filterPrimitiveProps, useMergedRefs } from './nativeProps';
 import {
@@ -107,7 +108,7 @@ function useDevWarnUnboundedViewport(
       // eslint-disable-next-line no-console
       console.warn(
         '[emoji-picker-react] <Viewport> has no height limit, so every ' +
-          'emoji renders at once. Give Root a height.',
+          'emoji renders at once. Give Root a height or a max-height.',
       );
     });
     observer.observe(viewport);
@@ -137,6 +138,7 @@ export const Viewport = /* @__PURE__ */ React.forwardRef<
     'role',
   ]);
   useWarnWithoutList();
+  const { loading, error } = useEmojiDataState();
 
   const BodyRef = useBodyRef();
   const mergedRef = useMergedRefs(forwardedRef, BodyRef);
@@ -157,6 +159,7 @@ export const Viewport = /* @__PURE__ */ React.forwardRef<
       {...restNative}
       ref={mergedRef}
       data-epr-part="viewport"
+      data-epr-hold={loading || error ? '' : undefined}
       className={cx(styles.viewport, className)}
       style={style}
     >
