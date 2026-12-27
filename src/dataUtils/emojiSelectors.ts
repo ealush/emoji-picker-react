@@ -4,7 +4,9 @@
 // components/context/PickerDataContext instead.
 import { cdnUrl } from '../config/cdnUrls';
 import { lookupEmojiData } from '../data/defaultEmojiData';
-import skinToneVariations from '../data/skinToneVariations';
+import skinToneVariations, {
+  skinTonesMapped,
+} from '../data/skinToneVariations';
 import { EmojiData, EmojiStyleValue, SkinTones } from '../types/exposedTypes';
 
 import { DataEmoji, EmojiProperties, WithName } from './DataTypes';
@@ -27,7 +29,14 @@ export function emojiName(emoji?: WithName): string {
 }
 
 export function unifiedWithoutSkinTone(unified: string): string {
-  return unified.replace(/-1f3f[b-f](?=-|$)/gi, '');
+  const splat = unified.split('-');
+  const [skinTone] = splat.splice(1, 1);
+
+  if (skinTonesMapped[skinTone]) {
+    return splat.join('-');
+  }
+
+  return unified;
 }
 
 export function emojiCanonicalUnified(emoji: DataEmoji): string {

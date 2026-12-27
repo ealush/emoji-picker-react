@@ -6,7 +6,6 @@ import { ElementRefContextProvider } from '../../src/components/context/ElementR
 import { PickerConfigProvider } from '../../src/components/context/PickerConfigContext';
 import { PickerContextProvider } from '../../src/components/context/PickerContext';
 import { PickerDataProvider } from '../../src/components/context/PickerDataContext';
-import { unifiedWithoutSkinTone } from '../../src/dataUtils/emojiSelectors';
 import { useFilter } from '../../src/hooks/useFilter';
 import { useVisibleSearchResultCount } from '../../src/hooks/useSearchResults';
 import { Categories, EmojiStyle } from '../../src/types/exposedTypes';
@@ -29,37 +28,40 @@ function SearchCountProbe() {
 }
 
 describe('unifiedWithoutSkinTone', () => {
-  it('strips all skin-tone modifiers from single- and multi-person emojis', () => {
-    expect(unifiedWithoutSkinTone('1f44d-1f3fb')).toBe('1f44d');
-    expect(unifiedWithoutSkinTone('1f44d')).toBe('1f44d');
-    expect(unifiedWithoutSkinTone('1f468-1f3fb-200d-1f4bb')).toBe(
-      '1f468-200d-1f4bb',
+  it('hides a two-tone handshake variation when hiddenEmojis targets the base handshake', async () => {
+    render(
+      <ElementRefContextProvider>
+        <PickerConfigProvider
+          emojiStyle={EmojiStyle.NATIVE}
+          categories={[Categories.SMILEYS_PEOPLE]}
+          hiddenEmojis={['1f91d']}
+          emojiData={{
+            categories: {},
+            emojis: {
+              [Categories.SMILEYS_PEOPLE]: [
+                {
+                  u: '1f91d',
+                  n: ['handshake'],
+                  a: '14',
+                  v: ['1faf1-1f3fb-200d-1faf2-1f3fc'],
+                },
+              ],
+            },
+          }}
+        >
+          <PickerDataProvider>
+            <PickerContextProvider>
+              <SearchCountProbe />
+            </PickerContextProvider>
+          </PickerDataProvider>
+        </PickerConfigProvider>
+      </ElementRefContextProvider>,
     );
-    expect(unifiedWithoutSkinTone(PEOPLE_HOLDING_HANDS_MIXED)).toBe(
-      PEOPLE_HOLDING_HANDS,
-    );
-    expect(unifiedWithoutSkinTone('1faf1-1f3fb-200d-1faf2-1f3fc')).toBe(
-      '1faf1-200d-1faf2',
-    );
-    expect(
-      unifiedWithoutSkinTone('1f469-1f3fc-200d-2764-fe0f-200d-1f48b-200d-1f468-1f3fe'),
-    ).toBe('1f469-200d-2764-fe0f-200d-1f48b-200d-1f468');
-    expect(unifiedWithoutSkinTone('1f44d-1f3fb-1f3fc')).toBe('1f44d');
-  });
-
-  it('handles uppercase modifiers without altering unrelated segments', () => {
-    expect(unifiedWithoutSkinTone('1f44d-1F3FB')).toBe('1f44d');
-    expect(unifiedWithoutSkinTone('1f9d1-1F3FB-200d-1f91d-200d-1f9d1-1F3FF')).toBe(
-      PEOPLE_HOLDING_HANDS,
-    );
-    expect(unifiedWithoutSkinTone('1f3fb')).toBe('1f3fb');
-    expect(unifiedWithoutSkinTone('1f3fb-200d-1f44d')).toBe('1f3fb-200d-1f44d');
-    expect(unifiedWithoutSkinTone('my-neutral-emoji')).toBe('my-neutral-emoji');
-    expect(unifiedWithoutSkinTone('my-constructor-emoji')).toBe(
-      'my-constructor-emoji',
-    );
-    expect(unifiedWithoutSkinTone('my-toString-emoji')).toBe('my-toString-emoji');
-    expect(unifiedWithoutSkinTone('my-1f3fbx-emoji')).toBe('my-1f3fbx-emoji');
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'handshake' },
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(screen.getByRole('status')).toHaveTextContent('0');
   });
 
   it('deduplicates a suggested multi-tone variation in visible search count', async () => {

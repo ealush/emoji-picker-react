@@ -29,10 +29,7 @@ import {
   unifiedWithoutSkinTone,
 } from '../../dataUtils/emojiUtils';
 import { getSuggested } from '../../dataUtils/suggested';
-import {
-  resolveEntryId,
-  resolveSuggestedRenderIds,
-} from '../../dataUtils/suggestedEmojis';
+import { resolveSuggestedRenderIds } from '../../dataUtils/suggestedEmojis';
 import { useDataIdentityStabilityWarning } from '../../hooks/useDataIdentityStabilityWarning';
 import type { FilterDict } from '../../hooks/useFilter';
 import { useIsMounted } from '../../hooks/useIsMounted';
@@ -274,14 +271,7 @@ export function useGetEmojisByCategory() {
 
     return suggested
       .map((s) => {
-        const original = s.unified;
-        const lowered = original?.toLowerCase?.();
-        let identity = resolveEntryId(original, (id) => emojiByUnified(id));
-        if (!identity && lowered && lowered !== original) {
-          identity = resolveEntryId(lowered, (id) => emojiByUnified(id));
-        }
-        if (!identity) return undefined;
-        const emoji = emojiByUnified(identity);
+        const emoji = emojiByUnified(s.unified);
         if (!emoji) return undefined;
         return {
           ...emoji,

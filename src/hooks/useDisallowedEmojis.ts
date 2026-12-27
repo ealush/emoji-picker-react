@@ -16,11 +16,10 @@ import { DataEmoji } from '../dataUtils/DataTypes';
 import { ownImageUrl } from '../dataUtils/emojiSelectors';
 import {
   addedIn,
+  emojiCanonicalUnified,
   emojiUnified,
-  unifiedWithoutSkinTone,
 } from '../dataUtils/emojiUtils';
 import { isNativeEmojiSupported } from '../dataUtils/nativeEmojiSupport';
-import { isCustomEmoji } from '../typeRefinements/typeRefinements';
 import { EmojiStyle } from '../types/exposedTypes';
 
 export function useIsEmojiDisallowed() {
@@ -38,17 +37,9 @@ export function useIsEmojiDisallowed() {
       emoji: DataEmoji,
       renderedUnified = emojiUnified(emoji, activeSkinTone),
     ) {
-      const unified = emojiUnified(emoji);
-      if (isCustomEmoji(emoji)) {
-        if (unicodeToHide.has(withoutFe0f(unified))) return true;
-        return false;
-      }
-      if (
-        unicodeToHide.has(
-          withoutFe0f(unifiedWithoutSkinTone(unified)),
-        )
-      )
+      if (unicodeToHide.has(withoutFe0f(emojiCanonicalUnified(emoji)))) {
         return true;
+      }
       const version = addedIn(emoji);
       // Added by withNativeOnly: no default image exists, and native text
       // needs a positive verdict, so neither shows an empty cell.

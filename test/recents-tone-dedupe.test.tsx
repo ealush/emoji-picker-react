@@ -108,4 +108,39 @@ describe('recents under an active skin tone', () => {
       expect(screen.getAllByRole('gridcell', { name: 'thumbs up' })).toHaveLength(2);
     });
   });
+
+  it('keeps a saved skin tone in Frequently Used when the app emojiData does not list it', async () => {
+    window.localStorage.setItem(
+      'epr_suggested',
+      JSON.stringify([{ unified: '1f44d-1f3fd', original: '1f44d', count: 1 }]),
+    );
+    const onEmojiClick = vi.fn();
+    const emojiData = {
+      categories: {},
+      emojis: { smileys_people: [{ u: '1f44d', n: ['thumbs up'], a: '1' }] },
+    } as any;
+
+    render(
+      <EmojiPicker
+        emojiData={emojiData}
+        categories={['suggested' as any, 'smileys_people' as any]}
+        onEmojiClick={onEmojiClick}
+        autoFocusSearch={false}
+      />,
+    );
+
+    const recents = await screen.findByRole('rowgroup', {
+      name: 'Frequently Used',
+    });
+    const [thumb] = await within(recents).findAllByRole('gridcell', {
+      name: 'thumbs up',
+    });
+    expect(thumb).toBeTruthy();
+
+    thumb.click();
+
+    expect(onEmojiClick).toHaveBeenCalledTimes(1);
+    const [emoji] = onEmojiClick.mock.calls[0];
+    expect(emoji.unified).toBe('1f44d-1f3fd');
+  });
 });

@@ -10,12 +10,7 @@ import {
 } from '../config/categoryConfig';
 import { useCategoriesConfig } from '../config/useConfig';
 import { normalizeQuery } from '../data-core/prepare';
-import {
-  emojiCanonicalUnified,
-  emojiUnified,
-  unifiedWithoutSkinTone,
-} from '../dataUtils/emojiUtils';
-import { isCustomEmoji } from '../typeRefinements/typeRefinements';
+import { emojiCanonicalUnified } from '../dataUtils/emojiUtils';
 
 import { useIsEmojiDisallowed } from './useDisallowedEmojis';
 import { useIsEmojiFiltered } from './useFilter';
@@ -55,11 +50,7 @@ export function useVisibleSearchResultCount(): number | null {
         !isEmojiDisallowed(emoji) &&
         !isEmojiHidden(emoji).hidden
       ) {
-        visible.add(
-          isCustomEmoji(emoji)
-            ? emojiUnified(emoji)
-            : unifiedWithoutSkinTone(emojiUnified(emoji)),
-        );
+        visible.add(emojiCanonicalUnified(emoji));
       }
     }
   }
