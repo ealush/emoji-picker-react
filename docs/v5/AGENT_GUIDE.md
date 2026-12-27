@@ -8,7 +8,7 @@ starts with installed-version discovery; the contracts below remain authoritativ
 
 ## 1. Check the installed version first
 
-Everything below exists from `emoji-picker-react@5.0.0`, except: `keepSearchFocus` needs 5.1.0; the `emoji-picker-react/cdn` entry and `cdnEmojiData` need 5.3.0 (check `package.json` exports for `./cdn`); and `searchEmojis`' `order` option and its reading of shortcodes are in 5.5.0 and later. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
+Everything below exists from `emoji-picker-react@5.0.0`, except: `keepSearchFocus` needs 5.1.0; the `emoji-picker-react/cdn` entry and `cdnEmojiData` need 5.3.0 (check `package.json` exports for `./cdn`); and `searchEmojis`' `order` option and its reading of shortcodes are in 5.5.0 and later; and `height="auto"` fits the results in 5.8.0 and later. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
 
 1. Read the app's `package.json`, lockfile, and `node_modules/emoji-picker-react/package.json` (`version`, `exports`).
 2. Read `node_modules/emoji-picker-react/llms-full.txt`: the full reference for that exact version, usable offline. `llms.txt` is a short index.
@@ -137,7 +137,7 @@ export function Picker({ onQuery }: { onQuery: (query: string) => void }) {
 | Drop `style` or `className` from a custom cell | Spread every managed prop onto the native button |
 | `stopPropagation` to block selection | `onEmojiClick` is the selection callback; filter there |
 | Query cells with `getByRole('button')` in tests | `getByRole('gridcell', { name: 'grinning face' })` |
-| A bare `Root` with no height | Give Root a height (`style={{ height: 400 }}` or a class); otherwise every emoji renders at once and development builds warn |
+| A bare `Root` with no height | Give Root a height (`style={{ height: 400 }}` or a class), or `height: 'auto'` with a `maxHeight` to fit short results; otherwise every emoji renders at once and development builds warn |
 | A new loader function on every render | Hoist the loader to module scope; a new identity means a new dataset |
 | Hide the default focus ring on custom controls without a replacement | Provide `:focus-visible` styles |
 
@@ -159,7 +159,7 @@ Per-library snippets (plain CSS, CSS Modules, Tailwind, shadcn/ui, Emotion, styl
 - Variables yield to any consumer selector (zero specificity). For Tailwind v4, declare `@layer theme, base, epr, components, utilities;` and pass `cssLayer="epr"`.
 - Under `unstyled` or a bare Root, give `[data-epr-part='variation-picker']` and sticky `category-label`s a background; they are transparent overlays otherwise.
 - Do not override Viewport overflow, cell dimensions, category positioning or the inline cell positions. Change size variables or `columns` instead.
-- Root dimensions come from `style`/`className`; EmojiPicker also takes `width` and `height`. With `columns`, the width fits the columns unless set.
+- Root dimensions come from `style`/`className`; EmojiPicker also takes `width` and `height`; `height="auto"` fits the results, capped at 450px unless you set `style.maxHeight` or a class limit (inside an `@layer`, see [API.md](./API.md#11b-height-that-fits-the-results)). With `columns`, the width fits the columns unless set.
 - Use `colorScheme`, not `theme`, on components wrapped by Emotion, styled-components or MUI `styled()`.
 - `dir="rtl"` mirrors the grid, tabs and tone fan; arrow keys follow the visual direction. Custom cells receive their position as `top` and `insetInlineStart`; spread `style` rather than reading `left`.
 - `prefers-reduced-motion: reduce` turns off the library's own transitions.

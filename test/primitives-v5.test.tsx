@@ -654,6 +654,34 @@ describe('v5 default picker root ownership', () => {
     expect(aside.parentElement?.tagName).not.toBe('ASIDE');
   });
 
+  it('marks only height="auto" for the structural cap, without an inline max-height', () => {
+    const aside = (props: React.ComponentProps<typeof EmojiPicker>) => {
+      const { container } = render(
+        <EmojiPicker
+          emojiData={twoCategoryData}
+          emojiStyle={EmojiStyle.NATIVE}
+          {...props}
+        />,
+      );
+      return container.querySelector('aside') as HTMLElement;
+    };
+    const fitted = (element: HTMLElement) =>
+      element.classList.contains('epr-fit-content');
+    // An inline cap would beat the app's class, and be lost to
+    // `style={{ maxHeight: undefined }}`.
+    for (const unstyled of [false, true]) {
+      const element = aside({
+        height: 'auto',
+        unstyled,
+        style: { maxHeight: undefined },
+      });
+      expect(fitted(element)).toBe(true);
+      expect(element.style.maxHeight).toBe('');
+    }
+    expect(fitted(aside({ height: 300 }))).toBe(false);
+    expect(fitted(aside({ style: { height: 'auto' } }))).toBe(false);
+  });
+
   it('emits no DOM wrapper from the appearance layer', () => {
     const { container } = render(
       <EmojiPicker
