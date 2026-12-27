@@ -93,6 +93,20 @@ export enum Categories {
   FLAGS = 'flags',
 }
 
+/** A category as the enum or its literal value (`'flags'`, …). */
+export type CategoriesValue =
+  | Categories
+  | 'suggested'
+  | 'custom'
+  | 'smileys_people'
+  | 'animals_nature'
+  | 'food_drink'
+  | 'travel_places'
+  | 'activities'
+  | 'objects'
+  | 'symbols'
+  | 'flags';
+
 export enum SkinTonePickerLocation {
   SEARCH = 'SEARCH',
   PREVIEW = 'PREVIEW',
@@ -102,3 +116,7 @@ export enum SkinTonePickerLocation {
    */
   NONE = 'NONE',
 }
+
+/** A location as the enum or its literal value (`'PREVIEW'`, …). */
+export type SkinTonePickerLocationValue =
+  SkinTonePickerLocation | 'SEARCH' | 'PREVIEW' | 'NONE';

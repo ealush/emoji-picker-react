@@ -13,6 +13,7 @@ import {
   EmojiStyle,
   EmojiStyleValue,
   SkinTonePickerLocation,
+  SkinTonePickerLocationValue,
   SkinTones,
   SkinTonesValue,
   SuggestionMode,
@@ -221,10 +222,12 @@ export function mergeConfig(
 }
 
 export function resolveSkinTonePickerLocation(
-  location: SkinTonePickerLocation,
+  value: SkinTonePickerLocationValue,
   searchDisabled: boolean,
   showPreview: boolean,
 ): SkinTonePickerLocation {
+  // The values are the enum members' own strings.
+  const location = value as SkinTonePickerLocation;
   if (location === SkinTonePickerLocation.SEARCH && searchDisabled) {
     return showPreview
       ? SkinTonePickerLocation.PREVIEW
@@ -405,6 +408,7 @@ type ConfigExternal = {
    * own tests); the merged internal representation stays `CategoriesConfig`.
    */
   categories: UserCategoryConfig;
+  skinTonePickerLocation: SkinTonePickerLocationValue;
   /**
    * Dataset: an object (synchronous, SSR-safe), or a loader such as
    * `() => import('emoji-picker-react/data/emojis-fr')` to code-split it.
@@ -413,7 +417,11 @@ type ConfigExternal = {
   emojiData: EmojiDataInput;
 } & Omit<
   PickerConfigInternal,
-  'previewConfig' | 'unicodeToHide' | 'categories' | 'emojiData'
+  | 'previewConfig'
+  | 'unicodeToHide'
+  | 'categories'
+  | 'emojiData'
+  | 'skinTonePickerLocation'
 >;
 
 export type PickerConfig = Partial<ConfigExternal>;

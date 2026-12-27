@@ -59,6 +59,8 @@ v5 accepts readable literals:
   theme="dark"
   emojiStyle="apple"
   suggestedEmojisMode="frequent"
+  categories={['suggested', { category: 'flags', name: 'Banners' }]}
+  skinTonePickerLocation="PREVIEW"
 />
 ```
 
@@ -72,7 +74,24 @@ Existing enum-based code remains valid:
 />
 ```
 
-Existing enum exports remain part of v5.
+Existing enum exports remain part of v5. `categories` and `skinTonePickerLocation` take strings in 5.8.0 and later. `CategoryConfig['category']` and the callbacks stay enums. The two props themselves, read back from `PickerProps`, include the strings: type a receiver as `PickerProps['categories']` or `SkinTonePickerLocationValue`.
+
+Declare a list kept in a variable as `PickerProps['categories']`, or `satisfies` it (TypeScript 4.9 and later); TypeScript widens a bare array to `string[]`, and `as const` makes it readonly, which the prop does not take.
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+import type { PickerProps } from 'emoji-picker-react';
+
+const categories: PickerProps['categories'] = [
+  'suggested',
+  { category: 'flags', name: 'Banners' },
+];
+
+export function ShortPicker() {
+  return <EmojiPicker categories={categories} />;
+}
+```
 
 ## 4. Controlled search
 
@@ -696,7 +715,7 @@ Import runtime `Categories`, `EmojiStyle`, `SkinTones`, `SkinTonePickerLocation`
 
 ## 12b. Exported types
 
-Both the main and the primitives entry export the types a typed consumer needs without reaching into the package: `PickerProps` / `RootProps`, `EmojiClickData`, `EmojiClickHandler` and `OnEmojiClickApi` (the `onEmojiClick` / `onReactionClick` signature and its `collapseToReactions` API), `SkinToneChangeHandler`, `PickerLabels`, `PreviewConfig`, `CustomEmoji`, `CategoryConfig`, `CategoryIcons`, `EmojiData`, `EmojiDataLoader` / `EmojiDataLoaderOptions` / `EmojiDataInput`, `PickerComponents` with `EmojiRenderProps`, `CategoryHeaderRenderProps`, `CategoryButtonRenderProps`, `SkinToneButtonRenderProps` and `ListEmoji`, plus the literal unions `ThemeValue`, `EmojiStyleValue`, `SuggestionModeValue` and `SkinTonesValue`. `defaultSkinTone` and `skinTone` accept `SkinTonesValue` (`'neutral'`, `'1f3fb'`, … or the `SkinTones` enum). The main entry exports PickerProps (with Props as its alias); the primitives entry exports RootProps and each part’s prop types. See the entry files for their complete exports.
+Both the main and the primitives entry export the types a typed consumer needs without reaching into the package: `PickerProps` / `RootProps`, `EmojiClickData`, `EmojiClickHandler` and `OnEmojiClickApi` (the `onEmojiClick` / `onReactionClick` signature and its `collapseToReactions` API), `SkinToneChangeHandler`, `PickerLabels`, `PreviewConfig`, `CustomEmoji`, `CategoryConfig`, `CategoryIcons`, `EmojiData`, `EmojiDataLoader` / `EmojiDataLoaderOptions` / `EmojiDataInput`, `PickerComponents` with `EmojiRenderProps`, `CategoryHeaderRenderProps`, `CategoryButtonRenderProps`, `SkinToneButtonRenderProps` and `ListEmoji`, plus the literal unions `ThemeValue`, `EmojiStyleValue`, `SuggestionModeValue`, `SkinTonesValue`, `CategoriesValue` and `SkinTonePickerLocationValue`. `defaultSkinTone` and `skinTone` accept `SkinTonesValue` (`'neutral'`, `'1f3fb'`, … or the `SkinTones` enum). The main entry exports PickerProps (with Props as its alias); the primitives entry exports RootProps and each part’s prop types. See the entry files for their complete exports.
 
 ## 13. Locale imports
 
