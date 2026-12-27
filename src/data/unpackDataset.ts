@@ -33,6 +33,8 @@ export interface PackedDataset {
   t: string;
   /** Label words whose keyword status is mispredicted: gap, then positions as letters. */
   k: string;
+  /** Interface translations, as in the JSON. English has none. */
+  b?: Record<string, string>;
 }
 
 type Emoji = { n: string[]; u: string; v?: string[]; a: string; p?: number };
@@ -202,5 +204,9 @@ export function unpackDataset(packed: PackedDataset): EmojiData {
     const [name, category = key] = packed.c[key].split('=');
     categories[key] = { category, name };
   }
-  return { categories, emojis } as unknown as EmojiData;
+  return {
+    categories,
+    emojis,
+    ...(packed.b && { labels: packed.b }),
+  } as unknown as EmojiData;
 }

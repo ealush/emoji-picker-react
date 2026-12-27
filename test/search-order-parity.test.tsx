@@ -87,7 +87,8 @@ describe('data search in relevance order matches the picker', () => {
         } else {
           // The picker also corrects a mistyped word, and only that: it
           // must name the word, and list what searchEmojis lists for it.
-          const word = /Search results \(\u2068(.+?)\u2069\)/.exec(
+          const heading = emojiData.labels?.searchResults ?? 'Search results';
+          const word = new RegExp(`${heading} \\(\u2068(.+?)\u2069\\)`).exec(
             document.querySelector('[data-epr-category="search"]')!
               .textContent!,
           )?.[1];
