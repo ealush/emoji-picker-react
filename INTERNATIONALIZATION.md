@@ -1,6 +1,6 @@
 # Internationalization (i18n)
 
-Import the dictionary you need and pass it to the `emojiData` prop:
+Import the dictionary you need and pass it to the `emojiData` prop. The dataset translates emoji names, categories and the interface strings:
 
 ```tsx check
 import * as React from 'react';
@@ -11,6 +11,38 @@ function App() {
   return <EmojiPicker emojiData={es} />;
 }
 ```
+
+## Follow the user's locale
+
+`emoji-picker-react/locales` picks the dataset for a locale and loads it on demand. With no argument it reads the browser's languages (`navigator.languages`), in order, and falls back to English:
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+import { emojiDataForLocale } from 'emoji-picker-react/locales';
+
+export function App() {
+  return <EmojiPicker emojiData={emojiDataForLocale()} />;
+}
+```
+
+Pass your app's locale instead when you have one (a tag, or a list in preference order):
+
+```tsx check
+import * as React from 'react';
+import EmojiPicker from 'emoji-picker-react';
+import { emojiDataForLocale } from 'emoji-picker-react/locales';
+
+export function App({ locale }: { locale: string }) {
+  return <EmojiPicker emojiData={emojiDataForLocale(locale)} />;
+}
+```
+
+Matching tries the exact tag (`es-MX`), then a few aliases (`zh-TW`, `zh-HK`, `zh-MO` and `zh-Hant-*` → `zh-hant`, other `zh-*` and every `zh-Hans-*` → `zh`, `no` and `nn` → `nb`, `es-419` and `es-US` → `es-mx`), then the language alone (`fr-CA` → `fr`). `matchEmojiDataLocale(locales)` returns the chosen id without loading anything, and `EMOJI_DATA_LOCALES` lists every id. With `/cdn`, the matcher picks the download: `cdnEmojiData(matchEmojiDataLocale())`.
+
+Each dataset is its own chunk: of these, the application downloads only the one it picks. With the main entry, English is still part of the main bundle. `emojiDataForLocale` returns the same loader for the same dataset, so it is safe to call during render. Without a `window`, as in server rendering, the no-argument form chooses English, even where Node has a `navigator` of its own; the picker shows its loading state on both sides until the dataset arrives, so hydration still matches. The loading strings show before the dataset exists; translate them with `labels` (see below).
+
+## Choose a dataset yourself
 
 Search matches the names in the dataset in use, in every entry and in `searchEmojis`: with `emojiData={de}`, `Feuer` finds 🔥 and `fire` does not. To search English as well, add the English names to the dataset. Put them first, because the last name is the one shown, and build the dataset once, outside your components:
 
@@ -102,7 +134,7 @@ export function SpanishPicker() {
 
 ## What a dataset translates
 
-A locale dataset translates the whole picker by itself: emoji names (and so search), category names, the preview caption, and the interface strings in its `labels` field (search placeholder and label, clear button, results announcements, category navigation, reactions, and every skin tone). Skin-tone names come from CLDR.
+A locale dataset translates the whole picker by itself: emoji names (and so search), category names, the preview caption, and the interface strings in its `labels` field (search placeholder and label, clear button, results announcements, category navigation, reactions, and every skin tone). Skin-tone names come from CLDR. The other interface strings were not checked by native speakers, and corrections are welcome.
 
 Three strings appear before the dataset arrives, or in place of it, so a dataset cannot provide them: `loading`, `loadingError` and `retryLoading`. When you pass a loader, translate them yourself. The search field is also visible while the dataset loads, in English until then; add `searchPlaceholder` and `searchLabel` to `labels` to avoid the change:
 

@@ -154,5 +154,12 @@ describe('labels', () => {
       }
       expect(translated).toBe(26);
     });
+
+    it('uses one word for emoji throughout the Lithuanian dataset', async () => {
+      const { default: lt } = await import('../src/data/emojis-lt');
+      const interfaceText = JSON.stringify([lt.labels, lt.categories]);
+      expect(interfaceText).not.toContain('emodž');
+      expect(lt.labels?.expandReactions).toBe('Rodyti visus jaustukus');
+    });
   });
 });

@@ -16,6 +16,7 @@
     "../src/cdn.ts",
     "../src/availability.ts",
     "../src/nativeOnly.ts",
+    "../src/locales.ts",
     "../src/env.d.ts"
   ]
 }

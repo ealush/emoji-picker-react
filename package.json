@@ -70,6 +70,21 @@
       },
       "default": "./dist/nativeOnly.js"
     },
+    "./locales": {
+      "module": {
+        "types": "./dist/locales.d.mts",
+        "default": "./dist/esm/locales.mjs"
+      },
+      "import": {
+        "types": "./dist/locales.d.mts",
+        "default": "./dist/esm/locales.mjs"
+      },
+      "require": {
+        "types": "./dist/locales.d.ts",
+        "default": "./dist/locales/index.js"
+      },
+      "default": "./dist/locales/index.js"
+    },
     "./data/emojis-*": {
       "import": {
         "types": "./dist/data/emojis-*.d.mts",
@@ -258,6 +273,13 @@
     {
       "path": "dist/esm/nativeOnly.mjs",
       "limit": "17.2 KB"
+    },
+    {
+      "path": "dist/esm/locales.mjs",
+      "limit": "1 KB",
+      "ignore": [
+        "../data"
+      ]
     }
   ],
   "devDependencies": {

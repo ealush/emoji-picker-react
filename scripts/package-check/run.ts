@@ -121,6 +121,7 @@ function main() {
   checkEsmHasNoWrappers(scratch);
   checkEsmImportsOnlyReact(scratch);
   checkEsmImportsReactOnce(scratch);
+  checkRequiredLocalesStaySplit(scratch);
   const bundleDir = checkPrimitivesInitialBudget(scratch);
   const mainBundleDir = bundleDefaultConsumer(scratch);
   compileFixture(
@@ -258,6 +259,50 @@ function checkEsmImportsOnlyReact(scratch: string) {
   console.log('ok: the ESM files import nothing but React');
 }
 
+// An app that require()s `/locales` through a bundler must still get one
+// chunk per dataset, not all of them in its entry file.
+function checkRequiredLocalesStaySplit(scratch: string) {
+  const out = mkdtempSync(join(scratch, 'locales-cjs-'));
+  writeFileSync(
+    join(out, 'entry.js'),
+    "const { emojiDataForLocale } = require('emoji-picker-react/locales');\n" +
+      'console.log(emojiDataForLocale());\n',
+  );
+  const metafile = join(out, 'meta.json');
+  sh(
+    join(repoRoot, 'node_modules', '.bin', 'esbuild'),
+    [
+      join(out, 'entry.js'),
+      '--bundle',
+      '--splitting',
+      '--format=esm',
+      '--minify',
+      `--outdir=${join(out, 'dist')}`,
+      `--metafile=${metafile}`,
+      '--log-level=warning',
+    ],
+    { cwd: scratch },
+  );
+  const { outputs } = JSON.parse(readFileSync(metafile, 'utf8')) as {
+    outputs: Record<
+      string,
+      { entryPoint?: string; inputs: Record<string, unknown> }
+    >;
+  };
+  const entry = Object.values(outputs).find((output) =>
+    output.entryPoint?.endsWith('entry.js'),
+  );
+  if (!entry) throw new Error('locales bundle has no entry output');
+  const datasets = Object.keys(entry.inputs).filter((input) =>
+    input.includes('/dist/data/emojis-'),
+  );
+  if (datasets.length > 0)
+    throw new Error(
+      `require('emoji-picker-react/locales') inlines ${datasets.length} dataset files`,
+    );
+  console.log('ok: a required /locales bundles each dataset on its own');
+}
+
 function checkPrimitivesInitialBudget(scratch: string) {
   const out = mkdtempSync(join(scratch, 'primitives-budget-'));
   const consumer = join(out, 'consumer.tsx');
@@ -379,7 +424,7 @@ function readAnalysis(text: string): Analysis {
     if (!isRecord(problem) || typeof problem.kind !== 'string')
       throw new Error('invalid attw problem');
   }
-  for (const name of ['.', './primitives', './data', './cdn']) {
+  for (const name of ['.', './primitives', './data', './cdn', './locales']) {
     const entry = entrypoints[name];
     if (!isRecord(entry) || !isRecord(entry.resolutions))
       throw new Error(`missing attw entry ${name}`);
@@ -481,7 +526,7 @@ function gateAttw(tarball: string, cwd: string) {
       );
   };
 
-  for (const entrypoint of ['./primitives', './data', './cdn']) {
+  for (const entrypoint of ['./primitives', './data', './cdn', './locales']) {
     for (const resolution of ['node16-cjs', 'node16-esm', 'bundler']) {
       for (const kind of kindsOf(entrypoint, resolution)) {
         failures.push(`${entrypoint} ${resolution}: ${kind}`);
