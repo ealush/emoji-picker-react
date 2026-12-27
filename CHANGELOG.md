@@ -1,3 +1,15 @@
+## [5.8.0](https://github.com/ealush/emoji-picker-react/compare/5.7.2...5.8.0) (2026-12-27)
+
+### Features
+
+* add emoji-picker-react/locales to follow the user's language ([#720](https://github.com/ealush/emoji-picker-react/issues/720)) ([7e4fb6d](https://github.com/ealush/emoji-picker-react/commit/7e4fb6d7c2979b986fd1708d86277ec630177ba0))
+* **data:** translate the picker interface with each locale dataset ([#718](https://github.com/ealush/emoji-picker-react/issues/718)) ([4b15f62](https://github.com/ealush/emoji-picker-react/commit/4b15f6224eb9e1488e6b1bc79cb7d9db4098dc85))
+* let height="auto" fit the picker to its search results ([#716](https://github.com/ealush/emoji-picker-react/issues/716)) ([e2513be](https://github.com/ealush/emoji-picker-react/commit/e2513be9ebf854f4663a9d050b94ba083a6c264c))
+
+### Bug Fixes
+
+* **search:** keep a letter typed just as a late value arrives ([#715](https://github.com/ealush/emoji-picker-react/issues/715)) ([5dccf56](https://github.com/ealush/emoji-picker-react/commit/5dccf566f06fc26fff1e4ee1a72613f92a858a41))
+
 ## [5.7.2](https://github.com/ealush/emoji-picker-react/compare/5.7.1...5.7.2) (2026-12-26)
 
 ### Bug Fixes
