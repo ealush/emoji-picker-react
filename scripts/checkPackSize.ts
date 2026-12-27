@@ -82,6 +82,19 @@ if (strays.length > 0) {
   failures.push(`src/ files other than src/data/*.json: ${strays.join(', ')}`);
 }
 
+// JavaScript the data build emits beside the locales. No export reaches it
+// (the entries bundle their own copies), and each file counts against the
+// budget (scripts/buildDataTwins.ts prunes it).
+const unreachable = pack.files
+  .map((file) => file.path)
+  .filter(
+    (path) =>
+      /^dist\/(types\/.*|data\/(?!emojis-|index\.js$)[^/]*)\.js$/.test(path),
+  );
+if (unreachable.length > 0) {
+  failures.push(`unreachable JavaScript shipped: ${unreachable.join(', ')}`);
+}
+
 console.log(
   `package: ${mb(pack.size)} packed (budget ${mb(BUDGET.packedBytes)}), ` +
     `${mb(pack.unpackedSize)} unpacked (budget ${mb(BUDGET.unpackedBytes)}), ` +
