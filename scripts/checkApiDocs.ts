@@ -59,6 +59,7 @@ try {
       'emoji-picker-react/availability': ['src/availability.ts'],
       'emoji-picker-react/data/native-only': ['src/nativeOnly.ts'],
       'emoji-picker-react/data/emojis-*': ['src/data/emojis-*'],
+      'emoji-picker-react/locales': ['src/locales.ts'],
     },
   });
   const diagnostics = ts.getPreEmitDiagnostics(program);

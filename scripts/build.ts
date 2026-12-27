@@ -44,6 +44,10 @@ function sh(command: string, args: string[]) {
 }
 
 const EXTERNALS = [
+  // src/locales.ts loads each dataset through the package's own
+  // `data/emojis-*` subpath: kept external (and rewritten to a relative
+  // path, see relativeDatasets), so the datasets ship once.
+  '--external:emoji-picker-react',
   '--external:react',
   '--external:react-dom',
   '--external:shipstyles',
@@ -66,10 +70,11 @@ const COMMON = [
   `--define:__EPR_VERSION__=${JSON.stringify(version)}`,
 ];
 
-async function buildCjs(src: string, outfile: string) {
+async function buildCjs(src: string, outfile: string, extra: string[] = []) {
   sh(bin('esbuild'), [
     join(repoRoot, src),
     ...COMMON,
+    ...extra,
     '--format=cjs',
     // Ship optimized production CJS without changing public property names.
     '--minify',
@@ -93,6 +98,21 @@ async function buildCjs(src: string, outfile: string) {
   writeFileSync(join(repoRoot, outfile), result.code + '\n');
 }
 
+// `/locales` reaches the datasets by relative path, so that the ESM files
+// import nothing but React and also load without a bundler. The source names
+// the package subpaths, which type-check; both outputs sit one folder below
+// dist/, beside dist/data.
+function relativeDatasets(file: string, extension: 'mjs' | 'js') {
+  const path = join(repoRoot, file);
+  const content = readFileSync(path, 'utf8');
+  const rewritten = content.replace(
+    /emoji-picker-react\/data\/(emojis-[a-z-]+)/g,
+    `../data/$1.${extension}`,
+  );
+  if (rewritten === content) throw new Error(`no dataset imports in ${file}`);
+  writeFileSync(path, rewritten);
+}
+
 // Explicit traversal also works before Node 18.17's recursive readdir.
 function* esmFiles(directory: string): Generator<string> {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -111,6 +131,7 @@ async function buildEsm() {
     join(repoRoot, 'src/cdn.ts'),
     join(repoRoot, 'src/availability.ts'),
     join(repoRoot, 'src/nativeOnly.ts'),
+    join(repoRoot, 'src/locales.ts'),
     // Bundled into shared .mjs chunks, so that the ESM files import nothing
     // but React and also load in a page without a bundler.
     ...COMMON.filter((arg) => arg !== '--external:shipstyles'),
@@ -159,6 +180,7 @@ async function buildDeclarations() {
     ['cdn.d.ts', 'cdn.d.mts'],
     ['availability.d.ts', 'availability.d.mts'],
     ['nativeOnly.d.ts', 'nativeOnly.d.mts'],
+    ['locales.d.ts', 'locales.d.mts'],
   ];
   for (const [dts, dmts] of entries) {
     const path = join(repoRoot, 'dist', dts);
@@ -229,6 +251,13 @@ async function main() {
   await buildCjs('src/cdn.ts', 'dist/cdn/index.js');
   await buildCjs('src/availability.ts', 'dist/availability.js');
   await buildCjs('src/nativeOnly.ts', 'dist/nativeOnly.js');
+  // require() instead of import(): CommonJS runners without ESM support
+  // (Jest) cannot evaluate a dynamic import.
+  await buildCjs('src/locales.ts', 'dist/locales/index.js', [
+    '--supported:dynamic-import=false',
+  ]);
+  relativeDatasets('dist/esm/locales.mjs', 'mjs');
+  relativeDatasets('dist/locales/index.js', 'js');
   markClientEntries();
   await buildDeclarations();
   console.log(

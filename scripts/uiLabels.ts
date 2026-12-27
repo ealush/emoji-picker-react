@@ -8,6 +8,14 @@
 // and `retryLoading` are absent on purpose: they show before (or instead
 // of) the dataset, so a dataset can never supply them.
 //
+// skinToneNeutral stands in one list with CLDR's five tone names, so it uses
+// the same word for skin or tone as they do (nb "Hudtype 4", da "teint",
+// sv "hy", fi "iho", fr "Peau", pt "Pele"). Changing only the neutral name
+// would mix two words.
+//
+// No native speaker has checked these strings. Some words follow published
+// apps, named where they are used.
+//
 // `%n` in searchResultsMany is the result count. Languages with several
 // plural forms use a count-last phrasing ("Найдено результатов: %n") so
 // one string agrees with every number.
@@ -222,9 +230,10 @@ export const uiLabels: Record<string, DatasetLabels> = {
     skinToneNeutral: '기본 피부 톤',
   },
   // Lithuanian
+  // "jaustukas" for emoji: the androidx emoji picker and Mastodon.
   lt: {
     searchPlaceholder: 'Ieškoti',
-    searchLabel: 'Įveskite, kad ieškotumėte emodžio',
+    searchLabel: 'Įveskite, kad ieškotumėte jaustuko',
     searchClear: 'Išvalyti',
     searchResultsNone: 'Rezultatų nerasta',
     searchResultsOne:
@@ -234,7 +243,7 @@ export const uiLabels: Record<string, DatasetLabels> = {
     searchResults: 'Paieškos rezultatai',
     categoryNavigation: 'Kategorijų naršymas',
     reactions: 'Reakcijos',
-    expandReactions: 'Rodyti visus emodžius',
+    expandReactions: 'Rodyti visus jaustukus',
     skinToneNeutral: 'Numatytoji odos spalva',
   },
   // Malay
@@ -359,7 +368,8 @@ export const uiLabels: Record<string, DatasetLabels> = {
     searchResultsMany: 'พบ %n รายการ ใช้ปุ่มลูกศรขึ้นและลงเพื่อเลื่อนดู',
     searchResults: 'ผลการค้นหา',
     categoryNavigation: 'การนำทางหมวดหมู่',
-    reactions: 'รีแอคชัน',
+    // Signal (th).
+    reactions: 'การแสดงความรู้สึก',
     expandReactions: 'แสดงอีโมจิทั้งหมด',
     skinToneNeutral: 'โทนสีผิวเริ่มต้น',
   },
@@ -391,7 +401,8 @@ export const uiLabels: Record<string, DatasetLabels> = {
       'Tìm thấy %n kết quả. Dùng các phím mũi tên lên và xuống để di chuyển.',
     searchResults: 'Kết quả tìm kiếm',
     categoryNavigation: 'Điều hướng danh mục',
-    reactions: 'Biểu cảm',
+    // Signal and Element (vi).
+    reactions: 'Phản ứng',
     expandReactions: 'Hiện tất cả biểu tượng cảm xúc',
     skinToneNeutral: 'Màu da mặc định',
   },

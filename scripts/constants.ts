@@ -225,7 +225,7 @@ export const internalCategoryNames: Record<
   lt: {
     suggested: 'Dažnai naudojami',
     recent: 'Paskutinį kartą naudoti',
-    custom: 'Pasirinktiniai emodžiai',
+    custom: 'Pasirinktiniai jaustukai',
     mood: 'Kokia tavo nuotaika?',
   },
   // Malay

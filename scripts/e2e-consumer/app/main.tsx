@@ -17,6 +17,7 @@ import {
   Search,
   Viewport,
 } from 'emoji-picker-react/primitives';
+import { emojiDataForLocale } from 'emoji-picker-react/locales';
 
 import './app.css';
 import { nonceFromDocument, Shell, useSelectionLog } from './shell';
@@ -155,6 +156,18 @@ const scenarios: Record<string, Scenario> = {
     detail:
       'Search lists one ranked results list: "rocket" shows 🚀 first, ahead of the astronauts, and Enter picks it.',
     render: (onPick) => <EmojiPicker nonce={nonce} onEmojiClick={onPick} />,
+  },
+  'browser-locale': {
+    title: "Follows the browser's language",
+    detail:
+      "emojiData={emojiDataForLocale()} from 'emoji-picker-react/locales' — only the matching dataset is downloaded.",
+    render: (onPick) => (
+      <EmojiPicker
+        nonce={nonce}
+        emojiData={emojiDataForLocale()}
+        onEmojiClick={onPick}
+      />
+    ),
   },
   primitives: {
     title: 'Composed from primitives',

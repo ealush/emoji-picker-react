@@ -8,7 +8,7 @@ starts with installed-version discovery; the contracts below remain authoritativ
 
 ## 1. Check the installed version first
 
-Everything below exists from `emoji-picker-react@5.0.0`, except: `keepSearchFocus` needs 5.1.0; the `emoji-picker-react/cdn` entry and `cdnEmojiData` need 5.3.0 (check `package.json` exports for `./cdn`); and `searchEmojis`' `order` option and its reading of shortcodes are in 5.5.0 and later; and `height="auto"` fits the results in 5.8.0 and later, which also make locale datasets translate the interface. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
+Everything below exists from `emoji-picker-react@5.0.0`, except: `keepSearchFocus` needs 5.1.0; the `emoji-picker-react/cdn` entry and `cdnEmojiData` need 5.3.0 (check `package.json` exports for `./cdn`); and `searchEmojis`' `order` option and its reading of shortcodes are in 5.5.0 and later; and `height="auto"` fits the results in 5.8.0 and later, which also make locale datasets translate the interface and add the `emoji-picker-react/locales` entry (check `package.json` exports for `./locales`). A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
 
 1. Read the app's `package.json`, lockfile, and `node_modules/emoji-picker-react/package.json` (`version`, `exports`).
 2. Read `node_modules/emoji-picker-react/llms-full.txt`: the full reference for that exact version, usable offline. `llms.txt` is a short index.
@@ -166,7 +166,7 @@ Per-library snippets (plain CSS, CSS Modules, Tailwind, shadcn/ui, Emotion, styl
 
 ## 9. Localization and accessibility
 
-Locale datasets translate emoji names, category names, the preview caption and the interface strings. Only `loading`, `loadingError` and `retryLoading` need `labels` when the dataset comes from a loader. Until it arrives, the search field shows its English texts too, unless `labels` gives them. `labels` overrides any translated string, and `previewConfig.defaultCaption` overrides the caption. Complete localization covers every visible and announced string in your composition: see [INTERNATIONALIZATION.md](../../INTERNATIONALIZATION.md).
+Locale datasets translate emoji names, category names, the preview caption and the interface strings. To follow the user's language, pass `emojiData={emojiDataForLocale(locale)}` from `emoji-picker-react/locales` (no argument: the browser's languages, English fallback); it returns a stable loader, so calling it during render is fine. Only `loading`, `loadingError` and `retryLoading` need `labels` when the dataset comes from a loader. Until it arrives, the search field shows its English texts too, unless `labels` gives them. `labels` overrides any translated string, and `previewConfig.defaultCaption` overrides the caption. Complete localization covers every visible and announced string in your composition: see [INTERNATIONALIZATION.md](../../INTERNATIONALIZATION.md).
 
 Keep the managed ARIA props. Test keyboard selection, search and IME input, focus restoration and nested Escape inside the real host popover or dialog: Escape closes an open variation or tone menu before reaching the host, and clears a non-empty search; with nothing to undo it reaches the host untouched. Custom emojis with duplicate names share an accessible name; scope test queries to a category.
 
