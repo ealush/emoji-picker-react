@@ -193,6 +193,7 @@ export function useSearchInputController() {
   const emit = useEmitSearchChange();
   const reconcileControlled = useControlledReconcile();
   const { record: recordProposal } = usePendingProposal();
+  const registry = useNavigationRegistry();
   // Same-task echo of a just-finalized composition: the
   // browser reports the committed text through a trailing input event
   // after compositionend already emitted and synced it. Treating that
@@ -228,14 +229,19 @@ export function useSearchInputController() {
   // cascading-effect checks still observe it), doubling render work.
   React.useEffect(() => {
     if (!composing && accepted !== syncedRef.current) {
+      // Shown anew, or an edit older than this value. One made since it
+      // rendered, before this effect, is newer and stays.
+      const dropped =
+        syncedRef.current === null ||
+        pendingFor(registry).current?.accepted !== accepted;
       syncedRef.current = accepted;
       if (accepted !== displayRef.current) {
         // What the box drops, a later grid key must not build on.
-        recordProposal(null);
+        if (dropped) recordProposal(null);
         setDisplay(accepted);
       }
     }
-  }, [accepted, composing, setDisplay, recordProposal]);
+  }, [accepted, composing, setDisplay, recordProposal, registry]);
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const raw = event.target.value;
