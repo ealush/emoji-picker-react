@@ -71,14 +71,14 @@ export function Picker({ onQuery }: { onQuery: (query: string) => void }) {
 | `searchClearButtonLabel` | `string`                 | `"Clear"`                 | Aria label for the search clear button.                              |
 | `searchValue`            | `string`                 | `undefined`               | Controlled search value (raw text). User edits emit `onSearchChange` proposals; the parent decides what is accepted. |
 | `defaultSearchValue`     | `string`                 | `undefined`               | Uncontrolled initial search value, read once per mounted lifetime.   |
-| `categories`             | `(Categories \| CategoryConfig)[]` | _(All)_         | Categories to show, in order: `Categories` values or `{ category, name, icon?, group? }` objects. |
+| `categories`             | `(CategoriesValue \| { category: CategoriesValue, name, icon?, group? })[]` | _(All)_ | Categories to show, in order: a `Categories` member or its value (`'flags'`), alone or in an object. |
 | `suggestedEmojisMode`    | `SuggestionMode`         | `SuggestionMode.FREQUENT` | Logic for "Suggested" category. Options: `'recent'`, `'frequent'`.   |
 | `suggestedEmojis`        | `string[]`               | `undefined`               | Caller-defined Suggested category contents/order: unified IDs, custom emoji IDs or emoji characters. While present, `suggestedEmojisMode` is ignored for contents and picks are not recorded in the browser's recents (`localStorage`); record them from `onEmojiClick`. |
 | `defaultSkinTone`        | `SkinTonesValue`         | `'neutral'`               | The initial skin tone: `SkinTones` enum or its value (`'neutral'`, `'1f3fb'`, `'1f3fc'`, `'1f3fd'`, `'1f3fe'`, `'1f3ff'`). |
 | `skinTone`               | `SkinTonesValue`         | `undefined`               | Controlled skin tone (pair with `onSkinToneChange`).                 |
 | `skinTonesDisabled`      | `boolean`                | `false`                   | If true, users cannot change the skin tone.                          |
 | `variationsDisabled`     | `boolean`                | `false`                   | Turns off skin-tone variations in the grid: no long press, no variation marker, and Space selects the emoji instead of opening a menu. The active skin tone still applies. Also a `Root` prop. |
-| `skinTonePickerLocation` | `SkinTonePickerLocation` | `SEARCH`                  | Location of the skin tone trigger. Options: `'SEARCH'`, `'PREVIEW'`, `'NONE'`. When the chosen region is absent (`searchDisabled`, or `previewConfig.showPreview: false`) the control moves to the other region, or is off when neither exists. |
+| `skinTonePickerLocation` | `SkinTonePickerLocationValue` | `SEARCH`                  | Location of the skin tone trigger. Options: `'SEARCH'`, `'PREVIEW'`, `'NONE'`. When the chosen region is absent (`searchDisabled`, or `previewConfig.showPreview: false`) the control moves to the other region, or is off when neither exists. |
 
 ## Customization & Advanced
 

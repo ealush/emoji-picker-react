@@ -1,6 +1,4 @@
-import { Categories, CategoryConfig } from '../types/exposedTypes';
-
-import { UserCategoryConfig } from './categoryConfig';
+import { UserCategoryConfig, UserCategoryEntry } from './categoryConfig';
 import { PickerConfig } from './config';
 import { CustomEmoji } from './customEmojiConfig';
 
@@ -161,8 +159,8 @@ function categoriesEqual(
  * cannot collide.
  */
 function categoryEntriesEqual(
-  entry: Categories | CategoryConfig,
-  other: Categories | CategoryConfig,
+  entry: UserCategoryEntry,
+  other: UserCategoryEntry,
 ): boolean {
   if (typeof entry === 'string' || typeof other === 'string') {
     return entry === other;

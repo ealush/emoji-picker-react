@@ -8,7 +8,7 @@ starts with installed-version discovery; the contracts below remain authoritativ
 
 ## 1. Check the installed version first
 
-Everything below exists from `emoji-picker-react@5.0.0`, except: `keepSearchFocus` needs 5.1.0; the `emoji-picker-react/cdn` entry and `cdnEmojiData` need 5.3.0 (check `package.json` exports for `./cdn`); and `searchEmojis`' `order` option and its reading of shortcodes are in 5.5.0 and later; and `height="auto"` fits the results in 5.8.0 and later. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
+Everything below exists from `emoji-picker-react@5.0.0`, except: `keepSearchFocus` needs 5.1.0; the `emoji-picker-react/cdn` entry and `cdnEmojiData` need 5.3.0 (check `package.json` exports for `./cdn`); and `searchEmojis`' `order` option and its reading of shortcodes are in 5.5.0 and later; and `height="auto"` fits the results in 5.8.0 and later, which also add plain strings for `categories` and `skinTonePickerLocation` and the types `CategoriesValue` and `SkinTonePickerLocationValue`. A 4.x installation has the same default `<EmojiPicker />` but none of the v5 additions.
 
 1. Read the app's `package.json`, lockfile, and `node_modules/emoji-picker-react/package.json` (`version`, `exports`).
 2. Read `node_modules/emoji-picker-react/llms-full.txt`: the full reference for that exact version, usable offline. `llms.txt` is a short index.
@@ -143,7 +143,7 @@ export function Picker({ onQuery }: { onQuery: (query: string) => void }) {
 
 ## 6a. Types
 
-Import types from the entry you use: `EmojiClickData`, `EmojiClickHandler`, `PickerLabels`, `CustomEmoji`, `PreviewConfig`, `PickerComponents`, `EmojiRenderProps`, `EmojiDataLoader` and the literal unions (`ThemeValue`, `EmojiStyleValue`, `SkinTonesValue`, `SuggestionModeValue`) come from both `emoji-picker-react` and `emoji-picker-react/primitives`; `RootProps` and the part prop types from `/primitives`; `EmojiInfo` from `/data`. The export index in `llms.txt` is generated from the entry sources and is complete.
+Import types from the entry you use: `EmojiClickData`, `EmojiClickHandler`, `PickerLabels`, `CustomEmoji`, `PreviewConfig`, `PickerComponents`, `EmojiRenderProps`, `EmojiDataLoader` and the literal unions (`ThemeValue`, `EmojiStyleValue`, `SkinTonesValue`, `SuggestionModeValue`, `CategoriesValue`, `SkinTonePickerLocationValue`) come from both `emoji-picker-react` and `emoji-picker-react/primitives`; `RootProps` and the part prop types from `/primitives`; `EmojiInfo` from `/data`. The export index in `llms.txt` is generated from the entry sources and is complete.
 
 ## 7. Data, loading and bundle size
 

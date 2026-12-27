@@ -27,6 +27,8 @@ export type {
   EmojiStyleValue,
   ThemeValue,
   SkinTonesValue,
+  SkinTonePickerLocationValue,
+  CategoriesValue,
   EmojiClickData,
   SuggestionModeValue,
   CategoryIcons,

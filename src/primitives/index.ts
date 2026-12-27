@@ -29,6 +29,8 @@ export type {
   EmojiData,
   EmojiStyleValue,
   SkinTonesValue,
+  SkinTonePickerLocationValue,
+  CategoriesValue,
   SuggestionModeValue,
   ThemeValue,
 } from '../types/exposedTypes';

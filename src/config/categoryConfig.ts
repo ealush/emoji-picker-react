@@ -1,5 +1,6 @@
 import {
   Categories,
+  CategoriesValue,
   CategoryConfig,
   EmojiData,
   SuggestionMode,
@@ -107,7 +108,12 @@ export function categoryNameFromCategoryConfig(category: CategoryConfig) {
 
 export type CategoriesConfig = CategoryConfig[];
 
-export type UserCategoryConfig = Array<Categories | CategoryConfig>;
+/** A `categories` entry. Callers write it; the picker reads `CategoryConfig`. */
+export type UserCategoryEntry =
+  | CategoriesValue
+  | (Omit<CategoryConfig, 'category'> & { category: CategoriesValue });
+
+export type UserCategoryConfig = UserCategoryEntry[];
 
 export function mergeCategoriesConfig(
   userCategoriesConfig: UserCategoryConfig = [],
@@ -187,14 +193,17 @@ export function mergeCategoriesConfig(
     return true;
   });
 
-  function mapUserEntry(category: Categories | CategoryConfig) {
-    if (typeof category === 'string') {
+  // The values are the enum members' own strings.
+  function mapUserEntry(entry: UserCategoryEntry): CategoryConfig {
+    if (typeof entry === 'string') {
+      const category = entry as Categories;
       return getBaseConfigByCategory(category, extra[category]);
     }
 
+    const config = entry as CategoryConfig;
     return {
-      ...getBaseConfigByCategory(category.category, extra[category.category]),
-      ...category,
+      ...getBaseConfigByCategory(config.category, extra[config.category]),
+      ...config,
     };
   }
 }
