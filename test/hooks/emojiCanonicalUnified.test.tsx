@@ -8,7 +8,12 @@ import { PickerContextProvider } from '../../src/components/context/PickerContex
 import { PickerDataProvider } from '../../src/components/context/PickerDataContext';
 import { useFilter } from '../../src/hooks/useFilter';
 import { useVisibleSearchResultCount } from '../../src/hooks/useSearchResults';
+import { vi } from 'vitest';
 import { Categories, EmojiStyle } from '../../src/types/exposedTypes';
+import { isNativeEmojiSupported } from '../../src/dataUtils/nativeEmojiSupport';
+vi.mock('../../src/dataUtils/nativeEmojiSupport', () => ({
+  isNativeEmojiSupported: vi.fn(() => true),
+}));
 
 const PEOPLE_HOLDING_HANDS = '1f9d1-200d-1f91d-200d-1f9d1';
 const PEOPLE_HOLDING_HANDS_MIXED = '1f9d1-1f3fb-200d-1f91d-200d-1f9d1-1f3ff';
@@ -33,8 +38,9 @@ describe('unifiedWithoutSkinTone', () => {
       <ElementRefContextProvider>
         <PickerConfigProvider
           emojiStyle={EmojiStyle.NATIVE}
-          categories={[Categories.SMILEYS_PEOPLE]}
+          categories={[Categories.SMILEYS_PEOPLE, Categories.SUGGESTED]}
           hiddenEmojis={['1f91d']}
+          suggestedEmojis={['1faf1-1f3fb-200d-1faf2-1f3fc']}
           emojiData={{
             categories: {},
             emojis: {
@@ -229,5 +235,41 @@ describe('unifiedWithoutSkinTone', () => {
     });
     await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
     expect(screen.getByRole('status')).toHaveTextContent('2');
+  });
+
+  it('does not hide a custom emoji whose id looks like an emoji code when native support is unsupported', async () => {
+    const customEmojiId = '1f1fa-1f1f8';
+    isNativeEmojiSupported.mockReturnValue(false);
+    try {
+      render(
+        <ElementRefContextProvider>
+          <PickerConfigProvider
+            emojiStyle={EmojiStyle.NATIVE}
+            categories={[Categories.CUSTOM]}
+            customEmojis={[
+              {
+                id: customEmojiId,
+                names: ['custom test'],
+                imgUrl: 'https://example.com/custom.png',
+              },
+            ]}
+            hiddenEmojis={[]}
+          >
+            <PickerDataProvider>
+              <PickerContextProvider>
+                <SearchCountProbe />
+              </PickerContextProvider>
+            </PickerDataProvider>
+          </PickerConfigProvider>
+        </ElementRefContextProvider>,
+      );
+      fireEvent.change(screen.getByRole('textbox'), {
+        target: { value: 'custom test' },
+      });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+      expect(screen.getByRole('status')).toHaveTextContent('1');
+    } finally {
+      isNativeEmojiSupported.mockReturnValue(true);
+    }
   });
 });

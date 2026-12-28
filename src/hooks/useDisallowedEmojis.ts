@@ -20,6 +20,7 @@ import {
   emojiUnified,
 } from '../dataUtils/emojiUtils';
 import { isNativeEmojiSupported } from '../dataUtils/nativeEmojiSupport';
+import { isCustomEmoji } from '../typeRefinements/typeRefinements';
 import { EmojiStyle } from '../types/exposedTypes';
 
 export function useIsEmojiDisallowed() {
@@ -40,6 +41,7 @@ export function useIsEmojiDisallowed() {
       if (unicodeToHide.has(withoutFe0f(emojiCanonicalUnified(emoji)))) {
         return true;
       }
+      if (isCustomEmoji(emoji)) return false;
       const version = addedIn(emoji);
       // Added by withNativeOnly: no default image exists, and native text
       // needs a positive verdict, so neither shows an empty cell.

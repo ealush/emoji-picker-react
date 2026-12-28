@@ -27,9 +27,7 @@ describe('recents under an active skin tone', () => {
     );
     const consoleError = vi.spyOn(console, 'error');
 
-    render(
-      <EmojiPicker skinTone={SkinTones.MEDIUM} autoFocusSearch={false} />,
-    );
+    render(<EmojiPicker skinTone={SkinTones.MEDIUM} autoFocusSearch={false} />);
 
     const recents = await screen.findByRole('rowgroup', {
       name: 'Frequently Used',
@@ -88,11 +86,17 @@ describe('recents under an active skin tone', () => {
   it('resolves a saved uppercase variation ID when the dataset spells it uppercase', async () => {
     window.localStorage.setItem(
       'epr_suggested',
-      JSON.stringify([{ unified: '1f44d-1F3FB', original: '1f44d-1F3FB', count: 1 }]),
+      JSON.stringify([
+        { unified: '1f44d-1F3FB', original: '1f44d-1F3FB', count: 1 },
+      ]),
     );
     const emojiData = {
       categories: {},
-      emojis: { smileys_people: [{ u: '1f44d', n: ['thumbs up'], a: '1', v: ['1f44d-1F3FB'] }] },
+      emojis: {
+        smileys_people: [
+          { u: '1f44d', n: ['thumbs up'], a: '1', v: ['1f44d-1F3FB'] },
+        ],
+      },
     } as any;
 
     render(
@@ -105,7 +109,9 @@ describe('recents under an active skin tone', () => {
 
     await vi.waitFor(() => {
       // 1 in the category + 1 resolved into Frequently Used
-      expect(screen.getAllByRole('gridcell', { name: 'thumbs up' })).toHaveLength(2);
+      expect(
+        screen.getAllByRole('gridcell', { name: 'thumbs up' }),
+      ).toHaveLength(2);
     });
   });
 
