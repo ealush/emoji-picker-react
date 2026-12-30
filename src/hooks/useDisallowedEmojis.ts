@@ -16,8 +16,8 @@ import { DataEmoji } from '../dataUtils/DataTypes';
 import { ownImageUrl } from '../dataUtils/emojiSelectors';
 import {
   addedIn,
+  emojiCanonicalUnified,
   emojiUnified,
-  unifiedWithoutSkinTone,
 } from '../dataUtils/emojiUtils';
 import { isNativeEmojiSupported } from '../dataUtils/nativeEmojiSupport';
 import { isCustomEmoji } from '../typeRefinements/typeRefinements';
@@ -38,12 +38,9 @@ export function useIsEmojiDisallowed() {
       emoji: DataEmoji,
       renderedUnified = emojiUnified(emoji, activeSkinTone),
     ) {
-      if (
-        unicodeToHide.has(
-          withoutFe0f(unifiedWithoutSkinTone(emojiUnified(emoji))),
-        )
-      )
+      if (unicodeToHide.has(withoutFe0f(emojiCanonicalUnified(emoji)))) {
         return true;
+      }
       if (isCustomEmoji(emoji)) return false;
       const version = addedIn(emoji);
       // Added by withNativeOnly: no default image exists, and native text
