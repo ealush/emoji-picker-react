@@ -1,3 +1,9 @@
+## [5.8.1](https://github.com/ealush/emoji-picker-react/compare/5.8.0...5.8.1) (2026-12-30)
+
+### Bug Fixes
+
+* hide and count emojis with two skin tones correctly ([#712](https://github.com/ealush/emoji-picker-react/issues/712)) ([8e76fb4](https://github.com/ealush/emoji-picker-react/commit/8e76fb42450f99230c2ca245fcd94150d303d2dc))
+
 ## [5.8.0](https://github.com/ealush/emoji-picker-react/compare/5.7.2...5.8.0) (2026-12-27)
 
 ### Features
