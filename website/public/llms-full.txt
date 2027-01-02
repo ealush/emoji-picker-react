@@ -22,7 +22,7 @@ Exports (generated from the entry sources):
 - `emoji-picker-react`: default `EmojiPicker`; values `Categories`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
 - `emoji-picker-react/cdn`: default `EmojiPicker`; values `Categories`, `cdnEmojiData`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataLocale`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
 - `emoji-picker-react/primitives`: values `Categories`, `CategoryNav`, `darkPickerTokens`, `defaultPickerTokens`, `EmojiStyle`, `Empty`, `lightPickerTokens`, `List`, `LoadError`, `Loading`, `Panel`, `Preview`, `Reactions`, `Root`, `Search`, `SearchInput`, `SkinTone`, `SkinTonePickerLocation`, `SkinTones`, `structuralPickerTokens`, `SuggestionMode`, `Theme`, `useActiveEmoji`, `useCategoryNavigation`, `useEmojiDataState`, `usePickerMode`, `useSearchActions`, `useSearchState`, `useSkinTone`, `Viewport`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CategoryNavProps`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataState`, `EmojiRenderProps`, `EmojiStyleValue`, `EmptyProps`, `ListComponents`, `ListEmoji`, `ListProps`, `LoadErrorProps`, `LoadingProps`, `OnEmojiClickApi`, `PanelProps`, `PickerAppearanceProps`, `PickerComponents`, `PickerCompositionProps`, `PickerLabels`, `PreviewConfig`, `PreviewProps`, `ReactionsProps`, `RootBehaviorProps`, `RootProps`, `SearchInputComponent`, `SearchInputElement`, `SearchInputProps`, `SearchProps`, `SearchState`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinToneProps`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`, `ViewportProps`.
-- `emoji-picker-react/data`: values `getEmojiByUnified`, `searchEmojis`; types `EmojiData`, `EmojiDataOptions`, `EmojiInfo`, `SearchOptions`.
+- `emoji-picker-react/data`: values `getEmojiByUnified`, `searchEmojis`; types `CustomEmoji`, `EmojiData`, `EmojiDataOptions`, `EmojiInfo`, `SearchOptions`, `SearchResult`.
 - `emoji-picker-react/locales`: values `EMOJI_DATA_LOCALES`, `emojiDataForLocale`, `matchEmojiDataLocale`; types `EmojiDataLocale`.
 - `emoji-picker-react/data/emojis-<locale>`: default export, an `EmojiData` dataset (bn, da, de, en, en-gb, es, es-mx, et, fi, fr, hi, hu, it, ja, ko, lt, ms, nb, nl, pl, pt, ru, sv, th, uk, vi, zh, zh-hant).
 
@@ -568,8 +568,8 @@ Then `import { EmojiPicker } from '@/components/ui/emoji-picker'` and wrap it in
 Three more items install the same way:
 
 - A reaction bar that expands into the full picker: `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-reactions.json`
-- A textarea with `:name` suggestions (emoji-picker-react 5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
-- A message box with suggestions and a picker button (5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
+- A textarea with `:name` suggestions (emoji-picker-react 5.9.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
+- A message box with suggestions and a picker button (5.9.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
 
 Requires **React 16.8 or later** and **Node 18 or later** in your build toolchain. (Contributors to this repository use Node 24; see [CONTRIBUTING.md](CONTRIBUTING.md).)
 
@@ -935,7 +935,7 @@ searchEmojis('sourire', { emojiData: fr }); // locale dataset
 getEmojiByUnified('1f600'); // { unified: '1f600', emoji: '😀', name: 'grinning face', names, variations, addedIn }
 ```
 
-Both work without React (including in Server Components) and return immutable records. Results follow dataset order and skip picker-only filters such as `hiddenEmojis`, `emojiVersion` and custom emojis. In 5.5.0 and later, `searchEmojis(query, { order: 'relevance' })` from `emoji-picker-react/data` lists matches in the picker's order instead. See the [data API contract](docs/v5/DATA_API.md).
+Both work without React (including in Server Components) and return immutable records. Results follow dataset order and skip picker-only filters such as `hiddenEmojis` and `emojiVersion`. In 5.9.0 and later, pass the picker's `customEmojis` and `suggestedEmojis` to search your own emojis and rank your suggestions first. In 5.5.0 and later, `searchEmojis(query, { order: 'relevance' })` from `emoji-picker-react/data` lists matches in the picker's order instead. See the [data API contract](docs/v5/DATA_API.md).
 
 ## Internationalization
 
@@ -1855,8 +1855,8 @@ npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-picker.json
 Three more items install the same way:
 
 - A reaction bar that expands into the full picker: `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-reactions.json`
-- A textarea with `:name` suggestions (emoji-picker-react 5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
-- A message box with suggestions and a picker button (5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
+- A textarea with `:name` suggestions (emoji-picker-react 5.9.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
+- A message box with suggestions and a picker button (5.9.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
 
 The `emoji-picker` item depends on `emoji-picker-react@^5.0.0`. The registry component styles its search input, tabs, emoji cells, headers, tone button and variations menu with your shadcn theme classes (`bg-popover`, `bg-accent`, `border-input`, …) through `components` and `[data-epr-part]` variants, so it follows light, dark and custom themes. The picker keeps behavior and cell geometry. Wrap it in your existing Popover:
 
@@ -3701,6 +3701,15 @@ export type EmojiInfo = Readonly<{
   addedIn: string;
 }>;
 
+/** A result of a search that was given `customEmojis` (5.9.0 and later). */
+export type SearchResult = EmojiInfo &
+  Readonly<{
+    /** A custom emoji's image. Undefined for standard emojis. */
+    imageUrl?: string;
+    /** The id you passed in `customEmojis`. Undefined for standard emojis. */
+    sourceId?: string;
+  }>;
+
 export type EmojiDataOptions = Readonly<{
   /**
    * Optional dataset in the same shape accepted by the picker's emojiData prop.
@@ -3710,7 +3719,7 @@ export type EmojiDataOptions = Readonly<{
 }>;
 ```
 
-The `EmojiData` type used by this entry point is exported from `emoji-picker-react/data`.
+The `EmojiData` and `CustomEmoji` types used by this entry point are exported from `emoji-picker-react/data`.
 
 ### Runtime immutability
 
@@ -3738,8 +3747,16 @@ export function getEmojiByUnified(
 export type SearchOptions = EmojiDataOptions &
   Readonly<{
     order?: 'dataset' | 'relevance';
+    customEmojis?: readonly CustomEmoji[];
+    suggestedEmojis?: readonly string[];
   }>;
 
+export function searchEmojis(
+  query: string,
+  options: SearchOptions & {
+    customEmojis: readonly CustomEmoji[] | undefined;
+  },
+): readonly SearchResult[];
 export function searchEmojis(
   query: string,
   options?: SearchOptions,
@@ -3767,7 +3784,9 @@ No other data helpers are part of v5.
 - preserves stable dataset order among matches by default;
 - a query that matches nothing is read as a shortcode: surrounding colons are dropped, underscores are spaces, and spaces are ignored in an exact name, so `:heart_eyes:` and `thumbsup` find names spelled "heart eyes" and "thumbs up". This is not a shortcode list: codes unlike any name, such as `:white_check_mark:`, still find nothing;
 - the picker also corrects a mistyped word when nothing else matches, and names the word in the results heading; `searchEmojis` does not correct typos;
-- with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, suggested emojis, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
+- with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
+- `customEmojis` (5.9.0 and later) takes the picker's prop. Matches are listed before the dataset's, and found by the same rules. A custom record has the values a pick reports. For a custom emoji, `unified` and `emoji` are its id in lowercase, **not text to insert**: show `imageUrl` or write your own text. `sourceId` is your id, and `sourceId !== undefined` is how you tell a custom emoji from a standard one. `imageUrl` is your `imgUrl`, `names` are lowercased, `variations` is empty and `addedIn` is `'0'`. `group` is not used. The list is read once per array, as in the picker: pass a new array to change it;
+- `suggestedEmojis` (5.9.0 and later) takes the picker's prop: unified codes, custom ids or emoji characters. With `order: 'relevance'` they come first among equally good matches, in your order, as in the picker. A skin tone raises its base emoji; the picker lists that tone and, further on, the base emoji again, while `searchEmojis` returns the emoji once. With dataset order they change nothing;
 - returns canonical/base EmojiInfo records;
 - when `emojiData` is provided, names/search operate on that dataset;
 - returns a fresh frozen result array whose `EmojiInfo` entries are the shared deeply frozen records.
@@ -3778,9 +3797,8 @@ It deliberately does not apply Root-specific display layers such as:
 - `emojiVersion`;
 - `hiddenEmojis`;
 - internal `unicodeToHide` (relevance order does leave those out);
-- `customEmojis`;
 - category allowlists/order;
-- suggestion-mode state.
+- suggestion-mode state, including the picker's stored recents.
 
 Consumers who need exact picker-visible results should use the picker rather than assuming `searchEmojis` reproduces one Root's configured view.
 

@@ -33,6 +33,16 @@ const noNewEmojiKey: [
   NoIdKey<ReturnType<typeof searchEmojis>[number]>,
 ] = [true, true, true, true];
 
+// Only a search given `customEmojis` reports where a custom emoji came from,
+// also when the list itself may be missing.
+const search = (customEmojis?: CustomEmoji[]) => {
+  const [first] = searchEmojis('party', { customEmojis });
+  const sourceId: string | undefined = first?.sourceId;
+  const imageUrl: string | undefined = first?.imageUrl;
+  return [sourceId, imageUrl];
+};
+void search;
+
 const labels: Partial<PickerLabels> = { searchPlaceholder: 'Buscar' };
 const preview: Partial<PreviewConfig> = { showPreview: false };
 const customs: CustomEmoji[] = [
