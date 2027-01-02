@@ -165,10 +165,13 @@ export const barRecords: DataEmoji[] = /* @__PURE__ */ (() => [
 // Set for a Root whose bar can draw from the records.
 const BarContext = /* @__PURE__ */ React.createContext(false);
 
-// Told by a mark, so that Root alone does not bundle the bar.
-function isBar(child: React.ReactNode): boolean {
-  const { type } = child as React.ReactElement;
-  return !!(type as { eprBar?: boolean }).eprBar;
+// Text reads no dataset. The bar is told by a mark, so that Root alone does not
+// bundle it. Anything else, a portal or a fragment included, may read it.
+function isHarmless(child: React.ReactNode): boolean {
+  return (
+    typeof child !== 'object' ||
+    !!(child as { type?: { eprBar?: boolean } }).type?.eprBar
+  );
 }
 
 export const Root: typeof ManagedRoot = /* @__PURE__ */ React.forwardRef<
@@ -180,9 +183,9 @@ export const Root: typeof ManagedRoot = /* @__PURE__ */ React.forwardRef<
   // A bar that cannot expand, with nothing else in Root that could read the
   // dataset, never needs it. Any other child loads it as usual.
   const idle =
-    allowExpandReactions === false &&
     !props.components &&
-    React.Children.toArray(children).every(isBar);
+    allowExpandReactions === false &&
+    React.Children.toArray(children).every(isHarmless);
   const [gate] = React.useState(() => {
     let release!: () => void;
     const released = new Promise<void>((resolve) => {
@@ -193,8 +196,8 @@ export const Root: typeof ManagedRoot = /* @__PURE__ */ React.forwardRef<
   // Decided once: a loader that came and went would load again.
   const [waits] = React.useState(
     () =>
-      bar &&
       idle &&
+      bar &&
       !!props.reactionsDefaultOpen &&
       !getRegisteredDefaultEmojiData(),
   );
@@ -206,7 +209,7 @@ export const Root: typeof ManagedRoot = /* @__PURE__ */ React.forwardRef<
     { value: bar },
     React.createElement(ManagedRoot, {
       ...props,
-      emojiData: bar && waits ? gate.load : emojiData,
+      emojiData: waits && bar ? gate.load : emojiData,
       ref,
     }),
   );

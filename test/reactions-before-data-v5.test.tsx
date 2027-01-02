@@ -8,6 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -255,6 +256,51 @@ describe('a bar that cannot expand', () => {
     expect(requests).toBe(0);
     rerender(<Bar {...props}>{reader(Picker)}</Bar>);
     await waitFor(() => expect(requests).toBe(1));
+  });
+});
+
+describe('any kind of child of a bar that cannot expand', () => {
+  const cases: [string, (bar: React.ReactNode) => React.ReactNode, number][] = [
+    ['text', (bar) => ['Pick: ', bar], 0],
+    ['a number', (bar) => [3, bar], 0],
+    ['null and false', (bar) => [null, false, bar], 0],
+    ['no children', () => undefined, 0],
+    // Wrapped or portalled parts could read the dataset.
+    ['a fragment', (bar) => <>{bar}</>, 1],
+    [
+      'a portal',
+      (bar) => [bar, createPortal(<b />, document.body, 'portal')],
+      1,
+    ],
+  ];
+
+  it.each(cases)('renders with %s', async (_name, children, loads) => {
+    const { Picker } = await fresh();
+    render(
+      <Picker.Root reactionsDefaultOpen allowExpandReactions={false}>
+        {children(<Picker.Reactions key="bar" />)}
+      </Picker.Root>,
+    );
+    await requested();
+    expect(requests).toBe(loads);
+  });
+
+  it.each([
+    ['custom reactions', { reactions: ['1f600'] }],
+    ['custom emojiData', { emojiData: dataset as never }],
+  ])('renders text beside the bar with %s', async (_name, props) => {
+    const { Picker } = await fresh();
+    const view = () =>
+      render(
+        <Picker.Root
+          reactionsDefaultOpen
+          allowExpandReactions={false}
+          {...props}
+        >
+          Pick: <Picker.Reactions />
+        </Picker.Root>,
+      );
+    expect(view).not.toThrow();
   });
 });
 
