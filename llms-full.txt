@@ -2138,6 +2138,49 @@ This is an observer, not a second controlled mode API.
 
 Existing `reactionsDefaultOpen`, `allowExpandReactions`, `reactions`, `onReactionClick`, and `collapseToReactions()` remain.
 
+### A reaction bar without the dataset
+
+A bar that never expands needs only the emojis it shows. With `emoji-picker-react/primitives`, pass their records as `emojiData`: the Unicode dataset is not requested, and the buttons are in the server markup.
+
+```tsx
+import * as React from 'react';
+import {
+  Categories,
+  type EmojiData,
+  Reactions,
+  Root,
+} from 'emoji-picker-react/primitives';
+
+// Only the emojis the bar shows. The last name is the button's label.
+const data: EmojiData = {
+  categories: {
+    custom: { category: Categories.CUSTOM, name: 'Reactions' },
+  },
+  emojis: {
+    custom: [
+      { u: '1f44d', n: ['thumbs up'], a: '0.6' },
+      { u: '2764-fe0f', n: ['red heart'], a: '0.6' },
+      { u: '1f602', n: ['face with tears of joy'], a: '0.6' },
+    ],
+  },
+};
+
+export function ReactionBar() {
+  return (
+    <Root
+      emojiData={data}
+      reactions={['1f44d', '2764-fe0f', '1f602']}
+      reactionsDefaultOpen
+      allowExpandReactions={false}
+    >
+      <Reactions />
+    </Root>
+  );
+}
+```
+
+Each record needs `u` (the unified code), `n` (names; the last one labels the button and all are reported to `onReactionClick`) and `a` (the Emoji version that added it). For a skin-toned reaction, add the base record's `v` list and name the toned code in `reactions`. Keep `allowExpandReactions={false}`: an expanded picker would offer only these records.
+
 ## 7. Caller-defined suggestions
 
 ```tsx
