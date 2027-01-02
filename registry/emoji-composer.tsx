@@ -117,7 +117,7 @@ export function EmojiComposer({
             onEmojiClick={(data) => {
               const node = area.current!;
               const start = node.selectionStart;
-              const picked = data.isCustom ? `:${data.unified}:` : data.emoji;
+              const picked = data.isCustom ? `:${data.sourceId}:` : data.emoji;
               insertion.current = start + picked.length;
               setText(
                 text.slice(0, start) + picked + text.slice(node.selectionEnd),

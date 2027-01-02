@@ -19,8 +19,8 @@ export function suggest(
     customEmojis: TEAM_EMOJIS,
   })
     .slice(0, LIMIT)
-    .map(({ unified: id, name, imageUrl: imgUrl }) => {
-      if (imgUrl) return { unified: id, text: `:${id}:`, name, imgUrl };
+    .map(({ unified: id, name, imageUrl: imgUrl, sourceId }) => {
+      if (imgUrl) return { unified: id, text: `:${sourceId}:`, name, imgUrl };
       const unified = toned(id, tone, emojiData);
       return { unified, text: emojiText(unified), name };
     });

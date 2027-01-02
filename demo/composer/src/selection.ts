@@ -14,12 +14,14 @@ export type Pick = {
 
 export function fromClick(data: EmojiClickData): Pick {
   return data.isCustom
-    ? { unified: data.unified, text: `:${data.unified}:` }
+    ? { unified: data.unified, text: `:${data.sourceId}:` }
     : { unified: data.unified, text: data.emoji };
 }
 
 export function teamEmoji(unified: string) {
-  return TEAM_EMOJIS.find((emoji) => emoji.id === unified);
+  // `unified` is the id in lowercase; message text has it as written.
+  const id = unified.toLowerCase();
+  return TEAM_EMOJIS.find((emoji) => emoji.id.toLowerCase() === id);
 }
 
 const TONE = /^1f3f[b-f]$/;

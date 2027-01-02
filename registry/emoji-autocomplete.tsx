@@ -16,6 +16,8 @@ export type EmojiSelection = {
   unified: string;
   names: string[];
   isCustom: boolean;
+  /** Your own id of a custom emoji, as you passed it. */
+  sourceId?: string;
 };
 
 export type EmojiTextareaProps = Omit<
@@ -26,7 +28,7 @@ export type EmojiTextareaProps = Omit<
   onValueChange: (value: string) => void;
   /** The same dataset you give the picker. Default: English. */
   emojiData?: EmojiData;
-  /** Your own emojis, as given to the picker. A pick inserts `:id:`. */
+  /** Your own emojis, as given to the picker. A pick inserts `:id:`, your id as written. */
   customEmojis?: CustomEmoji[];
   /** As given to the picker: these lead equally good matches. */
   suggestedEmojis?: string[];
@@ -94,7 +96,7 @@ export const EmojiTextarea = React.forwardRef<
       const start = selectionStart - length;
       // Text cannot hold an image: a custom emoji goes in by its id.
       const isCustom = item.sourceId !== undefined;
-      const text = isCustom ? `:${item.unified}:` : item.emoji;
+      const text = isCustom ? `:${item.sourceId}:` : item.emoji;
       nextCaret.current = start + text.length;
       onValueChange(value.slice(0, start) + text + value.slice(selectionStart));
       onEmojiSelect?.({
@@ -102,6 +104,7 @@ export const EmojiTextarea = React.forwardRef<
         unified: item.unified,
         names: [...item.names],
         isCustom,
+        sourceId: item.sourceId,
       });
     },
   });
