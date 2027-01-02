@@ -19,24 +19,13 @@ export function focusElement(
 }
 
 export function focusPrevElementSibling(element: NullableElement) {
-  if (!element) return;
-
-  const prev = element.previousElementSibling as HTMLElement;
-
-  focusElement(prev);
+  focusElement(element?.previousElementSibling as NullableElement);
 }
 
 export function focusNextElementSibling(element: NullableElement) {
-  if (!element) return;
-
-  const next = element.nextElementSibling as HTMLElement;
-
-  focusElement(next);
+  focusElement(element?.nextElementSibling as NullableElement);
 }
 
 export function focusFirstElementChild(element: NullableElement) {
-  if (!element) return;
-
-  const first = element.firstElementChild as HTMLElement;
-  focusElement(first);
+  focusElement(element?.firstElementChild as NullableElement);
 }
