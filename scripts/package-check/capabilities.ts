@@ -49,11 +49,10 @@ export function checkCapabilities(scratch: string) {
     'epr-category-nav-vertical', // CategoryNav
     'preview-default-emoji', // Preview
     'load-error', // LoadError
-    'eprBar', // Reactions, and with it the default bar's records
+    '"maddening","enraged face"', // Reactions' default-bar records
   ]) {
-    // structuralStyles names load-error in one selector, and Root reads the
-    // bar's mark; the part adds more.
-    const limit = marker === 'load-error' || marker === 'eprBar' ? 1 : 0;
+    // structuralStyles names load-error in one selector; the part adds more.
+    const limit = marker === 'load-error' ? 1 : 0;
     const found = code.split(marker).length - 1;
     if (found > limit) {
       throw new Error(`capabilities consumer bundled ${marker} (${found}x)`);

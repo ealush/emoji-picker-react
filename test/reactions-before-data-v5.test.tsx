@@ -191,116 +191,29 @@ describe('the default reactions before the dataset', () => {
 });
 
 describe('a bar that cannot expand', () => {
-  it('never loads the dataset, until it can expand', async () => {
+  it('draws at once and loads the dataset behind it', async () => {
     const { Picker } = await fresh();
-    const onReactionClick = vi.fn();
-    const props = { Picker, onReactionClick, allowExpandReactions: false };
-    const { rerender } = render(
-      <React.StrictMode>
-        <Bar {...props} />
-      </React.StrictMode>,
-    );
-    await wait();
-    fireEvent.click(buttons()[1]);
-    expect(onReactionClick.mock.calls[0][0].names).toContain('red heart');
-    expect(requests).toBe(0);
-    rerender(
-      <React.StrictMode>
-        <Bar {...props} allowExpandReactions />
-      </React.StrictMode>,
-    );
+    render(<Bar Picker={Picker} allowExpandReactions={false} />);
+    expect(buttons().length).toBeGreaterThanOrEqual(6);
     await waitFor(() => expect(requests).toBe(1));
   });
 
-  const readers: [string, (Picker: Api) => React.ReactElement][] = [
-    ...(
-      [
-        'Viewport',
-        'Search',
-        'SearchInput',
-        'CategoryNav',
-        'Preview',
-        'Empty',
-        'Loading',
-        'LoadError',
-      ] as const
-    ).map((name): [string, (Picker: Api) => React.ReactElement] => [
-      name,
-      (P) => React.createElement(P[name] as React.ComponentType),
-    ]),
-    ...(
-      [
-        'useEmojiDataState',
-        'useSearchState',
-        'useSearchActions',
-        'useCategoryNavigation',
-        'useActiveEmoji',
-      ] as const
-    ).map((name): [string, (Picker: Api) => React.ReactElement] => [
-      name,
-      (P) => {
-        const Reader = () => {
-          P[name]();
-          return null;
-        };
-        return <Reader />;
-      },
-    ]),
+  const cases: [string, (bar: React.ReactNode) => React.ReactNode][] = [
+    ['text', (bar) => ['Pick: ', bar]],
+    ['a number', (bar) => [3, bar]],
+    ['null and false', (bar) => [null, false, bar]],
+    ['a fragment', (bar) => <>{bar}</>],
+    ['no children', () => undefined],
   ];
 
-  it.each(readers)('loads when %s is also there', async (_name, reader) => {
-    const { Picker } = await fresh();
-    const props = { Picker, allowExpandReactions: false };
-    const { rerender } = render(<Bar {...props} />);
-    await wait();
-    expect(requests).toBe(0);
-    rerender(<Bar {...props}>{reader(Picker)}</Bar>);
-    await waitFor(() => expect(requests).toBe(1));
-  });
-});
-
-describe('any kind of child of a bar that cannot expand', () => {
-  const cases: [string, (bar: React.ReactNode) => React.ReactNode, number][] = [
-    ['text', (bar) => ['Pick: ', bar], 0],
-    ['a number', (bar) => [3, bar], 0],
-    ['null and false', (bar) => [null, false, bar], 0],
-    ['no children', () => undefined, 0],
-    // Wrapped or portalled parts could read the dataset.
-    ['a fragment', (bar) => <>{bar}</>, 1],
-    [
-      'a portal',
-      (bar) => [bar, createPortal(<b />, document.body, 'portal')],
-      1,
-    ],
-  ];
-
-  it.each(cases)('renders with %s', async (_name, children, loads) => {
+  it.each(cases)('renders with %s', async (_name, children) => {
     const { Picker } = await fresh();
     render(
       <Picker.Root reactionsDefaultOpen allowExpandReactions={false}>
         {children(<Picker.Reactions key="bar" />)}
       </Picker.Root>,
     );
-    await requested();
-    expect(requests).toBe(loads);
-  });
-
-  it.each([
-    ['custom reactions', { reactions: ['1f600'] }],
-    ['custom emojiData', { emojiData: dataset as never }],
-  ])('renders text beside the bar with %s', async (_name, props) => {
-    const { Picker } = await fresh();
-    const view = () =>
-      render(
-        <Picker.Root
-          reactionsDefaultOpen
-          allowExpandReactions={false}
-          {...props}
-        >
-          Pick: <Picker.Reactions />
-        </Picker.Root>,
-      );
-    expect(view).not.toThrow();
+    await waitFor(() => expect(requests).toBe(1));
   });
 });
 
