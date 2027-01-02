@@ -49,6 +49,7 @@ export function checkCapabilities(scratch: string) {
     'epr-category-nav-vertical', // CategoryNav
     'preview-default-emoji', // Preview
     'load-error', // LoadError
+    '"maddening","enraged face"', // Reactions' default-bar records
   ]) {
     // structuralStyles names load-error in one selector; the part adds more.
     const limit = marker === 'load-error' ? 1 : 0;

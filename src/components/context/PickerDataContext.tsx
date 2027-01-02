@@ -74,7 +74,7 @@ export function useCorrectedHeading(label: string): string {
   return meant ? `${label} (\u2068${meant}\u2069)` : '';
 }
 
-const PickerDataContext =
+export const PickerDataContext =
   /* @__PURE__ */ React.createContext<PickerDataContextValue>({
     emojiData: {} as EmojiData,
     allEmojis: [],

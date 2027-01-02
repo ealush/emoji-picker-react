@@ -2,8 +2,23 @@
 // and no entry registered the bundled English dataset, load it on demand
 // (a separate chunk in ESM builds). Lives outside src/data so the data
 // compile (tsconfig.data.json) does not publish it as an orphan file.
+//
+// It also lets a compact bar of the default reactions draw before that load:
+// everything for it is here, so the default picker carries none of it.
+import * as React from 'react';
+
+import { PickerDataContext } from '../components/context/PickerDataContext';
 import { registerBundledEmojiDataLoader } from '../data/defaultEmojiData';
+import type { DataEmoji } from '../dataUtils/DataTypes';
+import {
+  DataLoadingProvider,
+  useEmojiDataState,
+} from '../hooks/useResolvedEmojiData';
 import type { EmojiData } from '../types/exposedTypes';
+
+import { Reactions as ManagedReactions } from './Reactions';
+import { Root as ManagedRoot } from './Root';
+import type { RootProps } from './types';
 
 registerBundledEmojiDataLoader(() =>
   import('../data/emojis').then(
@@ -11,6 +26,181 @@ registerBundledEmojiDataLoader(() =>
   ),
 );
 
-// Keeps esbuild from treating this side-effect file as CommonJS (see
-// src/data/registerDefaultEmojiData.ts).
-export {};
+// The default reactions' records, copied from the dataset
+// (test/reactions-before-data-v5.test.tsx keeps them equal to it).
+export const barRecords: DataEmoji[] = /* @__PURE__ */ (() => [
+  {
+    n: ['+1', 'up', 'yes', 'good', 'hand', 'like', 'thumb', 'thumbs up'],
+    u: '1f44d',
+    v: [
+      '1f44d-1f3fb',
+      '1f44d-1f3fc',
+      '1f44d-1f3fd',
+      '1f44d-1f3fe',
+      '1f44d-1f3ff',
+    ],
+    a: '0.6',
+  },
+  {
+    n: ['red', 'love', 'heart', 'emotion', 'red heart'],
+    u: '2764-fe0f',
+    a: '0.6',
+  },
+  {
+    n: [
+      'big',
+      'yay',
+      'eyes',
+      'face',
+      'grin',
+      'open',
+      'happy',
+      'mouth',
+      'smile',
+      'teeth',
+      'awesome',
+      'smiling',
+      'grinning',
+      'grinning face with big eyes',
+    ],
+    u: '1f603',
+    a: '0.6',
+  },
+  {
+    n: [
+      'cry',
+      'sad',
+      'face',
+      'miss',
+      'tear',
+      'awful',
+      'feels',
+      'crying',
+      'triste',
+      'unhappy',
+      'crying face',
+    ],
+    u: '1f622',
+    a: '0.6',
+  },
+  {
+    n: [
+      'ask',
+      'beg',
+      'bow',
+      'thx',
+      'cmon',
+      'five',
+      'hand',
+      'high',
+      'pray',
+      'folded',
+      'please',
+      'thanks',
+      'blessed',
+      'gesture',
+      'appreciate',
+      'folded hands',
+    ],
+    u: '1f64f',
+    v: [
+      '1f64f-1f3fb',
+      '1f64f-1f3fc',
+      '1f64f-1f3fd',
+      '1f64f-1f3fe',
+      '1f64f-1f3ff',
+    ],
+    a: '0.6',
+  },
+  {
+    n: [
+      ' 1',
+      'no',
+      'bad',
+      'down',
+      'good',
+      'hand',
+      'nope',
+      'thumb',
+      'thumbs',
+      'dislike',
+      'thumbs down',
+    ],
+    u: '1f44e',
+    v: [
+      '1f44e-1f3fb',
+      '1f44e-1f3fc',
+      '1f44e-1f3fd',
+      '1f44e-1f3fe',
+      '1f44e-1f3ff',
+    ],
+    a: '0.6',
+  },
+  {
+    n: [
+      'mad',
+      'red',
+      'face',
+      'rage',
+      'anger',
+      'angry',
+      'feels',
+      'shade',
+      'upset',
+      'enraged',
+      'pouting',
+      'unhappy',
+      'maddening',
+      'enraged face',
+    ],
+    u: '1f621',
+    a: '0.6',
+  },
+])();
+
+// Set for a Root whose bar can draw from the records.
+const BarContext = /* @__PURE__ */ React.createContext(false);
+
+export const Root: typeof ManagedRoot = /* @__PURE__ */ React.forwardRef<
+  HTMLElement,
+  RootProps
+>(function Root(props, ref) {
+  return React.createElement(
+    BarContext.Provider,
+    { value: props.emojiData === undefined && props.reactions === undefined },
+    React.createElement(ManagedRoot, { ...props, ref }),
+  );
+});
+
+// While the dataset is on its way (or failed to come), the bar alone reads
+// the records and reports nothing to wait for. The providers stay in place
+// when it arrives, so no button remounts.
+export const Reactions: typeof ManagedReactions =
+  /* @__PURE__ */ React.forwardRef<
+    HTMLUListElement,
+    React.ComponentProps<typeof ManagedReactions>
+  >(function Reactions(props, ref) {
+    const bar = React.useContext(BarContext);
+    const data = React.useContext(PickerDataContext);
+    const state = useEmojiDataState();
+    const early = bar && (state.loading || !!state.error);
+    const { emojiByUnified } = data;
+    const withRecords = React.useMemo(
+      () => ({
+        ...data,
+        emojiByUnified: (unified?: string) =>
+          emojiByUnified(unified) ??
+          barRecords.find((record) => record.u === unified),
+      }),
+      [data, emojiByUnified],
+    );
+    return React.createElement(
+      PickerDataContext.Provider,
+      { value: early ? withRecords : data },
+      React.createElement(
+        DataLoadingProvider,
+        { value: early ? { ...state, loading: false, error: null } : state },
+        React.createElement(ManagedReactions, { ...props, ref }),
+      ),
+    );
+  }) as unknown as typeof ManagedReactions;

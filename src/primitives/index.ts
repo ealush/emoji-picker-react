@@ -1,11 +1,17 @@
 // The public primitives entry. Without `emojiData`, Root loads the bundled
 // English dataset on demand (a separate chunk in ESM builds).
+// The first three keep the order modules had before the registration imported
+// them too: the main and /cdn bundles compress the same either way.
+import './Root';
+import './Panel';
+import './Reactions';
 import './registerBundledEmojiDataLoader';
 
-export { Root } from './Root';
+// Root and Reactions draw the default compact bar before the dataset.
+export { Root } from './registerBundledEmojiDataLoader';
 export { Panel } from './Panel';
 export type { PanelProps } from './Panel';
-export { Reactions } from './Reactions';
+export { Reactions } from './registerBundledEmojiDataLoader';
 export type { ReactionsProps } from './Reactions';
 export type {
   PickerComponents,
