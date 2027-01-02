@@ -184,7 +184,7 @@ function packNames(
           : '')
     );
   });
-  return { n: rows.join(';'), k: sparse(flipped) };
+  return { n: rows.join('\n'), k: sparse(flipped) };
 }
 
 function packPoints(

@@ -176,7 +176,7 @@ export function unpackDataset(packed: PackedDataset): EmojiData {
 
   // Sorted by first code point (flags first), then dataset order.
   const byPoint = new Float64Array(points.length);
-  const list = packed.n.split(';').map((row, index): Emoji => {
+  const list = packed.n.split('\n').map((row, index): Emoji => {
     const isFlag = row[2] === '>';
     const names = readNames(readRow(row, isFlag), flipped[index]);
     const unified = readUnified(points[index], isFlag);

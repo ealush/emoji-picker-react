@@ -26,13 +26,104 @@ const icons = {
 const UNUSED_ROOT_ATTRIBUTES =
   /\s(?:version|id|xmlns:xlink|x|y|enable-background|xml:space)="[^"]*"/g;
 
-// Lossless path data: leading zeros, spaces around commands and
-// separators before a minus sign are not part of the number grammar.
-const minifyPath = (d: string) =>
-  d
-    .replace(/(^|[^\d.])0\./g, '$1.')
-    .replace(/\s*([a-zA-Z])\s*/g, '$1')
-    .replace(/[\s,]+-/g, '-');
+// Lossless path data. Each segment is written absolute or relative, whichever
+// is shorter, and separators the number grammar does not need are left out.
+// Coordinates are added as whole thousandths, so no rounding can creep in.
+const PARAMS: Record<string, number> = {
+  m: 2,
+  l: 2,
+  h: 1,
+  v: 1,
+  c: 6,
+  s: 4,
+  z: 0,
+};
+const SCALE = 1000;
+
+function minifyPath(d: string): string {
+  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)/g)!;
+  let out = '';
+  let command = '';
+  // The last command and number written: they decide what can be left out.
+  let written = '';
+  let previous = '';
+  let x = 0;
+  let y = 0;
+  let startX = 0;
+  let startY = 0;
+
+  const serialize = (type: string, values: number[]) => {
+    const implied =
+      (written === type && type.toLowerCase() !== 'm') ||
+      (written === 'm' && type === 'l') ||
+      (written === 'M' && type === 'L');
+    let text = implied ? '' : type;
+    let last = implied ? previous : '';
+    for (const value of values) {
+      const number = String(value / SCALE).replace(/^(-?)0\./, '$1.');
+      const separated =
+        last === '' ||
+        number[0] === '-' ||
+        (number[0] === '.' && last.includes('.'));
+      text += separated ? number : `,${number}`;
+      last = number;
+    }
+    return { type, text, last };
+  };
+
+  for (let i = 0; i < tokens.length;) {
+    if (/[a-z]/i.test(tokens[i])) command = tokens[i++];
+    let type = command.toLowerCase();
+    const count = PARAMS[type];
+    if (count === undefined) throw new Error(`unsupported command ${command}`);
+    if (type === 'z') {
+      out += 'z';
+      written = 'z';
+      previous = '';
+      x = startX;
+      y = startY;
+      continue;
+    }
+
+    const relative = command === type;
+    let absolute = tokens.slice(i, i + count).map((token, n) => {
+      const value = Math.round(Number(token) * SCALE);
+      if (!relative) return value;
+      return value + (type === 'v' || (type !== 'h' && n % 2) ? y : x);
+    });
+    i += count;
+
+    if (type === 'l' && absolute[1] === y) {
+      type = 'h';
+      absolute = [absolute[0]];
+    } else if (type === 'l' && absolute[0] === x) {
+      type = 'v';
+      absolute = [absolute[1]];
+    }
+
+    const short = serialize(
+      type,
+      absolute.map(
+        (value, n) => value - (type === 'v' || (type !== 'h' && n % 2) ? y : x),
+      ),
+    );
+    const long = serialize(type.toUpperCase(), absolute);
+    const best = long.text.length < short.text.length ? long : short;
+    out += best.text;
+    written = best.type;
+    previous = best.last;
+
+    if (type === 'h') x = absolute[0];
+    else if (type === 'v') y = absolute[0];
+    else [x, y] = absolute.slice(-2);
+    if (command.toLowerCase() === 'm') {
+      [startX, startY] = [x, y];
+      // Pairs after a moveto are lines.
+      command = relative ? 'l' : 'L';
+    }
+  }
+  return out;
+}
 
 const minify = (svg: string) =>
   svg
