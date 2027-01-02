@@ -82,7 +82,7 @@
       "title": "Emoji suggestions for Tiptap",
       "description": "A Tiptap extension with :name suggestions at the caret, including your own emojis.",
       "dependencies": [
-        "emoji-picker-react@^5.9.0",
+        "emoji-picker-react@^5.10.0",
         "@tiptap/core",
         "@tiptap/pm",
         "prosemirror-history",
@@ -113,7 +113,7 @@
       "title": "Emoji suggestions for ProseMirror",
       "description": "A ProseMirror plugin with :name suggestions at the caret, including your own emojis.",
       "dependencies": [
-        "emoji-picker-react@^5.9.0",
+        "emoji-picker-react@^5.10.0",
         "prosemirror-history",
         "prosemirror-state",
         "prosemirror-view"
@@ -121,6 +121,30 @@
       "files": [
         {
           "path": "registry/emoji-prosemirror.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/emoji-suggestions.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "published": false
+      }
+    },
+    {
+      "name": "emoji-lexical",
+      "type": "registry:ui",
+      "title": "Emoji suggestions for Lexical",
+      "description": "A Lexical plugin with :name suggestions at the caret, including your own emojis.",
+      "dependencies": [
+        "emoji-picker-react@^5.10.0",
+        "lexical",
+        "@lexical/react"
+      ],
+      "files": [
+        {
+          "path": "registry/emoji-lexical.tsx",
           "type": "registry:ui"
         },
         {

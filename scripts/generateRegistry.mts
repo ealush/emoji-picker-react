@@ -148,7 +148,7 @@ const ITEMS: Item[] = [
     ],
     published: false,
     // useEmojiAutocomplete, and searchEmojis' customEmojis
-    since: '5.9.0',
+    since: '5.10.0',
   },
   {
     name: 'emoji-prosemirror',
@@ -158,7 +158,17 @@ const ITEMS: Item[] = [
     files: ['emoji-prosemirror.tsx', SUGGESTIONS],
     packages: ['prosemirror-history', 'prosemirror-state', 'prosemirror-view'],
     published: false,
-    since: '5.9.0',
+    since: '5.10.0',
+  },
+  {
+    name: 'emoji-lexical',
+    title: 'Emoji suggestions for Lexical',
+    description:
+      'A Lexical plugin with :name suggestions at the caret, including your own emojis.',
+    files: ['emoji-lexical.tsx', SUGGESTIONS],
+    packages: ['lexical', '@lexical/react'],
+    published: false,
+    since: '5.10.0',
   },
   {
     name: 'emoji-composer',

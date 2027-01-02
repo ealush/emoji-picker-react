@@ -5,7 +5,7 @@
   "title": "Emoji suggestions for Tiptap",
   "description": "A Tiptap extension with :name suggestions at the caret, including your own emojis.",
   "dependencies": [
-    "emoji-picker-react@^5.9.0",
+    "emoji-picker-react@^5.10.0",
     "@tiptap/core",
     "@tiptap/pm",
     "prosemirror-history",

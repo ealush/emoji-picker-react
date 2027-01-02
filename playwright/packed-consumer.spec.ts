@@ -858,7 +858,7 @@ test('emoji-mart migration guide: adapter delivers the emoji-mart payload', asyn
   await expectSelfContained(page, seen);
 });
 
-for (const name of ['Tiptap', 'ProseMirror']) {
+for (const name of ['Tiptap', 'ProseMirror', 'Lexical']) {
   test(`${name}: :name suggestions from the registry item, installed by shadcn`, async ({
     page,
   }) => {
@@ -929,7 +929,48 @@ for (const name of ['Tiptap', 'ProseMirror']) {
     await expect(editor).toBeFocused();
     await pause(page);
 
+    // The second line of one paragraph starts a name too.
+    await editor.press('ControlOrMeta+a');
+    await type('hello');
+    await editor.press('Shift+Enter');
+    await type(':smile');
+    await expect(list).toBeVisible();
+    await editor.press('Enter');
+    await expect(editor).toHaveText(/^hello\s*\p{Extended_Pictographic}/u);
+    await pause(page);
+
     expect(errors).toEqual([]);
     await expectSelfContained(page, seen);
   });
 }
+
+test('Lexical: two list items with the same text are two places', async ({
+  page,
+}) => {
+  await page.goto('/shadcn/editors.html?list');
+  const editor = page.getByRole('textbox', { name: 'Lexical' });
+  const items = editor.getByRole('listitem');
+  const list = page.getByRole('listbox', { name: 'Emoji suggestions' });
+  const caretAtEndOf = async (index: number) => {
+    await items.nth(index).click();
+    await page.keyboard.press('End');
+  };
+  const type = (text: string) => editor.pressSequentially(text, { delay: 60 });
+
+  // The caret moves to another item, over the same text: the list closes.
+  await caretAtEndOf(0);
+  await type(':smi');
+  await expect(list).toBeVisible();
+  await caretAtEndOf(1);
+  await expect(list).toBeHidden();
+
+  // Escape in one item says nothing about the next.
+  await caretAtEndOf(0);
+  await type('l');
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await caretAtEndOf(2);
+  await type(':smil');
+  await expect(list).toBeVisible();
+});

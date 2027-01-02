@@ -2,7 +2,19 @@
 // application would set up.
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { baseKeymap } from 'prosemirror-commands';
+import { LexicalComposer } from '@lexical/react/LexicalComposer';
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
+import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin';
+import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
+import {
+  $createListItemNode,
+  $createListNode,
+  ListItemNode,
+  ListNode,
+} from '@lexical/list';
+import { $createTextNode, $getRoot } from 'lexical';
+import { baseKeymap, chainCommands, exitCode } from 'prosemirror-commands';
 import { history, redo, undo } from 'prosemirror-history';
 import { keymap } from 'prosemirror-keymap';
 import { schema } from 'prosemirror-schema-basic';
@@ -11,6 +23,7 @@ import { EditorView } from 'prosemirror-view';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { EmojiSuggestionsPlugin } from '@/components/ui/emoji-lexical';
 import { useProseMirrorEmojiSuggestions } from '@/components/ui/emoji-prosemirror';
 import { useTiptapEmojiSuggestions } from '@/components/ui/emoji-tiptap';
 
@@ -56,6 +69,13 @@ function ProseMirror() {
           plugin,
           history(),
           keymap({ 'Mod-z': undo, 'Mod-Shift-z': redo }),
+          keymap({
+            'Shift-Enter': chainCommands(exitCode, (state, dispatch) => {
+              const br = schema.nodes.hard_break.create();
+              dispatch?.(state.tr.replaceSelectionWith(br));
+              return true;
+            }),
+          }),
           keymap(baseKeymap),
         ],
       }),
@@ -70,9 +90,45 @@ function ProseMirror() {
   );
 }
 
+// ?list starts Lexical with three items, the middle one holding a query.
+function $threeItems() {
+  const list = $createListNode('bullet');
+  for (const text of ['a ', 'a :smi', 'a ']) {
+    list.append($createListItemNode().append($createTextNode(text)));
+  }
+  $getRoot().append(list);
+}
+
+function Lexical() {
+  return (
+    <LexicalComposer
+      initialConfig={{
+        namespace: 'e2e',
+        nodes: [ListNode, ListItemNode],
+        editorState: location.search === '?list' ? $threeItems : undefined,
+        onError: (error: Error) => {
+          throw error;
+        },
+      }}
+    >
+      <div className="relative">
+        <RichTextPlugin
+          contentEditable={
+            <ContentEditable aria-label="Lexical" className={field} />
+          }
+          ErrorBoundary={LexicalErrorBoundary}
+        />
+        <HistoryPlugin />
+        <EmojiSuggestionsPlugin customEmojis={customEmojis} />
+      </div>
+    </LexicalComposer>
+  );
+}
+
 createRoot(document.getElementById('root')!).render(
   <main className="mx-auto grid max-w-md gap-6 p-6 pt-40">
     <Tiptap />
     <ProseMirror />
+    <Lexical />
   </main>,
 );

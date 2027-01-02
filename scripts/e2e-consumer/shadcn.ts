@@ -22,7 +22,7 @@ const template = join(__dirname, 'shadcn');
 const registryDir = resolve(repoRoot, 'website', 'public');
 
 // The editor items: installed together, for the editors page.
-const EDITOR_ITEMS = ['emoji-tiptap', 'emoji-prosemirror'];
+const EDITOR_ITEMS = ['emoji-tiptap', 'emoji-prosemirror', 'emoji-lexical'];
 // What an application with those editors has besides the items' own
 // dependencies.
 const EDITOR_APP = [
