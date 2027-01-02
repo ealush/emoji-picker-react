@@ -11,6 +11,8 @@ type Item = {
   files: string[];
   /** Default: a component. */
   type?: 'registry:lib';
+  /** npm packages the files import, besides emoji-picker-react. */
+  packages?: string[];
   /** False until the item is deployed at its live URL. */
   published?: boolean;
   /** The oldest release the item works with; any v5 when absent. */
@@ -93,6 +95,9 @@ writeShortcodes();
 
 // Every item carries all the files it imports, so each installs on its own
 // from a direct URL; no registry namespace is assumed.
+// The list the editor items share.
+const SUGGESTIONS = 'emoji-suggestions.tsx';
+
 const ITEMS: Item[] = [
   {
     name: 'emoji-picker',
@@ -129,6 +134,16 @@ const ITEMS: Item[] = [
     since: '5.10.0',
   },
   {
+    name: 'emoji-prosemirror',
+    title: 'Emoji suggestions for ProseMirror',
+    description:
+      'A ProseMirror plugin with :name suggestions at the caret, including your own emojis.',
+    files: ['emoji-prosemirror.tsx', SUGGESTIONS],
+    packages: ['prosemirror-history', 'prosemirror-state', 'prosemirror-view'],
+    published: false,
+    since: '5.9.0',
+  },
+  {
     name: 'emoji-composer',
     title: 'Emoji composer',
     description:
@@ -140,20 +155,22 @@ const ITEMS: Item[] = [
   },
 ];
 
-const items = ITEMS.map(({ files, published, since, type, ...item }) => ({
-  $schema: 'https://ui.shadcn.com/schema/registry-item.json',
-  name: item.name,
-  type: type ?? 'registry:ui',
-  title: item.title,
-  description: item.description,
-  dependencies: [`emoji-picker-react@^${since ?? '5.0.0'}`],
-  files: files.map((file) => ({
-    path: `registry/${file}`,
+const items = ITEMS.map(
+  ({ files, published, since, type, packages = [], ...item }) => ({
+    $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+    name: item.name,
     type: type ?? 'registry:ui',
-    content: fs.readFileSync(path.join(root, 'registry', file), 'utf8'),
-  })),
-  ...(published === undefined ? {} : { meta: { published } }),
-}));
+    title: item.title,
+    description: item.description,
+    dependencies: [`emoji-picker-react@^${since ?? '5.0.0'}`, ...packages],
+    files: files.map((file) => ({
+      path: `registry/${file}`,
+      type: type ?? 'registry:ui',
+      content: fs.readFileSync(path.join(root, 'registry', file), 'utf8'),
+    })),
+    ...(published === undefined ? {} : { meta: { published } }),
+  }),
+);
 
 // The registry index, served flat beside its items as the shadcn registry
 // directory requires (`/r/registry.json` + `/r/{name}.json`). Index entries

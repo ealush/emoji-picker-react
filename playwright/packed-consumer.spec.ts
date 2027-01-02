@@ -857,3 +857,79 @@ test('emoji-mart migration guide: adapter delivers the emoji-mart payload', asyn
 
   await expectSelfContained(page, seen);
 });
+
+for (const name of ['ProseMirror']) {
+  test(`${name}: :name suggestions from the registry item, installed by shadcn`, async ({
+    page,
+  }) => {
+    const seen = await watch(page);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/shadcn/editors.html');
+    const editor = page.getByRole('textbox', { name });
+    const list = page.getByRole('listbox', { name: 'Emoji suggestions' });
+    const type = (text: string) =>
+      editor.pressSequentially(text, { delay: 60 });
+
+    // Nothing for a time of day; a list for a name.
+    await editor.click();
+    await type('at 10:30, ');
+    await expect(list).toBeHidden();
+    await type(':tad');
+    await expect(list.getByRole('option').first()).toContainText('🎉');
+    await expect(editor).toHaveAttribute('aria-activedescendant', /-0$/);
+
+    // The list is at the caret's line, inside the window.
+    const [box, field] = await Promise.all([
+      list.boundingBox(),
+      editor.boundingBox(),
+    ]);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(field!.y + 40);
+    expect(box!.x).toBeGreaterThan(field!.x);
+    await pause(page);
+
+    // Enter picks and starts no new line; undo gives the query back.
+    await editor.press('Enter');
+    await expect(editor).toHaveText('at 10:30, 🎉');
+    await expect(list).toBeHidden();
+    await expect(editor).not.toHaveAttribute('aria-activedescendant', /./);
+    await editor.press('ControlOrMeta+z');
+    await expect(editor).toHaveText('at 10:30, :tad');
+    await expect(list).toBeHidden();
+    await pause(page);
+
+    // Your own emoji, by arrow keys; it inserts your id.
+    await editor.press('ControlOrMeta+a');
+    await type(':ship');
+    await expect(list.locator('img')).toBeVisible();
+    await editor.press('ArrowDown');
+    await expect(list.getByRole('option').nth(1)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await pause(page);
+    await editor.press('Enter');
+    await expect(editor).toHaveText(':ShipIt:');
+
+    // Escape leaves the text; a click elsewhere closes; a click picks.
+    await type(' :rock');
+    await expect(list).toBeVisible();
+    await editor.press('Escape');
+    await expect(list).toBeHidden();
+    await type('e');
+    await expect(list).toBeHidden();
+    await type(' :rock');
+    await expect(list).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(list).toBeHidden();
+    await editor.press('End');
+    await type('e');
+    await list.getByRole('option', { name: /rocket/ }).click();
+    await expect(editor).toHaveText(':ShipIt: :rocke 🚀');
+    await expect(editor).toBeFocused();
+    await pause(page);
+
+    expect(errors).toEqual([]);
+    await expectSelfContained(page, seen);
+  });
+}
