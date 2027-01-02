@@ -74,6 +74,53 @@ describe('emoji-shortcodes', () => {
     expect(emojiFromShortcode(':handshake::skin-tone-2:')).toBe('🤝🏻');
   });
 
+  it.each([
+    'ratio 1:100:2',
+    'std:x:y',
+    'a:b:c',
+    'key:o:value',
+    'http://host:100:x',
+    'fe80:a:b:0',
+    'C:m:D',
+    'é:v:é',
+  ])('leaves %j as it is', (text) => {
+    expect(fromShortcodes(text)).toBe(text);
+    expect(toShortcodes(text)).toBe(text);
+  });
+
+  it('converts every emoji at the edges of a word', () => {
+    const wrong: string[] = [];
+    for (const { u } of records) {
+      const emoji = native(u);
+      for (const text of [
+        `${emoji}`,
+        `${emoji} end`,
+        `end ${emoji}`,
+        `hi${emoji}`,
+        `${emoji}hi`,
+        `${emoji}${emoji}`,
+        `1${emoji}`,
+        `${emoji}1`,
+      ]) {
+        if (fromShortcodes(toShortcodes(text)) !== text) wrong.push(text);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('keeps a short code typed on its own or next to one word', () => {
+    expect(fromShortcodes(':100: hi:a: :b:hi x :m: y')).toBe(
+      '💯 hi🅰️ 🅱️hi x Ⓜ️ y',
+    );
+  });
+
+  it('cannot tell a short code between two words from text', () => {
+    expect(toShortcodes('a💯b')).toBe('a:100:b');
+    expect(fromShortcodes('a:100:b')).toBe('a:100:b');
+    // Nor a code someone typed from one they meant literally.
+    expect(fromShortcodes('type :+1: to agree')).toBe('type 👍 to agree');
+  });
+
   it('converts inside text and leaves the rest', () => {
     const text = 'Ship it 🚀👍🏿 © 2027 → at 10:30:45, room #1 :nope:';
     const coded =
@@ -83,6 +130,17 @@ describe('emoji-shortcodes', () => {
     expect(fromShortcodes(':nope:rocket:')).toBe(':nope🚀');
     expect(fromShortcodes(':tada::skin-tone-2:')).toBe('🎉🏻');
   });
+
+  it('keeps the first result of every English name', () => {
+    const emojiData = withShortcodes(en);
+    const names = [...new Set(records.flatMap((record) => record.n))];
+    const changed = names.filter(
+      (name) =>
+        searchEmojis(name, { order: 'relevance' })[0]?.unified !==
+        searchEmojis(name, { emojiData, order: 'relevance' })[0]?.unified,
+    );
+    expect(changed).toEqual([]);
+  }, 120_000);
 
   it('makes codes searchable and changes nothing given to it', () => {
     const before = JSON.stringify(en);

@@ -14,6 +14,11 @@ const LOOKS_LIKE_EMOJI =
   /[\p{Emoji_Presentation}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/u;
 const TONE = /\p{Emoji_Modifier}/gu;
 const CODE = /:([a-z0-9_+-]+):((?::skin-tone-[2-6]:)*)/gi;
+// One letter or only digits (`:a:`, `:100:`) between letters or digits is more
+// likely a ratio, a time or an address than a code.
+const SHORT_CODE = /^([a-z]|\d+)$/i;
+const WORD_BEFORE = /[\p{L}\p{N}]$/u;
+const WORD_AFTER = /^[\p{L}\p{N}]/u;
 const ONE_CODE = /^:[a-z0-9_+-]+:(?::skin-tone-[2-6]:)*$/i;
 
 type Tables = {
@@ -113,7 +118,11 @@ export function fromShortcodes(text: string): string {
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(text))) {
     const [found, name, suffix] = match as unknown as [string, string, string];
-    let value = emoji.get(name.toLowerCase());
+    const inWord =
+      SHORT_CODE.test(name) &&
+      WORD_BEFORE.test(text.slice(0, match.index)) &&
+      WORD_AFTER.test(text.slice(pattern.lastIndex));
+    let value = inWord ? undefined : emoji.get(name.toLowerCase());
     if (value === undefined) {
       // Its closing colon may open the next code.
       pattern.lastIndex = match.index + name.length + 1;
@@ -139,6 +148,7 @@ export function fromShortcodes(text: string): string {
 /**
  * A copy of `emojiData` whose emojis are also found by their codes. Pass it as
  * the picker's `emojiData`, or to `searchEmojis`. Call it once, outside render.
+ * Codes are added to each emoji's names as `:code:`, so a pick lists them too.
  */
 export function withShortcodes<T extends EmojiData>(emojiData: T): T {
   const codes = new Map<string, string[]>();
@@ -150,11 +160,11 @@ export function withShortcodes<T extends EmojiData>(emojiData: T): T {
     Object.entries(emojiData.emojis).map(([group, list]) => [
       group,
       list?.map((item) => {
-        const added = codes
-          .get(key(item.u))
-          ?.filter((code) => !item.n.includes(code));
+        // With the colons, a code never outranks a name: "serious" is still
+        // not 🤬, whose code starts with that word.
+        const added = codes.get(key(item.u))?.map((code) => `:${code}:`);
         // Ahead of the others: the last name is the display name.
-        return added?.length ? { ...item, n: [...added, ...item.n] } : item;
+        return added ? { ...item, n: [...added, ...item.n] } : item;
       }),
     ]),
   );

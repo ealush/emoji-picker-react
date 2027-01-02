@@ -5,6 +5,8 @@
 // The MIT License (MIT)
 //
 // Copyright (c) 2013 Cal Henderson
+// This copy is from emojibase-data (https://github.com/milesj/emojibase), MIT:
+// Copyright (c) 2017-2019 Miles Johnson
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
