@@ -50,21 +50,9 @@ export type CustomCategoryConfig = {
 export function categoryIdFromCategoryConfig(
   categoryConfig: CategoryConfig,
 ): string {
-  const category = categoryFromCategoryConfig(categoryConfig);
-  if (isCustomGroupConfig(categoryConfig)) {
-    return `${category}:${categoryConfig.group}`;
-  }
-  return category;
-}
-
-function isCustomGroupConfig(
-  categoryConfig: CategoryConfig,
-): categoryConfig is CustomCategoryConfig & { group: string } {
-  if (categoryConfig.category !== Categories.CUSTOM) {
-    return false;
-  }
-  const group = (categoryConfig as CustomCategoryConfig).group;
-  return typeof group === 'string' && group.length > 0;
+  const { category } = categoryConfig;
+  const group = customGroupFromCategoryConfig(categoryConfig);
+  return group ? `${category}:${group}` : category;
 }
 
 /**
@@ -73,10 +61,10 @@ function isCustomGroupConfig(
 export function customGroupFromCategoryConfig(
   categoryConfig: CategoryConfig,
 ): string | undefined {
-  if (isCustomGroupConfig(categoryConfig)) {
-    return categoryConfig.group;
-  }
-  return undefined;
+  const { category, group } = categoryConfig as CustomCategoryConfig;
+  return category === Categories.CUSTOM && typeof group === 'string' && group
+    ? group
+    : undefined;
 }
 
 const configByCategory = Object.fromEntries(
@@ -87,14 +75,11 @@ const configByCategory = Object.fromEntries(
 ) as Record<Categories, CategoryConfig>;
 
 export function baseCategoriesConfig(
-  modifiers?: Record<Categories, CategoryConfig>,
+  modifiers?: Partial<Record<Categories, CategoryConfig>>,
 ): CategoriesConfig {
-  return categoriesOrdered.map((category) => {
-    return {
-      ...configByCategory[category],
-      ...(modifiers && modifiers[category] && modifiers[category]),
-    };
-  });
+  return categoriesOrdered.map((category) =>
+    getBaseConfigByCategory(category, modifiers?.[category]),
+  );
 }
 
 export function categoryFromCategoryConfig(category: CategoryConfig) {
@@ -109,38 +94,37 @@ export type CategoriesConfig = CategoryConfig[];
 
 export type UserCategoryConfig = Array<Categories | CategoryConfig>;
 
+// Localized categories from emojiData, and the "Recently Used" name for the
+// explicit 'recent' mode.
+function categoryOverrides(
+  { suggestionMode }: CategoryConfigModifiers,
+  emojiData?: EmojiData,
+): Partial<Record<Categories, CategoryConfig>> {
+  const overrides: Partial<Record<Categories, CategoryConfig>> = {
+    ...emojiData?.categories,
+  };
+  if (suggestionMode === SuggestionMode.RECENT) {
+    const recent = (
+      emojiData?.categories as Record<string, CategoryConfig | undefined>
+    )?.['suggested_recent'];
+    overrides[Categories.SUGGESTED] = recent
+      ? { category: Categories.SUGGESTED, name: recent.name }
+      : SuggestedRecent;
+  }
+  return overrides;
+}
+
 export function mergeCategoriesConfig(
   userCategoriesConfig: UserCategoryConfig = [],
   modifiers: CategoryConfigModifiers = {},
   emojiData?: EmojiData,
   customEmojis: CustomEmoji[] = [],
 ): CategoriesConfig {
-  const extra = ((): Record<Categories, CategoryConfig> => {
-    // 1. Start with localized categories from emojiData
-    const fromData = emojiData?.categories
-      ? (Object.fromEntries(
-          Object.entries(emojiData.categories).filter(([, config]) => !!config),
-        ) as Record<Categories, CategoryConfig>)
-      : ({} as Record<Categories, CategoryConfig>);
-
-    // 2. Handle "Recently Used" override for explicit 'recent' mode
-    if (modifiers.suggestionMode === SuggestionMode.RECENT) {
-      const recentConfig = (
-        emojiData?.categories as Record<string, CategoryConfig | undefined>
-      )?.['suggested_recent'];
-      fromData[Categories.SUGGESTED] = recentConfig
-        ? { category: Categories.SUGGESTED, name: recentConfig.name }
-        : SuggestedRecent;
-    }
-
-    return fromData;
-  })();
-
-  const base = baseCategoriesConfig(extra);
+  const extra = categoryOverrides(modifiers, emojiData);
 
   const explicit: CategoriesConfig = userCategoriesConfig?.length
     ? userCategoriesConfig.map(mapUserEntry)
-    : base;
+    : baseCategoriesConfig(extra);
 
   // Groups without a `categories` entry get an appended section so their
   // emojis always render somewhere — unless the user opted out of customs
