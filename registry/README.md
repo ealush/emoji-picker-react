@@ -16,7 +16,7 @@ An item that is not deployed yet is marked `meta.published: false`; do not adver
 
 `emoji-autocomplete` and `emoji-composer` need emoji-picker-react 5.9.0 or later, for the `customEmojis` and `suggestedEmojis` options of `searchEmojis`; their `dependencies` say so.
 
-`findEmojiQuery.ts` and `useEmojiAutocomplete.ts` are the composer demo's `demo/composer/src/autocomplete`, unchanged: the trigger rules and suggestion state. Update both together.
+The suggestion rules and state are the package's `useEmojiAutocomplete`; the items only draw and insert.
 
 `emoji-shortcodes` is not a component: `toShortcodes`, `fromShortcodes`, `shortcodeOf`, `emojiFromShortcode`, and `withShortcodes(emojiData)` for search. It is not a package export. Its list is iamcal/emoji-data's (MIT, English only), generated into `emoji-shortcodes-data.ts` with the license notice; Slack's and Discord's codes differ in places. A skin tone is written `:+1::skin-tone-4:`. Every emoji and skin tone of the English dataset converts to codes and back, alone or next to a word.
 

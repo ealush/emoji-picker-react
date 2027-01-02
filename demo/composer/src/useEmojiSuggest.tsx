@@ -3,10 +3,10 @@
 // characters before the caret. Focus never leaves the editor.
 import * as React from 'react';
 import type { EmojiData } from 'emoji-picker-react/data';
+import { useEmojiAutocomplete } from 'emoji-picker-react/primitives';
 
 import type { Pick } from './selection';
 import { suggest, type Suggestion } from './suggest';
-import { useEmojiAutocomplete } from './autocomplete/useEmojiAutocomplete';
 
 export type CaretContext = {
   textBeforeCaret: string;

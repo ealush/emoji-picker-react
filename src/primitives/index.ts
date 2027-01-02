@@ -96,3 +96,10 @@ export type {
   EmojiDataLoaderOptions,
   EmojiDataState,
 } from '../hooks/useResolvedEmojiData';
+export { useEmojiAutocomplete } from '../hooks/useEmojiAutocomplete';
+export type {
+  EmojiAutocomplete,
+  EmojiAutocompleteKeyEvent,
+  EmojiAutocompleteOptions,
+  EmojiAutocompleteState,
+} from '../hooks/useEmojiAutocomplete';

@@ -51,9 +51,10 @@ A paced recording of this script in light, dark and phone width:
 
 | The library                                               | The app                                                  |
 | --------------------------------------------------------- | -------------------------------------------------------- |
-| The picker, its search, keyboard, reactions bar, datasets | Trigger detection (`src/autocomplete/`)                  |
-| `searchEmojis`, `getEmojiByUnified`                       | Drawing the list (`src/useEmojiSuggest.tsx`)             |
-| `suggestedEmojis`, `customEmojis`, `labels`, `emojiData`  | Insertion per editor, popovers, recents, reaction counts |
+| The picker, its search, keyboard, reactions bar, datasets | Drawing the list (`src/useEmojiSuggest.tsx`)             |
+| `searchEmojis`, `getEmojiByUnified`                       | Insertion per editor, popovers, recents, reaction counts |
+| `useEmojiAutocomplete`: the trigger and suggestion state  |                                                          |
+| `suggestedEmojis`, `customEmojis`, `labels`, `emojiData`  |                                                          |
 
 Rules for a query: the colon starts the text or follows a space, bracket or
 quote; two letters or digits follow (or `+1`); up to three words, single

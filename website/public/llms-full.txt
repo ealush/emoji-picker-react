@@ -21,7 +21,7 @@ Exports (generated from the entry sources):
 
 - `emoji-picker-react`: default `EmojiPicker`; values `Categories`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
 - `emoji-picker-react/cdn`: default `EmojiPicker`; values `Categories`, `cdnEmojiData`, `Emoji`, `emojiByUnified`, `EmojiStyle`, `SkinTonePickerLocation`, `SkinTones`, `SuggestionMode`, `Theme`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataLocale`, `EmojiRenderProps`, `EmojiStyleValue`, `ListComponents`, `ListEmoji`, `OnEmojiClickApi`, `PickerComponents`, `PickerLabels`, `PickerProps`, `PreviewConfig`, `Props`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`.
-- `emoji-picker-react/primitives`: values `Categories`, `CategoryNav`, `darkPickerTokens`, `defaultPickerTokens`, `EmojiStyle`, `Empty`, `lightPickerTokens`, `List`, `LoadError`, `Loading`, `Panel`, `Preview`, `Reactions`, `Root`, `Search`, `SearchInput`, `SkinTone`, `SkinTonePickerLocation`, `SkinTones`, `structuralPickerTokens`, `SuggestionMode`, `Theme`, `useActiveEmoji`, `useCategoryNavigation`, `useEmojiDataState`, `usePickerMode`, `useSearchActions`, `useSearchState`, `useSkinTone`, `Viewport`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CategoryNavProps`, `CustomEmoji`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataState`, `EmojiRenderProps`, `EmojiStyleValue`, `EmptyProps`, `ListComponents`, `ListEmoji`, `ListProps`, `LoadErrorProps`, `LoadingProps`, `OnEmojiClickApi`, `PanelProps`, `PickerAppearanceProps`, `PickerComponents`, `PickerCompositionProps`, `PickerLabels`, `PreviewConfig`, `PreviewProps`, `ReactionsProps`, `RootBehaviorProps`, `RootProps`, `SearchInputComponent`, `SearchInputElement`, `SearchInputProps`, `SearchProps`, `SearchState`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinToneProps`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`, `ViewportProps`.
+- `emoji-picker-react/primitives`: values `Categories`, `CategoryNav`, `darkPickerTokens`, `defaultPickerTokens`, `EmojiStyle`, `Empty`, `lightPickerTokens`, `List`, `LoadError`, `Loading`, `Panel`, `Preview`, `Reactions`, `Root`, `Search`, `SearchInput`, `SkinTone`, `SkinTonePickerLocation`, `SkinTones`, `structuralPickerTokens`, `SuggestionMode`, `Theme`, `useActiveEmoji`, `useCategoryNavigation`, `useEmojiAutocomplete`, `useEmojiDataState`, `usePickerMode`, `useSearchActions`, `useSearchState`, `useSkinTone`, `Viewport`; types `CategoryButtonRenderProps`, `CategoryConfig`, `CategoryHeaderRenderProps`, `CategoryIcons`, `CategoryNavProps`, `CustomEmoji`, `EmojiAutocomplete`, `EmojiAutocompleteKeyEvent`, `EmojiAutocompleteOptions`, `EmojiAutocompleteState`, `EmojiClickData`, `EmojiClickHandler`, `EmojiData`, `EmojiDataInput`, `EmojiDataLoader`, `EmojiDataLoaderOptions`, `EmojiDataState`, `EmojiRenderProps`, `EmojiStyleValue`, `EmptyProps`, `ListComponents`, `ListEmoji`, `ListProps`, `LoadErrorProps`, `LoadingProps`, `OnEmojiClickApi`, `PanelProps`, `PickerAppearanceProps`, `PickerComponents`, `PickerCompositionProps`, `PickerLabels`, `PreviewConfig`, `PreviewProps`, `ReactionsProps`, `RootBehaviorProps`, `RootProps`, `SearchInputComponent`, `SearchInputElement`, `SearchInputProps`, `SearchProps`, `SearchState`, `SkinToneButtonRenderProps`, `SkinToneChangeHandler`, `SkinToneProps`, `SkinTonesValue`, `SuggestionModeValue`, `ThemeValue`, `ViewportProps`.
 - `emoji-picker-react/data`: values `getEmojiByUnified`, `searchEmojis`; types `CustomEmoji`, `EmojiData`, `EmojiDataOptions`, `EmojiInfo`, `SearchOptions`, `SearchResult`.
 - `emoji-picker-react/locales`: values `EMOJI_DATA_LOCALES`, `emojiDataForLocale`, `matchEmojiDataLocale`; types `EmojiDataLocale`.
 - `emoji-picker-react/data/emojis-<locale>`: default export, an `EmojiData` dataset (bn, da, de, en, en-gb, es, es-mx, et, fi, fr, hi, hu, it, ja, ko, lt, ms, nb, nl, pl, pt, ru, sv, th, uk, vi, zh, zh-hant).
@@ -2799,8 +2799,18 @@ There is no managed/explicit composition switch.
 ```tsx check
 import * as React from 'react';
 import {
-  Root, Panel, Reactions, Search, SkinTone, CategoryNav,
-  Viewport, List, Preview, Empty, Loading, LoadError,
+  Root,
+  Panel,
+  Reactions,
+  Search,
+  SkinTone,
+  CategoryNav,
+  Viewport,
+  List,
+  Preview,
+  Empty,
+  Loading,
+  LoadError,
   type EmojiClickData,
 } from 'emoji-picker-react/primitives';
 
@@ -2818,7 +2828,9 @@ export function ComposedPicker({
     >
       <Reactions />
       <Panel className="my-picker">
-        <Search><SkinTone /></Search>
+        <Search>
+          <SkinTone />
+        </Search>
         <CategoryNav />
         <Viewport>
           <List />
@@ -2938,6 +2950,90 @@ remove emoji variants or prevent controlled/programmatic tone selection.
 These are engine behaviors, distinct from the existence of their controls;
 `variationsDisabled` on Root turns the grid's variations off (no long
 press or marker; Space selects instead of opening a menu).
+
+## Autocomplete in your own editor
+
+`useEmojiAutocomplete` (5.10.0 and later) holds the state of `:name` suggestions in an editor you own. The editor keeps focus and you draw the list. It needs no `Root`. Use one hook for each editor.
+
+```tsx check
+import * as React from 'react';
+import { useEmojiAutocomplete } from 'emoji-picker-react/primitives';
+import { searchEmojis, type EmojiInfo } from 'emoji-picker-react/data';
+
+export function Composer() {
+  const area = React.useRef<HTMLTextAreaElement>(null);
+  const { state, update, move, onKeyDown, accept } =
+    useEmojiAutocomplete<EmojiInfo>({
+      search: (query) =>
+        searchEmojis(query, { order: 'relevance' }).slice(0, 8),
+      idOf: (item) => item.unified,
+      onAccept: (item, length) => {
+        const node = area.current!;
+        const end = node.selectionStart;
+        // Replaces the query before the caret. What follows it stays.
+        node.setRangeText(item.emoji, end - length, end, 'end');
+      },
+    });
+
+  // A selection is not a caret: report null.
+  function report(tell: typeof update) {
+    const { value, selectionStart, selectionEnd } = area.current!;
+    const caret = selectionStart === selectionEnd;
+    tell(
+      caret ? value.slice(0, selectionStart) : null,
+      selectionStart,
+      value !== '',
+    );
+  }
+
+  return (
+    <>
+      {/* Focus stays here, so this says which option is highlighted. */}
+      <textarea
+        ref={area}
+        aria-label="Message"
+        aria-autocomplete="list"
+        aria-controls={state ? 'emoji-suggestions' : undefined}
+        aria-activedescendant={
+          state ? `emoji-suggestion-${state.activeIndex}` : undefined
+        }
+        onChange={() => report(update)}
+        onSelect={() => report(move)}
+        onBlur={() => update(null)}
+        onKeyDown={(event) => onKeyDown(event.nativeEvent)}
+      />
+      {state && (
+        <ul
+          id="emoji-suggestions"
+          role="listbox"
+          aria-label="Emoji suggestions"
+        >
+          {state.items.map((item, index) => (
+            <li
+              key={item.unified}
+              id={`emoji-suggestion-${index}`}
+              role="option"
+              aria-selected={index === state.activeIndex}
+              // Keeps the focus, so the click is not lost to the blur.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => accept(index)}
+            >
+              {item.emoji} {item.name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+```
+
+- `update` is for typing and deleting, and is the only call that opens the list. `move` is for everything else: the caret moved, undo, paste, drop, or code that changed the text. Code that changes the text fires no event, so report it.
+- Pass `null` when there is no single caret: a selection, blur, IME composition, or a code block.
+- `position` is the caret's place in the document, so that Escape dismisses one colon only. `textRemains` says the editor is not empty.
+- `onKeyDown` handles arrows, Enter, Tab and Escape while the list is open, and returns `true` when it did.
+- `refresh` searches the open query again, for results that arrive later. The highlighted item, named by `idOf`, stays highlighted.
+- A query starts with a colon at the start of the text or after a space, bracket or quote, followed by two letters or digits, or `+1`. It has up to three words. So `10:30`, `https://` and `:)` open nothing.
 
 ## Default-picker compatibility
 
