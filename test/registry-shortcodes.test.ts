@@ -108,17 +108,42 @@ describe('emoji-shortcodes', () => {
     expect(wrong).toEqual([]);
   });
 
+  it('loses no emoji or tone between two words or numbers', () => {
+    const all = records.flatMap((record) => [
+      record.u,
+      ...((record as { v?: string[] }).v ?? []),
+    ]);
+    const wrong: string[] = [];
+    for (const u of all) {
+      const emoji = native(u);
+      for (const text of [
+        `a${emoji}b`,
+        `1${emoji}2`,
+        `a${emoji}${emoji}b`,
+        `a:${emoji}:b`,
+      ]) {
+        if (fromShortcodes(toShortcodes(text)) !== text) wrong.push(text);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it('keeps a short code typed on its own or next to one word', () => {
     expect(fromShortcodes(':100: hi:a: :b:hi x :m: y')).toBe(
       '💯 hi🅰️ 🅱️hi x Ⓜ️ y',
     );
   });
 
-  it('cannot tell a short code between two words from text', () => {
-    expect(toShortcodes('a💯b')).toBe('a:100:b');
-    expect(fromShortcodes('a:100:b')).toBe('a:100:b');
-    // Nor a code someone typed from one they meant literally.
+  it('writes no short code that it would not read back', () => {
+    for (const text of ['a💯b', '1❌2', 'a✌🏽b']) {
+      expect(toShortcodes(text)).toBe(text);
+    }
+    expect(toShortcodes('a🔑b')).toBe('a:key:b');
+  });
+
+  it('cannot tell a code someone typed from one they meant literally', () => {
     expect(fromShortcodes('type :+1: to agree')).toBe('type 👍 to agree');
+    expect(fromShortcodes('a:key:b foo:one:bar')).toBe('a🔑b foo1️⃣bar');
   });
 
   it('converts inside text and leaves the rest', () => {

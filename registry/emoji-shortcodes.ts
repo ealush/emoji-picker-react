@@ -21,6 +21,14 @@ const WORD_BEFORE = /[\p{L}\p{N}]$/u;
 const WORD_AFTER = /^[\p{L}\p{N}]/u;
 const ONE_CODE = /^:[a-z0-9_+-]+:(?::skin-tone-[2-6]:)*$/i;
 
+// Whether `text.slice(start, end)` is a short code, or would be one, in a word.
+// Both directions ask, so what one writes the other reads.
+const inWord = (code: string, text: string, start: number, end: number) =>
+  SHORT_CODE.test(code) &&
+  // Two code units hold any one character.
+  WORD_BEFORE.test(text.slice(Math.max(0, start - 2), start)) &&
+  WORD_AFTER.test(text.slice(end, end + 2));
+
 type Tables = {
   /** Every code of an emoji to the emoji. */
   emoji: Map<string, string>;
@@ -102,11 +110,16 @@ export function emojiFromShortcode(shortcode: string): string | undefined {
   return replaced !== text && !replaced.includes(':') ? replaced : undefined;
 }
 
-/** `text` with each emoji that has a code written as its code. */
+/**
+ * `text` with each emoji that has a code written as its code. An emoji with a
+ * short code stays itself between two letters or digits.
+ */
 export function toShortcodes(text: string): string {
-  return text.replace(EMOJI, (emoji) =>
-    LOOKS_LIKE_EMOJI.test(emoji) ? (shortcodeOf(emoji) ?? emoji) : emoji,
-  );
+  return text.replace(EMOJI, (emoji, at: number) => {
+    const code = LOOKS_LIKE_EMOJI.test(emoji) && shortcodeOf(emoji);
+    const name = code && code.slice(1, code.indexOf(':', 1));
+    return !name || inWord(name, text, at, at + emoji.length) ? emoji : code;
+  });
 }
 
 /** `text` with each known `:code:` written as its emoji. */
@@ -118,11 +131,9 @@ export function fromShortcodes(text: string): string {
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(text))) {
     const [found, name, suffix] = match as unknown as [string, string, string];
-    const inWord =
-      SHORT_CODE.test(name) &&
-      WORD_BEFORE.test(text.slice(0, match.index)) &&
-      WORD_AFTER.test(text.slice(pattern.lastIndex));
-    let value = inWord ? undefined : emoji.get(name.toLowerCase());
+    let value = inWord(name, text, match.index, pattern.lastIndex)
+      ? undefined
+      : emoji.get(name.toLowerCase());
     if (value === undefined) {
       // Its closing colon may open the next code.
       pattern.lastIndex = match.index + name.length + 1;
