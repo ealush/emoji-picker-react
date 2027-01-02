@@ -22,10 +22,12 @@ const template = join(__dirname, 'shadcn');
 const registryDir = resolve(repoRoot, 'website', 'public');
 
 // The editor items: installed together, for the editors page.
-const EDITOR_ITEMS = ['emoji-prosemirror'];
+const EDITOR_ITEMS = ['emoji-tiptap', 'emoji-prosemirror'];
 // What an application with those editors has besides the items' own
 // dependencies.
 const EDITOR_APP = [
+  '@tiptap/react@3',
+  '@tiptap/starter-kit@3',
   'prosemirror-commands',
   'prosemirror-keymap',
   'prosemirror-schema-basic',

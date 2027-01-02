@@ -77,6 +77,37 @@
       }
     },
     {
+      "name": "emoji-tiptap",
+      "type": "registry:ui",
+      "title": "Emoji suggestions for Tiptap",
+      "description": "A Tiptap extension with :name suggestions at the caret, including your own emojis.",
+      "dependencies": [
+        "emoji-picker-react@^5.9.0",
+        "@tiptap/core",
+        "@tiptap/pm",
+        "prosemirror-history",
+        "prosemirror-state",
+        "prosemirror-view"
+      ],
+      "files": [
+        {
+          "path": "registry/emoji-tiptap.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/emoji-prosemirror.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/emoji-suggestions.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "published": false
+      }
+    },
+    {
       "name": "emoji-prosemirror",
       "type": "registry:ui",
       "title": "Emoji suggestions for ProseMirror",

@@ -858,7 +858,7 @@ test('emoji-mart migration guide: adapter delivers the emoji-mart payload', asyn
   await expectSelfContained(page, seen);
 });
 
-for (const name of ['ProseMirror']) {
+for (const name of ['Tiptap', 'ProseMirror']) {
   test(`${name}: :name suggestions from the registry item, installed by shadcn`, async ({
     page,
   }) => {

@@ -134,6 +134,23 @@ const ITEMS: Item[] = [
     since: '5.10.0',
   },
   {
+    name: 'emoji-tiptap',
+    title: 'Emoji suggestions for Tiptap',
+    description:
+      'A Tiptap extension with :name suggestions at the caret, including your own emojis.',
+    files: ['emoji-tiptap.tsx', 'emoji-prosemirror.tsx', SUGGESTIONS],
+    packages: [
+      '@tiptap/core',
+      '@tiptap/pm',
+      'prosemirror-history',
+      'prosemirror-state',
+      'prosemirror-view',
+    ],
+    published: false,
+    // useEmojiAutocomplete, and searchEmojis' customEmojis
+    since: '5.9.0',
+  },
+  {
     name: 'emoji-prosemirror',
     title: 'Emoji suggestions for ProseMirror',
     description:
