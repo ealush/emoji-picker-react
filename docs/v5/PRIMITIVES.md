@@ -167,7 +167,7 @@ press or marker; Space selects instead of opening a menu).
 
 ## Autocomplete in your own editor
 
-`useEmojiAutocomplete` (5.9.0 and later) holds the state of `:name` suggestions in an editor you own. The editor keeps focus and you draw the list. It needs no `Root`. Use one hook for each editor.
+`useEmojiAutocomplete` (5.10.0 and later) holds the state of `:name` suggestions in an editor you own. The editor keeps focus and you draw the list. It needs no `Root`. Use one hook for each editor.
 
 ```tsx check
 import * as React from 'react';
@@ -202,18 +202,30 @@ export function Composer() {
 
   return (
     <>
+      {/* Focus stays here, so this says which option is highlighted. */}
       <textarea
         ref={area}
+        aria-label="Message"
+        aria-autocomplete="list"
+        aria-controls={state ? 'emoji-suggestions' : undefined}
+        aria-activedescendant={
+          state ? `emoji-suggestion-${state.activeIndex}` : undefined
+        }
         onChange={() => report(update)}
         onSelect={() => report(move)}
         onBlur={() => update(null)}
         onKeyDown={(event) => onKeyDown(event.nativeEvent)}
       />
       {state && (
-        <ul role="listbox" aria-label="Emoji suggestions">
+        <ul
+          id="emoji-suggestions"
+          role="listbox"
+          aria-label="Emoji suggestions"
+        >
           {state.items.map((item, index) => (
             <li
               key={item.unified}
+              id={`emoji-suggestion-${index}`}
               role="option"
               aria-selected={index === state.activeIndex}
               // Keeps the focus, so the click is not lost to the blur.
