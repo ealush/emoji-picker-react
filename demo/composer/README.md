@@ -34,7 +34,7 @@ run it on another package that has the option:
 
 1. Put the caret mid-sentence and type `:heart red`. ↑↓ move the choice, not
    the caret. Enter inserts. Esc dismisses until you type a new colon.
-2. Type `:ship` for the team emoji. In the text box it is the text `:shipit:`;
+2. Type `:shipi` for the team emoji (`:ship` is 🚢, the exact name). In the text box it is the text `:shipit:`;
    it becomes the picture when you send.
 3. Send, then press the message's reaction button (☺＋). The last button in the
    bar that opens shows the full picker.
@@ -68,8 +68,8 @@ paste never do.
   Typos (`:smlie`) and emoticons (`:)`) are not understood.
 - Suggestions come in the picker's own order
   (`searchEmojis(query, { order: 'relevance' })`), in your skin tone.
-- `searchEmojis` does not cover custom emoji. Team emoji whose name starts
-  with the query are listed first, above the picker's results.
+- Team emoji are searched and ranked with the rest, as in the picker
+  (`searchEmojis`' `customEmojis`).
 - The list shows only as many suggestions as fit above the caret (at most 8),
   so it never scrolls.
 - Undo in the textarea is the browser's own. After undoing an insertion the

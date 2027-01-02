@@ -3,6 +3,7 @@
 // This module is intentionally free of React and ShipStyles imports so the
 // `emoji-picker-react/data` entry can share it without pulling UI runtime.
 
+import type { CustomEmoji } from '../config/customEmojiConfig';
 import type { EmojiData } from '../types/exposedTypes';
 
 export type { EmojiData };
@@ -27,6 +28,16 @@ export type EmojiInfo = Readonly<{
   addedIn: string;
 }>;
 
+/** A result of a search that was given `customEmojis`. */
+export type SearchResult = EmojiInfo &
+  Readonly<{
+    /** A custom emoji's image. Undefined for standard emojis. */
+    imageUrl?: string;
+
+    /** The id you passed in `customEmojis`, unchanged. Undefined for standard emojis. */
+    sourceId?: string;
+  }>;
+
 export type EmojiDataOptions = Readonly<{
   /**
    * Optional dataset in the same shape accepted by the picker's emojiData prop.
@@ -42,4 +53,13 @@ export type SearchOptions = EmojiDataOptions &
      * the best match first, in the picker's own order.
      */
     order?: 'dataset' | 'relevance';
+
+    /** Your own emojis, as given to the picker. Their matches are listed too. */
+    customEmojis?: readonly CustomEmoji[];
+
+    /**
+     * As given to the picker: with `order: 'relevance'`, these come first
+     * among equally good matches.
+     */
+    suggestedEmojis?: readonly string[];
   }>;

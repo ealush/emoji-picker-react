@@ -12,4 +12,6 @@ export type {
   EmojiDataOptions,
   EmojiInfo,
   SearchOptions,
+  SearchResult,
 } from './data-core/types';
+export type { CustomEmoji } from './config/customEmojiConfig';

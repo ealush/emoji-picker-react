@@ -1,14 +1,15 @@
 // Pure v5 data operations shared by the picker and `emoji-picker-react/data`.
 // No React / ShipStyles imports allowed in this module graph.
 
+import type { CustomEmoji } from '../config/customEmojiConfig';
 import { defaultEmojiDataOrEmpty } from '../data/defaultEmojiData';
 
 import { getPreparedCore, normalizeQuery, withoutFe0f } from './prepare';
 import type {
-  EmojiData,
   EmojiDataOptions,
   EmojiInfo,
   SearchOptions,
+  SearchResult,
 } from './types';
 
 export type { EmojiDataOptions, EmojiInfo, SearchOptions };
@@ -206,6 +207,68 @@ export function matchShortcode(
   );
 }
 
+// Your own emojis: only `searchEmojis` uses what follows, so the picker
+// bundles none of it.
+
+/** matchRecords, after your own emojis that match: the picker lists them first. */
+function matchWith(
+  own: readonly EmojiInfo[],
+  terms: readonly string[],
+  options?: EmojiDataOptions,
+): readonly EmojiInfo[] {
+  const found = matchRecords(terms, options);
+  return own.length
+    ? own.filter(({ names }) => matchesTerms(names, terms)).concat(found)
+    : found;
+}
+
+/** matchShortcode over your own emojis and the dataset together. */
+function matchShortcodeWith(
+  own: readonly EmojiInfo[],
+  text: string,
+  options?: EmojiDataOptions,
+): readonly EmojiInfo[] {
+  if (!text || !own.length) return matchShortcode(text, options);
+  const found = matchWith(own, [text], options);
+  if (found.length) return found;
+  const key = joined(text);
+  return own
+    .filter(({ names }) => names.some((name) => joined(name) === key))
+    .concat(matchShortcode(text, options));
+}
+
+// Like the picker's, by array identity: one pass over your emojis, not one a
+// keystroke.
+const customCache = /* @__PURE__ */ new WeakMap<
+  object,
+  readonly SearchResult[]
+>();
+
+/** Custom emojis as records. `unified` and `emoji` are what a pick reports. */
+function customRecords(
+  customEmojis?: readonly CustomEmoji[],
+): readonly SearchResult[] {
+  if (!customEmojis) return EMPTY_RESULTS;
+  let records = customCache.get(customEmojis);
+  if (records) return records;
+  records = customEmojis.map(({ id, names, imgUrl }) => {
+    const unified = id.toLowerCase();
+    const lower = Object.freeze(names.map((name) => name.toLowerCase()));
+    return Object.freeze({
+      unified,
+      emoji: unified,
+      name: lower[lower.length - 1] || '',
+      names: lower,
+      variations: Object.freeze([]),
+      addedIn: '0',
+      imageUrl: imgUrl,
+      sourceId: id,
+    });
+  });
+  customCache.set(customEmojis, records);
+  return records;
+}
+
 /**
  * Lookup by base or variation unified code.
  * Trims/lowercases input, returns the canonical base record or undefined.
@@ -226,7 +289,7 @@ export function getEmojiByUnified(
 function ranked(
   found: readonly EmojiInfo[],
   query: string,
-  emojiData?: EmojiData | null,
+  { emojiData, suggestedEmojis = [] }: SearchOptions,
 ): EmojiInfo[] {
   // The matches are the prepared records: each once, and well formed. Only
   // how often each is used comes from the dataset, which may be incomplete.
@@ -238,14 +301,32 @@ function ranked(
       if (!usage.has(id)) usage.set(id, p);
     }
   }
-  return rankMatches(
-    // The picker never lists some symbols.
-    found.filter(
-      ({ unified }) => !KNOWN_FAILING_EMOJIS.includes(withoutFe0f(unified)),
-    ),
-    query,
-    ({ names, unified }) => ({ n: names, p: usage.get(unified), u: unified }),
+  // The picker never lists some symbols.
+  const listed = found.filter(
+    ({ unified }) => !KNOWN_FAILING_EMOJIS.includes(withoutFe0f(unified)),
   );
+  // As in the picker: your suggestions lead equally good matches, in your order.
+  if (suggestedEmojis.length) {
+    const lead = suggestedEmojis.map((entry) => {
+      const id = normalizeQuery(entry);
+      // An emoji character is looked up by its code points, as in the picker.
+      const unified = /[^\0-\x7f]/.test(id)
+        ? Array.from(id, (char) =>
+            char.codePointAt(0)!.toString(16).padStart(4, '0'),
+          ).join('-')
+        : id;
+      return getEmojiByUnified(unified, { emojiData })?.unified ?? id;
+    });
+    const at = ({ unified }: EmojiInfo) =>
+      (lead.indexOf(unified) + 1 || lead.length + 1) - 1;
+    listed.sort((a, b) => at(a) - at(b));
+    lead.forEach((id) => usage.set(id, 0));
+  }
+  return rankMatches(listed, query, ({ names, unified }) => ({
+    n: names,
+    p: usage.get(unified),
+    u: unified,
+  }));
 }
 
 /**
@@ -253,6 +334,17 @@ function ranked(
  * Picker-only layers such as emojiVersion/hiddenEmojis are intentionally not
  * applied here; they remain Root-local filters.
  */
+export function searchEmojis(
+  query: string,
+  options: SearchOptions & {
+    customEmojis: readonly CustomEmoji[] | undefined;
+  },
+): readonly SearchResult[];
+// Last, so `ReturnType<typeof searchEmojis>` stays what it was.
+export function searchEmojis(
+  query: string,
+  options?: SearchOptions,
+): readonly EmojiInfo[];
 export function searchEmojis(
   query: string,
   options?: SearchOptions,
@@ -264,16 +356,17 @@ export function searchEmojis(
 
   // "happy face" is no emoji's keyword: with no match for the phrase, take
   // the emojis that match every word of it.
-  let found = matchRecords([normalized], options);
-  if (!found.length) found = matchRecords(queryWords(normalized), options);
+  const own = customRecords(options?.customEmojis);
+  let found = matchWith(own, [normalized], options);
+  if (!found.length) found = matchWith(own, queryWords(normalized), options);
   let searched = normalized;
   if (!found.length) {
     searched = shortcodeQuery(normalized);
-    found = matchShortcode(searched, options);
+    found = matchShortcodeWith(own, searched, options);
   }
 
   if (options?.order === 'relevance') {
-    found = ranked(found, searched, options.emojiData);
+    found = ranked(found, searched, options);
   }
   return Object.freeze([...found]);
 }

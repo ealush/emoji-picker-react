@@ -256,7 +256,7 @@
     },
     {
       "path": "dist/esm/data.mjs",
-      "limit": "29 KB"
+      "limit": "29.3 KB"
     },
     {
       "path": "dist/availability.js",

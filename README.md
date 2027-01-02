@@ -79,8 +79,8 @@ Then `import { EmojiPicker } from '@/components/ui/emoji-picker'` and wrap it in
 Three more items install the same way:
 
 - A reaction bar that expands into the full picker: `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-reactions.json`
-- A textarea with `:name` suggestions (emoji-picker-react 5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
-- A message box with suggestions and a picker button (5.5.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
+- A textarea with `:name` suggestions (emoji-picker-react 5.9.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-autocomplete.json`
+- A message box with suggestions and a picker button (5.9.0 or later): `npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-composer.json`
 
 Requires **React 16.8 or later** and **Node 18 or later** in your build toolchain. (Contributors to this repository use Node 24; see [CONTRIBUTING.md](CONTRIBUTING.md).)
 
@@ -446,7 +446,7 @@ searchEmojis('sourire', { emojiData: fr }); // locale dataset
 getEmojiByUnified('1f600'); // { unified: '1f600', emoji: '😀', name: 'grinning face', names, variations, addedIn }
 ```
 
-Both work without React (including in Server Components) and return immutable records. Results follow dataset order and skip picker-only filters such as `hiddenEmojis`, `emojiVersion` and custom emojis. In 5.5.0 and later, `searchEmojis(query, { order: 'relevance' })` from `emoji-picker-react/data` lists matches in the picker's order instead. See the [data API contract](docs/v5/DATA_API.md).
+Both work without React (including in Server Components) and return immutable records. Results follow dataset order and skip picker-only filters such as `hiddenEmojis` and `emojiVersion`. In 5.9.0 and later, pass the picker's `customEmojis` and `suggestedEmojis` to search your own emojis and rank your suggestions first. In 5.5.0 and later, `searchEmojis(query, { order: 'relevance' })` from `emoji-picker-react/data` lists matches in the picker's order instead. See the [data API contract](docs/v5/DATA_API.md).
 
 ## Internationalization
 

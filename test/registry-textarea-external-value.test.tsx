@@ -1,11 +1,18 @@
 // The registry textarea is controlled: its parent may replace, rewrite or
 // refuse the text while suggestions are open. A suggestion may only replace
 // the query that is really in the field.
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import * as React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { EmojiTextarea } from '../registry/emoji-autocomplete';
+import { EmojiComposer } from '../registry/emoji-composer';
 
 function setup(
   accept: (next: string) => string | null = (next) => next,
@@ -173,5 +180,66 @@ describe('registry textarea, text changed under an open list', () => {
     expect(options()).toHaveLength(8);
     set(':heart', 3);
     expect(options()).toHaveLength(3);
+  });
+});
+
+describe('registry textarea, your own emojis', () => {
+  it('suggests them and inserts :id:, with the lists written inline', async () => {
+    const picked = vi.fn();
+    function Host() {
+      const [value, setValue] = React.useState('');
+      return (
+        <EmojiTextarea
+          aria-label="Message"
+          value={value}
+          onValueChange={setValue}
+          onEmojiSelect={picked}
+          customEmojis={[
+            { id: 'ShipIt', names: ['shipit'], imgUrl: '/shipit.png' },
+          ]}
+          suggestedEmojis={[]}
+        />
+      );
+    }
+    render(<Host />);
+    const area = screen.getByRole('textbox') as HTMLTextAreaElement;
+    area.focus();
+    await act(async () => {
+      fireEvent.input(area, {
+        target: { value: 'go :shipit' },
+        inputType: 'insertText',
+      });
+    });
+    expect(
+      screen.getByRole('option').querySelector('img')!.getAttribute('src'),
+    ).toBe('/shipit.png');
+    fireEvent.keyDown(area, { key: 'Enter' });
+    expect(area.value).toBe('go :ShipIt:');
+    expect(picked).toHaveBeenCalledWith({
+      emoji: 'shipit',
+      unified: 'shipit',
+      names: ['shipit'],
+      isCustom: true,
+      sourceId: 'ShipIt',
+    });
+  });
+});
+
+describe('registry composer, your own emojis', () => {
+  it('inserts a picked one as :id:, your id as written', async () => {
+    const customEmojis = [
+      { id: 'ShipIt', names: ['shipit'], imgUrl: '/shipit.png' },
+    ];
+    render(<EmojiComposer onSend={vi.fn()} customEmojis={customEmojis} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
+    const custom = await waitFor(() => {
+      const cell = document.querySelector('[data-epr-unified="shipit"]');
+      expect(cell).not.toBeNull();
+      return cell as HTMLElement;
+    });
+    fireEvent.click(custom);
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe(
+      ':ShipIt:',
+    );
   });
 });

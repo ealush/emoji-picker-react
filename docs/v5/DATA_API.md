@@ -37,6 +37,15 @@ export type EmojiInfo = Readonly<{
   addedIn: string;
 }>;
 
+/** A result of a search that was given `customEmojis` (5.9.0 and later). */
+export type SearchResult = EmojiInfo &
+  Readonly<{
+    /** A custom emoji's image. Undefined for standard emojis. */
+    imageUrl?: string;
+    /** The id you passed in `customEmojis`. Undefined for standard emojis. */
+    sourceId?: string;
+  }>;
+
 export type EmojiDataOptions = Readonly<{
   /**
    * Optional dataset in the same shape accepted by the picker's emojiData prop.
@@ -46,7 +55,7 @@ export type EmojiDataOptions = Readonly<{
 }>;
 ```
 
-The `EmojiData` type used by this entry point is exported from `emoji-picker-react/data`.
+The `EmojiData` and `CustomEmoji` types used by this entry point are exported from `emoji-picker-react/data`.
 
 ### Runtime immutability
 
@@ -74,8 +83,16 @@ export function getEmojiByUnified(
 export type SearchOptions = EmojiDataOptions &
   Readonly<{
     order?: 'dataset' | 'relevance';
+    customEmojis?: readonly CustomEmoji[];
+    suggestedEmojis?: readonly string[];
   }>;
 
+export function searchEmojis(
+  query: string,
+  options: SearchOptions & {
+    customEmojis: readonly CustomEmoji[] | undefined;
+  },
+): readonly SearchResult[];
 export function searchEmojis(
   query: string,
   options?: SearchOptions,
@@ -103,7 +120,9 @@ No other data helpers are part of v5.
 - preserves stable dataset order among matches by default;
 - a query that matches nothing is read as a shortcode: surrounding colons are dropped, underscores are spaces, and spaces are ignored in an exact name, so `:heart_eyes:` and `thumbsup` find names spelled "heart eyes" and "thumbs up". This is not a shortcode list: codes unlike any name, such as `:white_check_mark:`, still find nothing;
 - the picker also corrects a mistyped word when nothing else matches, and names the word in the results heading; `searchEmojis` does not correct typos;
-- with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, suggested emojis, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
+- with `order: 'relevance'`, lists matches best first (see [result order](./API.md#result-order)), so `rocket` starts with 🚀. This is the picker's order for a dataset whose groups are in the default category order. Recents, `hiddenEmojis`, `emojiVersion` and missing platform glyphs are not known here, and the three symbols the picker never lists (♀️ ♂️ ⚕️) are left out;
+- `customEmojis` (5.9.0 and later) takes the picker's prop. Matches are listed before the dataset's, and found by the same rules. A custom record has the values a pick reports. For a custom emoji, `unified` and `emoji` are its id in lowercase, **not text to insert**: show `imageUrl` or write your own text. `sourceId` is your id, and `sourceId !== undefined` is how you tell a custom emoji from a standard one. `imageUrl` is your `imgUrl`, `names` are lowercased, `variations` is empty and `addedIn` is `'0'`. `group` is not used. The list is read once per array, as in the picker: pass a new array to change it;
+- `suggestedEmojis` (5.9.0 and later) takes the picker's prop: unified codes, custom ids or emoji characters. With `order: 'relevance'` they come first among equally good matches, in your order, as in the picker. A skin tone raises its base emoji; the picker lists that tone and, further on, the base emoji again, while `searchEmojis` returns the emoji once. With dataset order they change nothing;
 - returns canonical/base EmojiInfo records;
 - when `emojiData` is provided, names/search operate on that dataset;
 - returns a fresh frozen result array whose `EmojiInfo` entries are the shared deeply frozen records.
@@ -114,9 +133,8 @@ It deliberately does not apply Root-specific display layers such as:
 - `emojiVersion`;
 - `hiddenEmojis`;
 - internal `unicodeToHide` (relevance order does leave those out);
-- `customEmojis`;
 - category allowlists/order;
-- suggestion-mode state.
+- suggestion-mode state, including the picker's stored recents.
 
 Consumers who need exact picker-visible results should use the picker rather than assuming `searchEmojis` reproduces one Root's configured view.
 

@@ -14,6 +14,6 @@ The other three install the same way:
 
 An item that is not deployed yet is marked `meta.published: false`; do not advertise its URL until it is.
 
-`emoji-autocomplete` and `emoji-composer` need emoji-picker-react 5.5.0 or later, for `searchEmojis(query, { order: 'relevance' })`; their `dependencies` say so.
+`emoji-autocomplete` and `emoji-composer` need emoji-picker-react 5.9.0 or later, for the `customEmojis` and `suggestedEmojis` options of `searchEmojis`; their `dependencies` say so.
 
 `findEmojiQuery.ts` and `useEmojiAutocomplete.ts` are the composer demo's `demo/composer/src/autocomplete`, unchanged: the trigger rules and suggestion state. Update both together.
