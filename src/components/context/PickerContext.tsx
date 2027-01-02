@@ -544,28 +544,23 @@ type Props = Readonly<{
 }>;
 
 export function useFilterRef() {
-  const { filterRef } = React.useContext(PickerServicesContext);
-  return filterRef;
+  return React.useContext(PickerServicesContext).filterRef;
 }
 
 export function useFilterQueryOrderRef() {
-  const { filterQueryOrderRef } = React.useContext(PickerServicesContext);
-  return filterQueryOrderRef;
+  return React.useContext(PickerServicesContext).filterQueryOrderRef;
 }
 
 export function useDisallowClickRef() {
-  const { disallowClickRef } = React.useContext(PickerServicesContext);
-  return disallowClickRef;
+  return React.useContext(PickerServicesContext).disallowClickRef;
 }
 
 export function useDisallowMouseRef() {
-  const { disallowMouseRef } = React.useContext(PickerServicesContext);
-  return disallowMouseRef;
+  return React.useContext(PickerServicesContext).disallowMouseRef;
 }
 
 export function useNavigationRegistry(): NavigationRegistry {
-  const { navigationRegistry } = React.useContext(PickerServicesContext);
-  return navigationRegistry;
+  return React.useContext(PickerServicesContext).navigationRegistry;
 }
 
 export function useActiveEmojiState(): ReactState<ActiveEmojiState> {
@@ -603,8 +598,7 @@ export function useIsActiveEmoji(unified?: string): boolean {
 }
 
 export function useReactionsModeState() {
-  const reactionsModeState = React.useContext(ReactionsSliceContext);
-  return reactionsModeState;
+  return React.useContext(ReactionsSliceContext);
 }
 
 function useClearedSearchValue() {
@@ -629,61 +623,50 @@ export function useClearedSearch() {
 }
 
 export function useSearchTermState() {
-  const { searchTerm } = React.useContext(SearchSliceContext);
-  return searchTerm;
+  return React.useContext(SearchSliceContext).searchTerm;
 }
 
 export function useSearchDisplayState() {
-  const { displayValue } = React.useContext(SearchInputSliceContext);
-  return displayValue;
+  return React.useContext(SearchInputSliceContext).displayValue;
 }
 
 export function useSearchCommittedState() {
-  const { committedValue } = React.useContext(SearchInputSliceContext);
-  return committedValue;
+  return React.useContext(SearchInputSliceContext).committedValue;
 }
 
 export function useSearchComposingState() {
-  const { composing } = React.useContext(SearchInputSliceContext);
-  return composing;
+  return React.useContext(SearchInputSliceContext).composing;
 }
 
 export function useActiveSkinToneState(): [
   SkinTones,
   (skinTone: SkinTones) => void,
 ] {
-  const { activeSkinTone } = React.useContext(SkinToneSliceContext);
-  return activeSkinTone;
+  return React.useContext(SkinToneSliceContext).activeSkinTone;
 }
 
 export function useEmojisThatFailedToLoadState() {
-  const { emojisThatFailedToLoadState } = React.useContext(LoadSliceContext);
-  return emojisThatFailedToLoadState;
+  return React.useContext(LoadSliceContext).emojisThatFailedToLoadState;
 }
 
 export function useIsPastInitialLoad(): boolean {
-  const { isPastInitialLoad } = React.useContext(LoadSliceContext);
-  return isPastInitialLoad;
+  return React.useContext(LoadSliceContext).isPastInitialLoad;
 }
 
 export function useEmojiVariationPickerState() {
-  const emojiVariationPickerState = React.useContext(VariationSliceContext);
-  return emojiVariationPickerState;
+  return React.useContext(VariationSliceContext);
 }
 
 export function useSkinToneFanOpenState() {
-  const { skinToneFanOpenState } = React.useContext(SkinToneSliceContext);
-  return skinToneFanOpenState;
+  return React.useContext(SkinToneSliceContext).skinToneFanOpenState;
 }
 
 export function useVisibleCategoriesState() {
-  const { visibleCategoriesState } = React.useContext(ViewportSliceContext);
-  return visibleCategoriesState;
+  return React.useContext(ViewportSliceContext).visibleCategoriesState;
 }
 
 export function useEmojiSizeState() {
-  const { emojiSizeState } = React.useContext(ViewportSliceContext);
-  return emojiSizeState;
+  return React.useContext(ViewportSliceContext).emojiSizeState;
 }
 
 export function useUpdateSuggested(): [number, () => void] {

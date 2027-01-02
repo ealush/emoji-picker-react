@@ -95,33 +95,27 @@ export function useSearchClearButtonLabelConfig(): string {
 // Literal values are the enum members' own strings, so the public
 // SkinTonesValue narrows to the enum the engine compares against.
 export function useDefaultSkinToneConfig(): SkinTones {
-  const { defaultSkinTone } = usePickerConfig();
-  return defaultSkinTone as SkinTones;
+  return usePickerConfig().defaultSkinTone as SkinTones;
 }
 
 export function useSkinToneConfig(): SkinTones | undefined {
-  const { skinTone } = usePickerConfig();
-  return skinTone as SkinTones | undefined;
+  return usePickerConfig().skinTone as SkinTones | undefined;
 }
 
 export function useAllowExpandReactions(): boolean {
-  const { allowExpandReactions } = usePickerConfig();
-  return allowExpandReactions;
+  return usePickerConfig().allowExpandReactions;
 }
 
 export function useSkinTonesDisabledConfig(): boolean {
-  const { skinTonesDisabled } = usePickerConfig();
-  return skinTonesDisabled;
+  return usePickerConfig().skinTonesDisabled;
 }
 
 export function useEmojiStyleConfig(): EmojiStyleValue {
-  const { emojiStyle } = usePickerConfig();
-  return emojiStyle;
+  return usePickerConfig().emojiStyle;
 }
 
 export function useAutoFocusSearchConfig(): boolean {
-  const { autoFocusSearch } = usePickerConfig();
-  return autoFocusSearch;
+  return usePickerConfig().autoFocusSearch;
 }
 
 export function useVariationsDisabledConfig(): boolean {
@@ -137,23 +131,19 @@ export function useSearchOrderConfig(): 'relevance' | 'configured' {
 }
 
 export function useCategoriesConfig(): CategoriesConfig {
-  const { categories } = usePickerConfig();
-  return categories;
+  return usePickerConfig().categories;
 }
 
 export function useCategoryIconsConfig() {
-  const { categoryIcons } = usePickerConfig();
-  return categoryIcons;
+  return usePickerConfig().categoryIcons;
 }
 
 export function useCustomEmojisConfig(): CustomEmoji[] {
-  const { customEmojis } = usePickerConfig();
-  return customEmojis;
+  return usePickerConfig().customEmojis;
 }
 
 export function useOpenConfig(): boolean {
-  const { open } = usePickerConfig();
-  return open;
+  return usePickerConfig().open;
 }
 
 export function useOnEmojiClickConfig(
@@ -189,29 +179,23 @@ export function useOnSkinToneChangeConfig(): (skinTone: SkinTones) => void {
 }
 
 export function usePreviewConfig(): PreviewConfig {
-  const { previewConfig } = usePickerConfig();
-  return previewConfig;
+  return usePickerConfig().previewConfig;
 }
 
 export function useThemeConfig(): ThemeValue {
-  const { theme } = usePickerConfig();
-
-  return theme;
+  return usePickerConfig().theme;
 }
 
 export function useSuggestedEmojisModeConfig(): SuggestionModeValue {
-  const { suggestedEmojisMode } = usePickerConfig();
-  return suggestedEmojisMode;
+  return usePickerConfig().suggestedEmojisMode;
 }
 
 export function useLazyLoadEmojisConfig(): boolean {
-  const { lazyLoadEmojis } = usePickerConfig();
-  return lazyLoadEmojis;
+  return usePickerConfig().lazyLoadEmojis;
 }
 
 export function useClassNameConfig(): string {
-  const { className } = usePickerConfig();
-  return className;
+  return usePickerConfig().className;
 }
 
 export function useStyleConfig(): React.CSSProperties {
@@ -220,8 +204,7 @@ export function useStyleConfig(): React.CSSProperties {
 }
 
 export function useReactionsOpenConfig(): boolean {
-  const { reactionsDefaultOpen } = usePickerConfig();
-  return reactionsDefaultOpen;
+  return usePickerConfig().reactionsDefaultOpen;
 }
 
 export function useColumnsConfig(): number | undefined {
@@ -236,46 +219,38 @@ export function validColumns(columns: unknown): number | undefined {
 }
 
 export function useEmojiVersionConfig(): string | null {
-  const { emojiVersion } = usePickerConfig();
-  return emojiVersion;
+  return usePickerConfig().emojiVersion;
 }
 
 export function useSearchDisabledConfig(): boolean {
-  const { searchDisabled } = usePickerConfig();
-  return searchDisabled;
+  return usePickerConfig().searchDisabled;
 }
 
 export function useSkinTonePickerLocationConfig(): SkinTonePickerLocation {
-  const { skinTonePickerLocation } = usePickerConfig();
-  return skinTonePickerLocation;
+  return usePickerConfig().skinTonePickerLocation;
 }
 
 export function useUnicodeToHide() {
-  const { unicodeToHide } = usePickerConfig();
-  return unicodeToHide;
+  return usePickerConfig().unicodeToHide;
 }
 
 export function useReactionsConfig(): string[] {
-  const { reactions } = usePickerConfig();
-  return reactions;
+  return usePickerConfig().reactions;
 }
 
 export function useGetEmojiUrlConfig(): (
   unified: string,
   style: EmojiStyleValue,
 ) => string {
-  const { getEmojiUrl } = usePickerConfig();
-  return getEmojiUrl;
+  return usePickerConfig().getEmojiUrl;
 }
 
 export function useSearchValueConfig(): string | undefined {
-  const { searchValue } = useSearchSliceConfig();
-  return searchValue;
+  return useSearchSliceConfig().searchValue;
 }
 
 export function useDefaultSearchValueConfig(): string | undefined {
-  const { defaultSearchValue } = useSearchSliceConfig();
-  return defaultSearchValue;
+  return useSearchSliceConfig().defaultSearchValue;
 }
 
 export function useSearchLabelConfig(): string {
@@ -283,8 +258,7 @@ export function useSearchLabelConfig(): string {
 }
 
 export function useSuggestedEmojisConfig(): string[] | undefined {
-  const { suggestedEmojis } = usePickerConfig();
-  return suggestedEmojis;
+  return usePickerConfig().suggestedEmojis;
 }
 
 function getDimension(dimensionConfig: PickerDimensions): PickerDimensions {

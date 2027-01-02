@@ -38,10 +38,10 @@ function createElementRef<E extends HTMLElement>(): ElementRef<E> {
     },
   });
   ref.subscribe = (listener: () => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   };
   return ref;
 }
@@ -80,15 +80,15 @@ function useElementRef() {
 }
 
 export function useEmojiListRef() {
-  return useElementRef()['EmojiListRef'];
+  return useElementRef().EmojiListRef;
 }
 
 export function usePickerMainRef() {
-  return useElementRef()['PickerMainRef'];
+  return useElementRef().PickerMainRef;
 }
 
 export function useAnchoredEmojiRef() {
-  return useElementRef()['AnchoredEmojiRef'];
+  return useElementRef().AnchoredEmojiRef;
 }
 
 export function useSetAnchoredEmojiRef(): (target: NullableElement) => void {
@@ -103,25 +103,25 @@ export function useSetAnchoredEmojiRef(): (target: NullableElement) => void {
 }
 
 export function useBodyRef() {
-  return useElementRef()['BodyRef'];
+  return useElementRef().BodyRef;
 }
 
 export function useReactionsRef() {
-  return useElementRef()['ReactionsRef'];
+  return useElementRef().ReactionsRef;
 }
 
 export function useSearchInputRef() {
-  return useElementRef()['SearchInputRef'];
+  return useElementRef().SearchInputRef;
 }
 
 export function useSkinTonePickerRef() {
-  return useElementRef()['SkinTonePickerRef'];
+  return useElementRef().SkinTonePickerRef;
 }
 
 export function useCategoryNavigationRef() {
-  return useElementRef()['CategoryNavigationRef'];
+  return useElementRef().CategoryNavigationRef;
 }
 
 export function useVariationPickerRef() {
-  return useElementRef()['VariationPickerRef'];
+  return useElementRef().VariationPickerRef;
 }

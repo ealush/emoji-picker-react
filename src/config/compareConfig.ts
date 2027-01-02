@@ -1,8 +1,4 @@
-import { Categories, CategoryConfig } from '../types/exposedTypes';
-
-import { UserCategoryConfig } from './categoryConfig';
 import { PickerConfig } from './config';
-import { CustomEmoji } from './customEmojiConfig';
 
 // Callbacks are read through the mutable config ref, so a new function
 // identity must never rebuild configuration or rerender the memoized tree.
@@ -23,70 +19,83 @@ const CALLBACK_KEYS: ReadonlySet<string> = new Set([
  * updates used to be dropped.
  */
 export function compareConfig(prev: PickerConfig, next: PickerConfig) {
-  const prevRecord = prev as Record<string, unknown>;
-  const nextRecord = next as Record<string, unknown>;
-  const keys = Object.keys(prevRecord).concat(
-    Object.keys(nextRecord).filter((key) => !(key in prevRecord)),
+  return Object.keys({ ...prev, ...next }).every(
+    (key) =>
+      CALLBACK_KEYS.has(key) ||
+      configValueEqual(
+        key,
+        prev[key as keyof PickerConfig],
+        next[key as keyof PickerConfig],
+      ),
   );
-
-  for (const key of keys) {
-    if (CALLBACK_KEYS.has(key)) {
-      continue;
-    }
-    if (!configValueEqual(key, prevRecord[key], nextRecord[key])) {
-      return false;
-    }
-  }
-  return true;
 }
 
-type ValueComparator = (prev: unknown, next: unknown) => boolean;
-
-const identityOnly: ValueComparator = () => false;
-
-// Keys with dedicated structural comparisons. `emojiData` and `style` are
-// identity-only: datasets are large (identity is the contract, see
-// useDataIdentityStabilityWarning) and style objects feed the DOM.
-const KEY_COMPARATORS: Record<string, ValueComparator> = {
-  customEmojis: (prev, next) =>
-    customEmojisEqual(
-      (prev as CustomEmoji[] | undefined) ?? [],
-      (next as CustomEmoji[] | undefined) ?? [],
-    ),
-  categories: (prev, next) =>
-    categoriesEqual(
-      prev as UserCategoryConfig | undefined,
-      next as UserCategoryConfig | undefined,
-    ),
-  emojiData: identityOnly,
-  style: identityOnly,
-};
-
-function configValueEqual(key: string, prev: unknown, next: unknown): boolean {
-  if (prev === next) {
-    return true;
-  }
-  const comparator = KEY_COMPARATORS[key];
-  if (comparator) {
-    return comparator(prev, next);
-  }
-  return genericValueEqual(prev, next);
-}
-
-function genericValueEqual(prev: unknown, next: unknown): boolean {
-  if (Array.isArray(prev) && Array.isArray(next)) {
-    return shallowArrayEqual(prev, next);
-  }
-  if (isPlainObject(prev) && isPlainObject(next)) {
-    return shallowObjectEqual(prev, next);
-  }
-  return false;
-}
+type Same = (prev: any, next: any) => boolean;
 
 function shallowArrayEqual(prev: unknown[], next: unknown[]): boolean {
   return (
     prev.length === next.length &&
     prev.every((entry, index) => entry === next[index])
+  );
+}
+
+// Compared field by field (never serialized with delimiters) so
+// user-controlled values cannot collide. Length alone would miss regroups and
+// swaps; a missing group is the same group as ''; icons compare by reference.
+const LIST_ENTRIES: Record<string, Same> = {
+  customEmojis: (prev, next) =>
+    prev.id === next.id &&
+    (prev.group ?? '') === (next.group ?? '') &&
+    prev.imgUrl === next.imgUrl &&
+    shallowArrayEqual(prev.names, next.names),
+  categories: (prev, next) =>
+    typeof prev === 'string' || typeof next === 'string'
+      ? prev === next
+      : prev.category === next.category &&
+        prev.name === next.name &&
+        (prev.group ?? '') === (next.group ?? '') &&
+        prev.icon === next.icon,
+};
+
+function sameEntries(prev: unknown[], next: unknown[], same: Same): boolean {
+  return (
+    prev.length === next.length &&
+    prev.every((entry, index) => same(entry, next[index]))
+  );
+}
+
+// `emojiData` and `style` are identity-only: datasets are large (identity is
+// the contract, see useDataIdentityStabilityWarning) and style objects feed
+// the DOM. Other arrays and plain objects compare one level deep.
+function configValueEqual(key: string, prev: any, next: any): boolean {
+  if (prev === next) return true;
+  const entry = LIST_ENTRIES[key];
+  if (entry) return sameEntries(prev ?? [], next ?? [], entry);
+  if (key === 'emojiData' || key === 'style') return false;
+  return sameOneLevel(prev, next);
+}
+
+function sameOneLevel(prev: unknown, next: unknown): boolean {
+  if (Array.isArray(prev) && Array.isArray(next)) {
+    return shallowArrayEqual(prev, next);
+  }
+  return (
+    isPlainObject(prev) && isPlainObject(next) && shallowObjectEqual(prev, next)
+  );
+}
+
+function shallowObjectEqual(
+  prev: Record<string, unknown>,
+  next: Record<string, unknown>,
+): boolean {
+  const keys = Object.keys(prev);
+  return (
+    keys.length === Object.keys(next).length &&
+    keys.every(
+      (name) =>
+        Object.prototype.hasOwnProperty.call(next, name) &&
+        prev[name] === next[name],
+    )
   );
 }
 
@@ -96,81 +105,4 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   }
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
-}
-
-function shallowObjectEqual(
-  prev: Record<string, unknown>,
-  next: Record<string, unknown>,
-): boolean {
-  const prevKeys = Object.keys(prev);
-  if (prevKeys.length !== Object.keys(next).length) {
-    return false;
-  }
-  return prevKeys.every(
-    (key) =>
-      Object.prototype.hasOwnProperty.call(next, key) &&
-      prev[key] === next[key],
-  );
-}
-
-/**
- * Structural content equality for custom emojis. Length alone misses
- * regroups and swaps, which would leave merged categories, search, and
- * sections stale. Fields are compared element-wise (never serialized
- * with delimiters) so user-controlled values cannot collide.
- */
-function customEmojisEqual(prev: CustomEmoji[], next: CustomEmoji[]): boolean {
-  if (prev.length !== next.length) {
-    return false;
-  }
-  return prev.every((emoji, index) => {
-    const other = next[index];
-    return (
-      emoji.id === other.id &&
-      (emoji.group ?? '') === (other.group ?? '') &&
-      emoji.imgUrl === other.imgUrl &&
-      shallowArrayEqual(emoji.names, other.names)
-    );
-  });
-}
-
-/**
- * Structural content equality for the categories input. Order, labels,
- * group selection, and icon identity all flow into the merged
- * configuration. Icons compare by reference: swapping one icon element
- * for another must rebuild, while a stable reference stays cheap.
- */
-function categoriesEqual(
-  prev: UserCategoryConfig | undefined,
-  next: UserCategoryConfig | undefined,
-): boolean {
-  const prevEntries = prev ?? [];
-  const nextEntries = next ?? [];
-  if (prevEntries.length !== nextEntries.length) {
-    return false;
-  }
-  return prevEntries.every((entry, index) =>
-    categoryEntriesEqual(entry, nextEntries[index]),
-  );
-}
-
-/**
- * One categories entry compared structurally. Icons compare by reference:
- * swapping one icon element for another rebuilds, a stable reference stays
- * cheap. Delimited serialization is avoided so user-controlled values
- * cannot collide.
- */
-function categoryEntriesEqual(
-  entry: Categories | CategoryConfig,
-  other: Categories | CategoryConfig,
-): boolean {
-  if (typeof entry === 'string' || typeof other === 'string') {
-    return entry === other;
-  }
-  return (
-    entry.category === other.category &&
-    entry.name === other.name &&
-    (entry.group ?? '') === (other.group ?? '') &&
-    entry.icon === other.icon
-  );
 }
