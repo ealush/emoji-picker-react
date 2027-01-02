@@ -352,7 +352,8 @@ export const Picker = props => <Root {...props}><Panel><SearchInput /><Viewport>
     );
   }
   const eager = [...initial].some((name) =>
-    files.get(name)!.includes('grinning face with big eyes'),
+    // Not one of the default reactions, whose records the entry carries.
+    files.get(name)!.includes('face with tears of joy'),
   );
   if (eager)
     throw new Error(

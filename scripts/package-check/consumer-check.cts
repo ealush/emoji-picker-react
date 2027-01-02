@@ -276,7 +276,7 @@ check('primitives exclude default appearance', () => {
 // Lean primitives: the dataset is not loaded up front by the ESM
 // primitives entry, but is reachable on demand; the main entry ships it.
 check('primitives load the dataset on demand', () => {
-  const DATASET_MARKER = 'grinning face with big eyes';
+  const DATASET_MARKER = 'face with tears of joy';
   const primitives = staticClosure('dist/esm/primitives/index.mjs');
   assert.ok(
     !primitives.includes(DATASET_MARKER),
@@ -296,7 +296,7 @@ check('primitives load the dataset on demand', () => {
 // statically or on demand, contains the dataset; without emojiData it
 // fetches this package version's own JSON from the CDN.
 check('CDN entry ships no dataset and fetches its own version', async () => {
-  const DATASET_MARKER = 'grinning face with big eyes';
+  const DATASET_MARKER = 'face with tears of joy';
   const everything = (subpath: string) => {
     const seen = new Set<string>();
     const contents: string[] = [];

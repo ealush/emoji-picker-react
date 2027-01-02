@@ -2,10 +2,11 @@
 // English dataset on demand (a separate chunk in ESM builds).
 import './registerBundledEmojiDataLoader';
 
-export { Root } from './Root';
+// Root and Reactions draw the default compact bar before the dataset.
+export { Root } from './registerBundledEmojiDataLoader';
 export { Panel } from './Panel';
 export type { PanelProps } from './Panel';
-export { Reactions } from './Reactions';
+export { Reactions } from './registerBundledEmojiDataLoader';
 export type { ReactionsProps } from './Reactions';
 export type {
   PickerComponents,
