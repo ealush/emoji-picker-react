@@ -21,8 +21,22 @@ const repoRoot = join(__dirname, '..', '..');
 const template = join(__dirname, 'shadcn');
 const registryDir = resolve(repoRoot, 'website', 'public');
 
+// The editor items: installed together, for the editors page.
+const EDITOR_ITEMS = ['emoji-tiptap', 'emoji-prosemirror', 'emoji-lexical'];
+// What an application with those editors has besides the items' own
+// dependencies.
+const EDITOR_APP = [
+  '@tiptap/react@3',
+  '@tiptap/starter-kit@3',
+  'prosemirror-commands',
+  'prosemirror-keymap',
+  'prosemirror-schema-basic',
+];
+
 /** Serves website/public on an ephemeral loopback port until closed. */
-function serveRegistry(): Promise<{ origin: string; close: () => void }> {
+function serveRegistry(
+  tarball: string,
+): Promise<{ origin: string; close: () => void }> {
   const server = createServer((req, res) => {
     const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
     const file = resolve(registryDir, `.${pathname}`);
@@ -31,6 +45,17 @@ function serveRegistry(): Promise<{ origin: string; close: () => void }> {
       return;
     }
     res.writeHead(200, { 'Content-Type': 'application/json' });
+    // The editor items require the version this checkout is about to
+    // publish: give them the tarball.
+    if (EDITOR_ITEMS.some((item) => pathname === `/r/${item}.json`)) {
+      res.end(
+        readFileSync(file, 'utf8').replace(
+          /emoji-picker-react@\^[\d.]+/,
+          `emoji-picker-react@file:${tarball}`,
+        ),
+      );
+      return;
+    }
     createReadStream(file).pipe(res);
   });
   return new Promise((done) => {
@@ -56,27 +81,34 @@ export async function buildShadcnConsumer({
   mkdirSync(join(scratch, 'src'), { recursive: true });
   copyFileSync(join(template, 'index.css'), join(scratch, 'src', 'index.css'));
   mkdirSync(join(scratch, 'shadcn'), { recursive: true });
-  for (const file of ['index.html', 'main.tsx']) {
+  for (const file of [
+    'index.html',
+    'main.tsx',
+    'editors.html',
+    'editors.tsx',
+  ]) {
     copyFileSync(join(template, file), join(scratch, 'shadcn', file));
   }
 
-  const registry = await serveRegistry();
+  const registry = await serveRegistry(tarball);
   try {
     const cli = process.env.EPR_E2E_SHADCN ?? 'shadcn@latest';
-    const { stdout } = await promisify(execFile)(
-      'npx',
-      [
-        '--yes',
-        cli,
-        'add',
-        `${registry.origin}/r/emoji-picker.json`,
-        '--yes',
-        '--cwd',
-        scratch,
-      ],
-      { cwd: scratch, env: { ...process.env, CI: '1' } },
-    );
-    process.stdout.write(stdout);
+    for (const items of [['emoji-picker'], EDITOR_ITEMS]) {
+      const { stdout } = await promisify(execFile)(
+        'npx',
+        [
+          '--yes',
+          cli,
+          'add',
+          ...items.map((item) => `${registry.origin}/r/${item}.json`),
+          '--yes',
+          '--cwd',
+          scratch,
+        ],
+        { cwd: scratch, env: { ...process.env, CI: '1' } },
+      );
+      process.stdout.write(stdout);
+    }
   } finally {
     registry.close();
   }
@@ -100,7 +132,14 @@ export async function buildShadcnConsumer({
   // checkout's build instead.
   execFileSync(
     'npm',
-    ['install', '--no-audit', '--no-fund', '--ignore-scripts', tarball],
+    [
+      'install',
+      '--no-audit',
+      '--no-fund',
+      '--ignore-scripts',
+      tarball,
+      ...EDITOR_APP,
+    ],
     { cwd: scratch, stdio: 'inherit' },
   );
 
@@ -115,7 +154,15 @@ export async function buildShadcnConsumer({
         base: './',
         resolve: { alias: { '@': join(scratch, 'src') } },
         oxc: { jsx: { runtime: 'automatic' } },
-        build: { outDir, emptyOutDir: true },
+        build: {
+          outDir,
+          emptyOutDir: true,
+          rolldownOptions: {
+            input: ['index.html', 'editors.html'].map((page) =>
+              join(scratch, 'shadcn', page),
+            ),
+          },
+        },
       }).replace(/^\{/, '{ plugins: [tailwindcss()],')};`,
       '',
     ].join('\n'),
