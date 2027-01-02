@@ -23,27 +23,13 @@ import {
  * list while staying registered.
  */
 export function isRegionFocusable(element: Element): boolean {
-  if (!element.isConnected) {
-    return false;
-  }
-  const htmlElement = element as HTMLElement;
-  if (htmlElement.hidden) {
-    return false;
-  }
-  if (
-    element.hasAttribute('hidden') ||
-    element.hasAttribute('inert') ||
-    (htmlElement as HTMLButtonElement).disabled
-  ) {
-    return false;
-  }
-  if (element.getAttribute('aria-hidden') === 'true') {
-    return false;
-  }
-  if (element.closest('[hidden],[inert]')) {
-    return false;
-  }
-  return true;
+  // `closest` starts at the element itself.
+  return (
+    element.isConnected &&
+    !(element as HTMLButtonElement).disabled &&
+    element.getAttribute('aria-hidden') !== 'true' &&
+    !element.closest('[hidden],[inert]')
+  );
 }
 
 /**

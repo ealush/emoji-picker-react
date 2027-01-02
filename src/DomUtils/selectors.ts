@@ -51,17 +51,15 @@ export function elementBorderBoxHeight(element: NullableElement): number {
 }
 
 export function emojiTrueOffsetTop(element: NullableElement): number {
-  if (!element) {
-    return 0;
-  }
-
   const button = buttonFromTarget(element);
   const category = closestCategory(button);
 
   // compensate for the label height
-  const labelHeight = categoryLabelHeight(category);
-
-  return elementOffsetTop(button) + elementOffsetTop(category) + labelHeight;
+  return (
+    (button?.offsetTop ?? 0) +
+    (category?.offsetTop ?? 0) +
+    categoryLabelHeight(category)
+  );
 }
 
 export function categoryLabelHeight(category: NullableElement): number {
@@ -98,77 +96,28 @@ export function queryScrollBody(root: NullableElement): NullableElement {
 }
 
 export function emojiDistanceFromScrollTop(emoji: NullableElement): number {
-  if (!emoji) {
-    return 0;
-  }
-
+  if (!emoji) return 0;
   return emojiTrueOffsetTop(emoji) - (closestScrollBody(emoji)?.scrollTop ?? 0);
 }
 
 export function closestScrollBody(element: NullableElement): NullableElement {
-  if (!element) {
-    return null;
-  }
-
-  return element.closest(`.${ClassNames.scrollBody}`) ?? null;
+  return element?.closest(`.${ClassNames.scrollBody}`) ?? null;
 }
 
 export function emojiTruOffsetLeft(element: NullableElement): number {
   const button = buttonFromTarget(element);
-  const category = closestCategory(button);
-
-  return elementOffsetLeft(button) + elementOffsetLeft(category);
-}
-
-function elementOffsetTop(element: NullableElement): number {
-  return element?.offsetTop ?? 0;
-}
-
-function elementOffsetLeft(element: NullableElement): number {
-  return element?.offsetLeft ?? 0;
-}
-
-export function unifiedFromEmojiElement(emoji: NullableElement): string | null {
-  return elementDataSetKey(buttonFromTarget(emoji), 'eprUnified') ?? null;
-}
-
-export function originalUnifiedFromEmojiElement(
-  emoji: NullableElement,
-): string | null {
-  const unified = unifiedFromEmojiElement(emoji);
-
-  if (unified) {
-    return unifiedWithoutSkinTone(unified);
-  }
-  return null;
+  return (button?.offsetLeft ?? 0) + (closestCategory(button)?.offsetLeft ?? 0);
 }
 
 export function allUnifiedFromEmojiElement(emoji: NullableElement): {
   unified: string | null;
   originalUnified: string | null;
 } {
-  if (!emoji) {
-    return {
-      unified: null,
-      originalUnified: null,
-    };
-  }
-
+  const unified = buttonFromTarget(emoji)?.dataset.eprUnified ?? null;
   return {
-    unified: unifiedFromEmojiElement(emoji),
-    originalUnified: originalUnifiedFromEmojiElement(emoji),
+    unified,
+    originalUnified: unified ? unifiedWithoutSkinTone(unified) : null,
   };
-}
-
-function elementDataSetKey(
-  element: NullableElement,
-  key: string,
-): string | null {
-  return elementDataSet(element)[key] ?? null;
-}
-
-function elementDataSet(element: NullableElement): DOMStringMap {
-  return element?.dataset ?? {};
 }
 
 export function isVisibleEmoji(element: HTMLElement) {
