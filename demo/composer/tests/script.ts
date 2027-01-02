@@ -75,7 +75,7 @@ export async function acceptance(
 
   // A team emoji.
   await box.press('End');
-  await box.pressSequentially(' :ship', { delay: typingDelay });
+  await box.pressSequentially(' :shipi', { delay: typingDelay });
   await expect(selected(page)).toHaveAttribute('data-unified', 'shipit');
   await step('team-emoji');
   await box.press('Enter');

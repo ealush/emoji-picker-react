@@ -48,8 +48,8 @@ const ITEMS: Item[] = [
       'A textarea that suggests emoji for :name, with keyboard selection and Escape to dismiss.',
     files: AUTOCOMPLETE,
     published: true,
-    // searchEmojis(query, { order: 'relevance' })
-    since: '5.5.0',
+    // searchEmojis' customEmojis and suggestedEmojis
+    since: '5.9.0',
   },
   {
     name: 'emoji-composer',
@@ -58,8 +58,8 @@ const ITEMS: Item[] = [
       'A message box with :name suggestions and an emoji picker button.',
     files: ['emoji-composer.tsx', ...AUTOCOMPLETE, 'emoji-picker.tsx'],
     published: true,
-    // searchEmojis(query, { order: 'relevance' })
-    since: '5.5.0',
+    // searchEmojis' customEmojis and suggestedEmojis
+    since: '5.9.0',
   },
 ];
 

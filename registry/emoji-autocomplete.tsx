@@ -3,8 +3,9 @@
 import * as React from 'react';
 import {
   searchEmojis,
+  type CustomEmoji,
   type EmojiData,
-  type EmojiInfo,
+  type SearchResult,
 } from 'emoji-picker-react/data';
 
 import { useEmojiAutocomplete } from './useEmojiAutocomplete';
@@ -25,6 +26,10 @@ export type EmojiTextareaProps = Omit<
   onValueChange: (value: string) => void;
   /** The same dataset you give the picker. Default: English. */
   emojiData?: EmojiData;
+  /** Your own emojis, as given to the picker. A pick inserts `:id:`. */
+  customEmojis?: CustomEmoji[];
+  /** As given to the picker: these lead equally good matches. */
+  suggestedEmojis?: string[];
   onEmojiSelect?: (emoji: EmojiSelection) => void;
   /** Suggestions shown at most. */
   limit?: number;
@@ -45,6 +50,8 @@ export const EmojiTextarea = React.forwardRef<
     value,
     onValueChange,
     emojiData,
+    customEmojis,
+    suggestedEmojis,
     onEmojiSelect,
     limit = 8,
     listLabel = 'Emoji suggestions',
@@ -71,27 +78,30 @@ export const EmojiTextarea = React.forwardRef<
     onKeyDown: onListKey,
     accept,
     refresh,
-  } = useEmojiAutocomplete<EmojiInfo>({
+  } = useEmojiAutocomplete<SearchResult>({
     // The picker's own result order, so the first suggestion is its first hit.
     search: (query) =>
-      searchEmojis(query.trim(), { order: 'relevance', emojiData }).slice(
-        0,
-        limit,
-      ),
+      searchEmojis(query.trim(), {
+        order: 'relevance',
+        emojiData,
+        customEmojis,
+        suggestedEmojis,
+      }).slice(0, limit),
     idOf: (item) => item.unified,
     // Replaces exactly [colon, caret); what follows the caret stays.
     onAccept: (item, length) => {
       const { selectionStart } = area.current!;
       const start = selectionStart - length;
-      nextCaret.current = start + item.emoji.length;
-      onValueChange(
-        value.slice(0, start) + item.emoji + value.slice(selectionStart),
-      );
+      // Text cannot hold an image: a custom emoji goes in by its id.
+      const isCustom = item.sourceId !== undefined;
+      const text = isCustom ? `:${item.unified}:` : item.emoji;
+      nextCaret.current = start + text.length;
+      onValueChange(value.slice(0, start) + text + value.slice(selectionStart));
       onEmojiSelect?.({
         emoji: item.emoji,
         unified: item.unified,
         names: [...item.names],
-        isCustom: false,
+        isCustom,
       });
     },
   });
@@ -104,8 +114,10 @@ export const EmojiTextarea = React.forwardRef<
     nextCaret.current = null;
   }, [value]);
 
-  // A new dataset or limit answers the same query.
-  React.useEffect(refresh, [emojiData, limit, refresh]);
+  // A new dataset or limit answers the same query. The two lists are compared
+  // by content, so writing them inline does not search again on each render.
+  const lists = JSON.stringify([customEmojis, suggestedEmojis]);
+  React.useEffect(refresh, [emojiData, lists, limit, refresh]);
 
   // The parent may replace the text with the list open.
   React.useLayoutEffect(() => track(move), [value]);
@@ -224,7 +236,11 @@ export const EmojiTextarea = React.forwardRef<
                 accept(index);
               }}
             >
-              <span aria-hidden="true">{item.emoji}</span>
+              {item.imageUrl ? (
+                <img src={item.imageUrl} alt="" className="size-4" />
+              ) : (
+                <span aria-hidden="true">{item.emoji}</span>
+              )}
               <span>{item.name}</span>
             </li>
           ))}

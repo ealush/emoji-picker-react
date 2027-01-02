@@ -10,6 +10,10 @@ export type EmojiComposerProps = {
   /** One dataset for the suggestions and the picker. Default: English. */
   emojiData?: React.ComponentProps<typeof EmojiPicker>['emojiData'] &
     React.ComponentProps<typeof EmojiTextarea>['emojiData'];
+  /** Your own emojis, for the suggestions and the picker. */
+  customEmojis?: React.ComponentProps<typeof EmojiTextarea>['customEmojis'];
+  /** One list for the suggestions and the picker. */
+  suggestedEmojis?: string[];
   onEmojiSelect?: (emoji: EmojiSelection) => void;
   label?: string;
   emojiButtonLabel?: string;
@@ -24,6 +28,8 @@ const button =
 export function EmojiComposer({
   onSend,
   emojiData,
+  customEmojis,
+  suggestedEmojis,
   onEmojiSelect,
   label = 'Message',
   emojiButtonLabel = 'Add emoji',
@@ -62,6 +68,8 @@ export function EmojiComposer({
         value={text}
         onValueChange={setText}
         emojiData={emojiData}
+        customEmojis={customEmojis}
+        suggestedEmojis={suggestedEmojis}
         onEmojiSelect={onEmojiSelect}
         onKeyDown={(event) => {
           if (
@@ -104,14 +112,15 @@ export function EmojiComposer({
           <EmojiPicker
             autoFocusSearch
             emojiData={emojiData}
+            customEmojis={customEmojis}
+            suggestedEmojis={suggestedEmojis}
             onEmojiClick={(data) => {
               const node = area.current!;
               const start = node.selectionStart;
-              insertion.current = start + data.emoji.length;
+              const picked = data.isCustom ? `:${data.unified}:` : data.emoji;
+              insertion.current = start + picked.length;
               setText(
-                text.slice(0, start) +
-                  data.emoji +
-                  text.slice(node.selectionEnd),
+                text.slice(0, start) + picked + text.slice(node.selectionEnd),
               );
               setPicking(false);
               onEmojiSelect?.(data);
