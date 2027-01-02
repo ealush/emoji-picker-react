@@ -2140,7 +2140,7 @@ Existing `reactionsDefaultOpen`, `allowExpandReactions`, `reactions`, `onReactio
 
 ### A reaction bar without the dataset
 
-A bar that never expands needs only the emojis it shows. With `emoji-picker-react/primitives`, pass their records as `emojiData`: the Unicode dataset is not requested, and the buttons are in the server markup.
+`allowExpandReactions={false}` alone does not skip the dataset: it still loads after the bar is on screen. A bar that never expands needs only the emojis it shows. With `emoji-picker-react/primitives`, pass their records as `emojiData`: the Unicode dataset is not requested, and the buttons are in the server markup.
 
 ```tsx
 import * as React from 'react';
