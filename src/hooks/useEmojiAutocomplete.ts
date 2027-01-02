@@ -3,7 +3,38 @@
 // editor keeps focus and draws the list; this never touches the DOM.
 import * as React from 'react';
 
-import { EmojiQuery, findEmojiQuery } from './findEmojiQuery';
+export type EmojiQuery = {
+  /** Text after the colon, up to the caret (may contain single spaces). */
+  query: string;
+  /** Characters from the colon to the caret: what an insertion replaces. */
+  length: number;
+};
+
+const MAX_WORDS = 3;
+const MAX_LENGTH = 40;
+
+// The colon must start the text or follow whitespace or an opening bracket
+// or quote. That alone rejects `10:30`, `http://`, `me@x.com:`, `\:smile`
+// and `::`.
+const OPENING = /[\s([{"'“‘]/u;
+// Two letters or digits (or `+1`) before anything opens, so `:D` and `:)`
+// stay smileys.
+const START = /^(\p{L}[\p{L}\p{M}\p{N}_+'’-]|\p{N}{2}|\+1)/u;
+// A newline, a second space or sentence punctuation ends the query.
+const END = /[\n\r\t:.,;!?()[\]{}<>"“”/\\@#]| {2}/u;
+
+export function findEmojiQuery(textBeforeCaret: string): EmojiQuery | null {
+  const colon = textBeforeCaret.lastIndexOf(':');
+  if (colon < 0) return null;
+  if (colon > 0 && !OPENING.test(textBeforeCaret.charAt(colon - 1)))
+    return null;
+  const query = textBeforeCaret.slice(colon + 1);
+  if (query.length > MAX_LENGTH || !START.test(query) || END.test(query)) {
+    return null;
+  }
+  if (query.trim().split(' ').length > MAX_WORDS) return null;
+  return { query, length: query.length + 1 };
+}
 
 export type EmojiAutocompleteOptions<Item> = {
   /** Matches for a query, best first. An empty result closes the list. */
@@ -69,6 +100,13 @@ const STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
 function hasModifier(event: EmojiAutocompleteKeyEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+}
+
+// Names the open query: where its colon sits, and what follows it.
+function queryKey(textBeforeCaret: string | null, at: number): string | null {
+  const found =
+    textBeforeCaret === null ? null : findEmojiQuery(textBeforeCaret);
+  return found && `${at - found.length}:${found.query}`;
 }
 
 export function useEmojiAutocomplete<Item>(
@@ -152,12 +190,7 @@ export function useEmojiAutocomplete<Item>(
       const [text, caret] = last.current;
       if (text !== textBeforeCaret || caret !== at) last.current = [null, 0];
       const current = stateRef.current;
-      if (!current) return;
-      const found =
-        textBeforeCaret === null ? null : findEmojiQuery(textBeforeCaret);
-      if (!found || `${at - found.length}:${found.query}` !== current.key) {
-        set(null);
-      }
+      if (current && queryKey(textBeforeCaret, at) !== current.key) set(null);
     }
 
     function accept(index: number) {

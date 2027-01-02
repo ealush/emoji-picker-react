@@ -3,7 +3,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useEmojiAutocomplete } from '../demo/composer/src/autocomplete/useEmojiAutocomplete';
+import { useEmojiAutocomplete } from '../src/hooks/useEmojiAutocomplete';
 
 describe.each([
   ['moved down', ['a', 'new', 'b'], 'b'],

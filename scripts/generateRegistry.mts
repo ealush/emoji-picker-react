@@ -17,14 +17,6 @@ type Item = {
   since?: string;
 };
 
-// The autocomplete rules and state are the composer demo's own files
-// (demo/composer/src/autocomplete), copied unchanged.
-const AUTOCOMPLETE = [
-  'emoji-autocomplete.tsx',
-  'useEmojiAutocomplete.ts',
-  'findEmojiQuery.ts',
-];
-
 // The shortcode list, from emojibase's copy of iamcal/emoji-data, under the
 // ids the English dataset spells. One string: smaller than an object literal.
 const DATA = 'emoji-shortcodes-data.ts';
@@ -131,20 +123,20 @@ const ITEMS: Item[] = [
     title: 'Emoji autocomplete',
     description:
       'A textarea that suggests emoji for :name, with keyboard selection and Escape to dismiss.',
-    files: AUTOCOMPLETE,
+    files: ['emoji-autocomplete.tsx'],
     published: true,
-    // searchEmojis' customEmojis and suggestedEmojis
-    since: '5.9.0',
+    // useEmojiAutocomplete, and searchEmojis' customEmojis
+    since: '5.10.0',
   },
   {
     name: 'emoji-composer',
     title: 'Emoji composer',
     description:
       'A message box with :name suggestions and an emoji picker button.',
-    files: ['emoji-composer.tsx', ...AUTOCOMPLETE, 'emoji-picker.tsx'],
+    files: ['emoji-composer.tsx', 'emoji-autocomplete.tsx', 'emoji-picker.tsx'],
     published: true,
-    // searchEmojis' customEmojis and suggestedEmojis
-    since: '5.9.0',
+    // useEmojiAutocomplete, and searchEmojis' customEmojis
+    since: '5.10.0',
   },
 ];
 

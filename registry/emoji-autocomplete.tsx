@@ -7,8 +7,7 @@ import {
   type EmojiData,
   type SearchResult,
 } from 'emoji-picker-react/data';
-
-import { useEmojiAutocomplete } from './useEmojiAutocomplete';
+import { useEmojiAutocomplete } from 'emoji-picker-react/primitives';
 
 /** The fields `EmojiClickData` and an autocomplete pick share. */
 export type EmojiSelection = {

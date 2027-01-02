@@ -64,19 +64,11 @@
       "title": "Emoji autocomplete",
       "description": "A textarea that suggests emoji for :name, with keyboard selection and Escape to dismiss.",
       "dependencies": [
-        "emoji-picker-react@^5.9.0"
+        "emoji-picker-react@^5.10.0"
       ],
       "files": [
         {
           "path": "registry/emoji-autocomplete.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/useEmojiAutocomplete.ts",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/findEmojiQuery.ts",
           "type": "registry:ui"
         }
       ],
@@ -90,7 +82,7 @@
       "title": "Emoji composer",
       "description": "A message box with :name suggestions and an emoji picker button.",
       "dependencies": [
-        "emoji-picker-react@^5.9.0"
+        "emoji-picker-react@^5.10.0"
       ],
       "files": [
         {
@@ -99,14 +91,6 @@
         },
         {
           "path": "registry/emoji-autocomplete.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/useEmojiAutocomplete.ts",
-          "type": "registry:ui"
-        },
-        {
-          "path": "registry/findEmojiQuery.ts",
           "type": "registry:ui"
         },
         {

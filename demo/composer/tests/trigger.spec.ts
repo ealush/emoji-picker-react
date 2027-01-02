@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { findEmojiQuery } from '../src/autocomplete/findEmojiQuery';
+import { findEmojiQuery } from '../../../src/hooks/useEmojiAutocomplete';
 
 const query = (text: string) => findEmojiQuery(text)?.query ?? null;
 

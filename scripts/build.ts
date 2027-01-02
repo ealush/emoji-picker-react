@@ -196,6 +196,7 @@ async function buildDeclarations() {
   // declarations solely because tsc followed the dynamic runtime imports.
   for (const helper of [
     'hooks/deferredPicker',
+    'hooks/useEmojiAutocomplete',
     'data-core/normalizeLoaderResult',
     // The shared picker, the dataset registry and the modules behind the
     // `/cdn` entry: the entry declarations above inline them, and nothing
