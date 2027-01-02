@@ -19,6 +19,28 @@
       ]
     },
     {
+      "name": "emoji-shortcodes",
+      "type": "registry:lib",
+      "title": "Emoji shortcodes",
+      "description": "Converts :shortcode: names to emoji and back, and makes them searchable. Codes from iamcal/emoji-data (MIT).",
+      "dependencies": [
+        "emoji-picker-react@^5.0.0"
+      ],
+      "files": [
+        {
+          "path": "registry/emoji-shortcodes.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/emoji-shortcodes-data.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "published": false
+      }
+    },
+    {
       "name": "emoji-reactions",
       "type": "registry:ui",
       "title": "Emoji reactions",

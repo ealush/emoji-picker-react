@@ -1,6 +1,6 @@
 # shadcn registry
 
-`npm run registry` writes `website/public/r/` from the `.tsx` files here: `emoji-picker`, `emoji-reactions`, `emoji-autocomplete` and `emoji-composer`. Each installs by direct URL with every file it imports, so no registry namespace is needed:
+`npm run registry` writes `website/public/r/` from the files here: `emoji-shortcodes`, `emoji-picker`, `emoji-reactions`, `emoji-autocomplete` and `emoji-composer`. Each installs by direct URL with every file it imports, so no registry namespace is needed:
 
 ```bash
 npx shadcn@latest add https://ealush.com/emoji-picker-react/r/emoji-picker.json
@@ -17,3 +17,7 @@ An item that is not deployed yet is marked `meta.published: false`; do not adver
 `emoji-autocomplete` and `emoji-composer` need emoji-picker-react 5.9.0 or later, for the `customEmojis` and `suggestedEmojis` options of `searchEmojis`; their `dependencies` say so.
 
 `findEmojiQuery.ts` and `useEmojiAutocomplete.ts` are the composer demo's `demo/composer/src/autocomplete`, unchanged: the trigger rules and suggestion state. Update both together.
+
+`emoji-shortcodes` is not a component: `toShortcodes`, `fromShortcodes`, `shortcodeOf`, `emojiFromShortcode`, and `withShortcodes(emojiData)` for search. It is not a package export. Its list is iamcal/emoji-data's (MIT, English only), generated into `emoji-shortcodes-data.ts` with the license notice; Slack's and Discord's codes differ in places. A skin tone is written `:+1::skin-tone-4:`. Every emoji and skin tone of the English dataset converts to codes and back, alone or next to a word.
+
+What stays ambiguous: `fromShortcodes` cannot know that someone meant the letters, so a `:+1:` typed literally becomes 👍. Longer codes convert wherever they are, so `a:key:b` becomes `a🔑b`. A code that is one letter or only digits (`:a:`, `:100:`) is left alone between two letters or digits, so `ratio 1:100:2` keeps its numbers; for the same reason `toShortcodes` leaves 💯 as it is between two words, and nothing is lost on the way back. `withShortcodes` adds each code to the emoji's names as `:code:`: they appear in `names` on a pick, and no English name changes its first result.
